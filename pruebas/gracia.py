@@ -4,7 +4,7 @@ from foto import abre
 from playwright.sync_api import sync_playwright
 from PIL import Image
 PON="""window.PON=(marco,x,z,nivel,giro=0)=>{const M=K.red.mundo,j=[...M.gente.values()][0],n=M.naveDe(j);if(j.fa){n.acaba(j.fa,false);j.fa=null}Object.assign(j,{marco:marco==='b'?n.id:marco,x,z,nivel,caido:0,inmune:0,pasa:0});j.toca=true;M.cambio(n);K.al({tipo:'faena',f:null});K.al({tipo:'nave',l:n.lento()});K.al({tipo:'sitio',marco:j.marco,x:x+2,z,nivel});K.al({tipo:'sitio',marco:j.marco,x,z,nivel});K.girado(giro);j.giro=giro;return 0};
-window.OTRO=(marco,x,z,nivel,giro)=>{const M=K.red.mundo,j=[...M.gente.values()][0],n=M.naveDe(j);let o=M.gente.get('jo');if(!o){o=M.entra({nombre:'Yara',clave:null,envia:()=>{},aspecto:[7,3,0,1,1,0,1,1,0,1,0]});M.gente.delete(o.id);const w=M.naves.get(o.nave);M.quitaNave(w);K.al({tipo:'sale',id:o.id});o.id='jo';M.gente.set('jo',o);n.invitados.add('jo')}if(o.fa){n.acaba(o.fa,false);o.fa=null}Object.assign(o,{marco:marco==='b'?n.id:marco,x,z,nivel,giro,caido:0,inmune:0,pasa:0,carga:null,anim:'quieto',toca:true});K.al({tipo:'entra',j:M.fotoJ(o)});return 0};
+window.OTRO=(marco,x,z,nivel,giro)=>{const M=K.red.mundo,j=[...M.gente.values()][0],n=M.naveDe(j);let o=M.gente.get('jo');if(!o){o=M.entra({nombre:'Yara',clave:null,envia:()=>{},aspecto:window.ASP||[7,3,0,1,1,0,1,1,0,1,0]});M.gente.delete(o.id);const w=M.naves.get(o.nave);M.quitaNave(w);K.al({tipo:'sale',id:o.id});o.id='jo';M.gente.set('jo',o);n.invitados.add('jo')}if(o.fa){n.acaba(o.fa,false);o.fa=null}Object.assign(o,{marco:marco==='b'?n.id:marco,x,z,nivel,giro,caido:0,inmune:0,pasa:0,carga:null,anim:'quieto',toca:true});K.al({tipo:'entra',j:M.fotoJ(o)});return 0};
 window.N=()=>{const M=K.red.mundo;return M.naveDe([...M.gente.values()][0])};window.ENC=(o)=>{const n=N();n.encargo=Object.assign({de:0,a:1,que:'x',n:4,pago:120,muelle:4,bodega:0,entregados:0},o);n.sueltos=[];K.red.mundo.cambio(n);return 0};
 window.FASE=(f,am)=>{const n=N();n.ma.cola=[];n.fase=f;n.puerto=0;n.atraque=0;n.lejos=true;if(f==='amarrado'||f==='arrima')n.fija();else{n.b.x=-6000;n.b.z=-7600}n.amarras={proa:!!am,popa:!!am};n.tArrima=-9999;n.ap.mayor=0;n.ap.foques=0;K.red.mundo.cambio(n);return 0};
 document.querySelectorAll('.ui,#marca').forEach(e=>e.style.visibility='');
@@ -15,8 +15,12 @@ with sync_playwright() as p:
     def pasa(n=1,dt=.05):
         for _ in range(n):t[0]+=dt;e('([t,d])=>K.cuadro(d,t)',[t[0],dt])
     def foto():return Image.open(io.BytesIO(g.screenshot(type='jpeg',quality=90)))
-    def hoja(q,I):o=Image.new('RGB',(W*len(I),H));[o.paste(i,(W*k,0)) for k,i in enumerate(I)];o.save(f'capt/g_{q}.jpg',quality=88);print(q,e('[K.faena&&K.faena.tipo,K.pos,K.cargado,K.caido]'),g.errores[:2],flush=True)
+    def hoja(q,I):o=Image.new('RGB',(W*len(I),H));[o.paste(i,(W*k,0)) for k,i in enumerate(I)];o.save(f'capt/{"gc" if "cuerpos" in sys.argv else "gd" if "cuerpos2" in sys.argv else "g"}_{q}.jpg',quality=88);print(q,e('[K.faena&&K.faena.tipo,K.pos,K.cargado,K.caido]'),g.errores[:2],flush=True)
     pasa(6)
+    # con «cuerpos»: una mujer de 1,57 y un gigante de 2,00; con «cuerpos2», al revés
+    if 'cuerpos' in sys.argv or 'cuerpos2' in sys.argv:
+        r=['K.conCuerpo([7,2,1,2,1,1,0,1,0,0,0],1,1)','K.conCuerpo([3,5,0,1,2,1,2,1,2,0,0],0,6)','K.conCuerpo([5,4,0,2,0,2,2,1,2,0,0],1,4)','K.conCuerpo([2,2,0,2,3,1,1,1,0,0,0],0,1)'];r=r[:2] if 'cuerpos' in sys.argv else r[2:]
+        e(f"K.yoV.viste({r[0]});window.ASP={r[1]};0");g.wait_for_function('K.yoV.peinado',timeout=60000)
     def lanzar():
         e("FASE('amarrado',1);ENC({});PON('p0',-.6,41.4,'cubierta')");pasa(6);e("K.envia({tipo:'carga',v:'coge'});0");pasa(4);e("PON('p0',1.6,49.2,'cubierta',Math.PI/2);K.C.a=K.C.da=Math.PI/2;K.C.d=4.5;0");e("OTRO('b',-.7,1.2,'cubierta',-Math.PI/2)");pasa(12);I=[];e("K.apunta();0");pasa(13);I.append(foto());e("K.suelta_();0");pasa(4);I.append(foto());pasa(9);I.append(foto());pasa(14);I.append(foto());return I
     def tumba():

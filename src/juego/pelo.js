@@ -11,12 +11,12 @@ export function caida(T, m, cadenas, bulto, esq, modelo) {
   { for (let i = 0; i < nB; i++) { P[i].copy(bp[i]); Nn[i].copy(bn[i]); } for (const c of C) c.R = c.p.map(p => { const r = c.r + 0; let h = 1; const y = v.copy(p).clone(); for (let t = 0; t < 12; t++) { const g = r * (1 - t / 6); const z = y.clone(); if (!choca(z, g)) { h = g; break; } h = g; } return Math.max(.008, Math.min(r, h)); }); }
   const cuadro = (dt, roza) => { M0.multiplyMatrices(cab.matrixWorld, inv0); M0.decompose(po, qC, es); bulta();
     for (const c of C) { c.x[0].copy(c.p[0]).applyMatrix4(M0); if (nuevo) for (let i = 1; i < c.x.length; i++) { c.x[i].copy(c.p[i]).applyMatrix4(M0); c.a[i].copy(c.x[i]); }
-      q.copy(qC); for (let i = 1; i < c.x.length; i++) { const x = c.x[i], a = c.a[i], L = c.l[i - 1]; v.copy(x).sub(a).multiplyScalar(roza); a.copy(x); x.add(v); x.y -= 9.8 * dt * dt;
-        const f = w.copy(c.p[i]).sub(c.p[i - 1]).applyQuaternion(q); x.lerp(v.copy(c.x[i - 1]).add(f), c.duro);
+      q.copy(qC); for (let i = 1; i < c.x.length; i++) { const x = c.x[i], a = c.a[i], L = c.l[i - 1] * es.x; v.copy(x).sub(a).multiplyScalar(roza); a.copy(x); x.add(v); x.y -= 9.8 * dt * dt;
+        const f = w.copy(c.p[i]).sub(c.p[i - 1]).applyQuaternion(q); x.lerp(v.copy(c.x[i - 1]).add(f.multiplyScalar(es.x)), c.duro);
         const largo = () => { v.copy(x).sub(c.x[i - 1]); x.copy(c.x[i - 1]).addScaledVector(v, L / Math.max(v.length(), 1e-5)); };
-        for (let n = 0; n < 3; n++) { largo(); if (choca(x, c.R[i])) a.lerp(x, .25); largo();
+        for (let n = 0; n < 3; n++) { largo(); if (choca(x, c.R[i] * es.x)) a.lerp(x, .25); largo();
           // también a mitad de tramo: un pliegue del cuello no puede asomar entre dos puntos
-          for (const u of [.33, .66]) { mi.copy(c.x[i - 1]).lerp(x, u); m0.copy(mi); if (choca(mi, c.R[i] * .9)) x.addScaledVector(mi.sub(m0), .8 / u); } }
+          for (const u of [.33, .66]) { mi.copy(c.x[i - 1]).lerp(x, u); m0.copy(mi); if (choca(mi, c.R[i] * .9 * es.x)) x.addScaledVector(mi.sub(m0), .8 / u); } }
         largo();   // el pelo no se estira nunca
         q2.setFromUnitVectors(w.copy(c.p[i]).sub(c.p[i - 1]).applyQuaternion(q).normalize(), v.copy(x).sub(c.x[i - 1]).normalize()); q.premultiply(q2); c.Q[i - 1].copy(q); } } nuevo = false; };
   const pone = () => { HI.copy(cab.matrixWorld).invert(); for (const c of C) c.H.forEach((h, i) => { // el hueso guarda la orientación de la cabeza en reposo

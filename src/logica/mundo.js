@@ -4,7 +4,7 @@
 // Un barco es un suelo propio: de cada persona se guarda en qué suelo está (p0, p1 o el barco) y dónde DENTRO de él.
 import { anda, valido, VEL_MAX, NIVELES, BODEGA, sueloY } from './barco.js'; import { PUERTOS, ATRAQUES, FONDEOS, andaTierra, alMundo, CAMPANA, ACOPIO, TRATANTE, LLEGADA, bocaDe } from './puertos.js';
 import { Nave, SITIO, puestoDe, DUO, mozo, TIMON, PORTALON, vientoDir } from './nave.js'; import { pesosDe, NOMBRES, ESTADOS, CAMBIO } from './mar.js'; import { limpiaAspecto, deCasa } from './aspecto.js'; import { Barril, tiro, MANO, ESPERA, enAcopio } from './barriles.js'; import { limpiarTexto, validarFrase, LimitadorCharla, FRASES, MOTIVO_VACIO, MOTIVO_DESPACIO } from './charla.js';
-export const PROTOCOLO = 203, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, BARRILES = 4, PAGO = 120, OYE = 250;
+export const PROTOCOLO = 204, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, BARRILES = 4, PAGO = 120, OYE = 250;
 export const MERCANCIA = ['aguardiente', 'aceite'];                 // lo que se manda desde cada puerto
 const NOMBRES_BARCO = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Pardela', 'El Charrán', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'Buena Pesca', 'La Paloma'];
 const num = Number.isFinite, red = (v, k = 1000) => Math.round(v * k) / k, lim = (x, a, b) => Math.max(a, Math.min(b, x)), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ANIM = /^[a-z_]{1,24}$/;

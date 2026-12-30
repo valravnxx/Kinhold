@@ -7,7 +7,7 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 ## Dónde está cada cosa
 - `src/logica/`: lógica pura, sin three.js ni red. `mundo.js` (personas, permisos, encargo, charla) y `nave.js` (un cúter, sus faenas y Mateo) son el mundo entero. Lo ejecuta el servidor y, al jugar solo, el navegador.
 - `src/juego/`: lo que se ve. `red.js` (conexión), `compania.js` (los demás, sin tirones), `charla_vista.js`, `main.js`.
-- La gente: `src/logica/aspecto.js` (peinado, prendas y colores: once números), `src/juego/gente.js` (vestir, moverse, poner las manos), `vestidor.js` (la pantalla), `vida.js` y `pelo.js` (copias de `03_Arte`). `rec/marinero.glb` y `rec/pelo_*.glb` salen de `herramientas/marinero.mjs` con el kit de `03_Arte/Ropa`, los de `03_Arte/Pelo` y las posturas de trabajo de `herramientas/movimientos/trabajos.py`. Prenda nueva: su malla en el kit, una línea en `aspecto.js`, su inglés y `python3 pruebas/vestidor.py`.
+- La gente: `src/logica/aspecto.js` (once números de peinado, prendas y colores y nueve de cuerpo: sexo, altura, peso, músculo, definición, barriga, hombros, piernas y busto), `src/juego/gente.js` (vestir, moverse, poner las manos), `vestidor.js` (la pantalla), `vida.js`, `pelo.js` y `cuerpo.js` (salen de `03_Arte`; `cuerpo.js` da forma a cada malla con `rec/cuerpo.bin` y `rec/cuerpo_ella.bin`). `rec/marinero.glb`, `rec/marinera.glb` y `rec/pelo_*.glb` salen de `herramientas/marinero.mjs` con el kit de `03_Arte/Ropa`, los de `03_Arte/Pelo` y las posturas de trabajo de `herramientas/movimientos/trabajos.py`. Prenda nueva: su malla en el kit, una línea en `aspecto.js`, su inglés y `python3 pruebas/vestidor.py`.
 - `servidor/servidor.mjs`: red, disco e invitaciones. `servidor/nube/`: la máquina de Hetzner; `LEEME.md` explica cómo se pone al día.
 - `arte/` genera las piezas; lo que carga el juego está en `rec/`.
 - `docs/`: la web (GitHub Pages) y la demo.
@@ -17,7 +17,7 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - **El mar, el viento y las rachas son función de la semilla y la hora del servidor.** Nada de olas por la red ni azar sin semilla.
 - El servidor no se fía: cada paso y cada faena se comprueban con las mismas funciones que usa el navegador.
 - `PROTOCOLO` (en `mundo.js`) sube cada vez que un navegador y un servidor de versiones distintas no se entenderían.
-- **Las versiones son las de Kinhold 2 y empiezan en v1** (valravnx, 30 dic 2026). v1 y v2 se publicaron con los números viejos v247 y v248; la siguiente es v3. No seguir la cuenta de Kinhold 1.
+- **Las versiones son las de Kinhold 2 y empiezan en v1** (valravnx, 30 dic 2026). No seguir la cuenta de Kinhold 1.
 - **Se publica sin pedir permiso** (valravnx, 30 dic 2026: «te doy el consentimiento total para subirlo automáticamente sin tenérmelo que decir, actualizando el servidor las veces que haga falta cuando toque»): cada versión acabada y probada va a `main`.
 - Publicar: `node herramientas/construir.mjs web <N>` con el siguiente número, commit y push a `main`. El servidor se pone al día solo en unos minutos (se reinicia: los barcos y el dinero se guardan). Las versiones y los recursos publicados no se sobrescriben.
 - Antes: `npm run pruebas`, `python3 pruebas/pareja.py` (viaje entero entre dos navegadores con red lenta) y mirar las capturas.
