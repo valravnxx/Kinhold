@@ -46,6 +46,9 @@ float k=smoothstep(2.,9.,position.y)*${que.viento.toFixed(2)};transformed.x+=k*(
 #ifdef USE_INSTANCING
 q=instanceMatrix*q;
 #endif
+#ifdef USE_BATCHING
+q=batchingMatrix*q;
+#endif
 vPw=(modelMatrix*q).xyz;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}
@@ -78,8 +81,9 @@ ${que.planta ? 'ao=mix(.55,1.,smoothstep(-.6,.7,n.y));alb=pow(alb,vec3(.86))*vec
 ${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,vec3(vMapUv*3.1,5.)).rgb*2.,'+(que.capa==='ojos'?'0.':que.capa?'.45':'.40')+'*uTrazo);\n#endif\nao=.92;tra=.05;' : ''}
 ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
+${que.medio || ''}
 vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw)+alb*emi*vec3(1.25,.82,.42);
-c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); };
+c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);${que.tras || ''}}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); };
   return mat;
 }
 // ---- el cielo: una bóveda con nubes pintadas a brochazos anchos
@@ -107,22 +111,32 @@ export const HORAS = {
   tarde: { sol: [.80, .28, -.52], f: 3.1, c: ['#ffb266', '#8f8fc4', '#a07258', '#3f5f9e', '#f3b98a', '#ffd9a8', '#a3819f', '#dfae92', '#0c2c42', '#256873', '#7fb39a'], a: .85 },
   noche: { sol: [.45, .55, -.6], f: .62, c: ['#a9c8ff', '#41618f', '#263549', '#0a1a38', '#34557a', '#7e95b4', '#1d2f4c', '#26405e', '#021420', '#0a3244', '#1f5f6c'], a: .62, noche: 1 } };
 const GRIS = { c: ['#cfd3cd', '#8c9aa6', '#6e6d68', '#56707f', '#9fb0b4', '#b9c2c2', '#59697a', '#93a3a8', '#062a33', '#1c5458', '#5f988c'], f: 1.25, a: .74 };
+// ---- la maqueta: solo se ve nítido lo que está a la distancia de tu personaje; lo de delante y lo del fondo se desenfocan, como en la
+// foto de una miniatura. uF: distancia nítida, desenfoque del fondo y de lo de delante (en alturas de pantalla) y ancho de la franja nítida
+const COC = `float coc(float z){float d=(z-uF.x)/z;d=sign(d)*max(0.,abs(d)-uF.w);return clamp(d*(d>0.?uF.y/(1.-uF.w):uF.z*1.6),-uF.z,uF.y)*uM;}`;
 export function crearRevelado(r, escena, cam) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter;
-  const U = { A: { value: rt.texture }, Z: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, uL: { value: .0 }, uC: { value: 1 }, esc: { value: 1 }, nf: { value: new THREE.Vector2() }, uExp: { value: 1 }, velo: { value: 0 } };
-  const m = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uL,uC,esc,uExp,velo;
+  const U = { A: { value: rt.texture }, Z: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, uL: { value: .0 }, uC: { value: 1 }, esc: { value: 1 }, nf: { value: new THREE.Vector2() }, uExp: { value: 1 }, velo: { value: 0 }, D: { value: null }, uM: { value: 0 }, uF: { value: new THREE.Vector4(6, .01, .02, .2) } };
+  const m = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uL,uC,esc,uExp,velo,uM;uniform vec4 uF;uniform sampler2D D;${COC}
 float z(vec2 d){float q=texture2D(Z,u+d*px).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}
 vec3 tono(vec3 x){x*=uExp;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture2D(A,u).rgb;c=tono(c*.72);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.02*uC);c=mix(c,c*c*(3.-2.*c),.18);
+void main(){vec3 c=texture2D(A,u).rgb;if(uM>.01){vec2 e=px*1.4;vec4 b=(texture2D(D,u)*2.+texture2D(D,u+e)+texture2D(D,u-e)+texture2D(D,u+vec2(e.x,-e.y))+texture2D(D,u+vec2(-e.x,e.y)))/6.;float k=max(smoothstep(.8,2.6,abs(coc(z(vec2(0.))))/px.y),b.a);c=mix(c,b.rgb,k);}c=tono(c*.72);float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,(1.02+.09*uM)*uC);c=mix(c,c*c*(3.-2.*c),.18+.08*uM);
  if(uL>.001){float g=esc*1.1,a=z(vec2(0.)),s=0.;s+=max(0.,z(vec2(g,0.))+z(vec2(-g,0.))-2.*a);s+=max(0.,z(vec2(0.,g))+z(vec2(0.,-g))-2.*a);float k=smoothstep(.05,.11,s/a)*(1.-smoothstep(40.,260.,a));c=mix(c,c*vec3(.24,.18,.20),k*uL);}
  c=pow(max(c,0.),vec3(1./2.2));vec2 q=u-.5;c*=1.-.22*dot(q,q)*1.4;c=mix(c,vec3(.03,.06,.09),velo);gl_FragColor=vec4(c,1.);}` });
+  const rb = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })), VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', CAB = `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uM;uniform vec4 uF;${COC}`, uB = { ...U, B: { value: rb[0].texture } };
+  const mB = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: CAB + `void main(){vec3 c=vec3(0.);float k=0.,w=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*px*.75;float q=texture2D(Z,u+o).r*2.-1.,z=2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x)),a=coc(z),p=1.+4.*abs(a)/.02;c+=min(texture2D(A,u+o).rgb,vec3(5.))*p;k+=a*p;w+=p;}gl_FragColor=vec4(c/w,k/w);}` });
+  const mC = new THREE.ShaderMaterial({ uniforms: uB, defines: { N: 28 }, depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: CAB + `uniform sampler2D B;void main(){vec4 c=texture2D(B,u);float asp=px.x/px.y,R=max(uF.y,uF.z)*uM,cc=max(c.a,0.),W=1.,de=0.;vec3 S=c.rgb;
+ for(int i=0;i<N;i++){float f=(float(i)+.5)/float(N),r=sqrt(f)*R,a=float(i)*2.39996;vec4 s=texture2D(B,u+vec2(cos(a)*asp,sin(a))*r);
+  // lo del fondo no mancha lo que está nítido delante; lo de delante sí se derrama sobre lo de detrás
+  float q=s.a<0.?-s.a:min(s.a,max(cc,-c.a)),w=smoothstep(r-px.y*2.,r+px.y*2.,q+px.y);S+=s.rgb*w;W+=w;if(s.a<0.)de+=w*smoothstep(px.y,px.y*4.,-s.a);}
+ gl_FragColor=vec4(S/W,clamp(de/float(N)*2.6,0.,1.));}` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s2 = new THREE.Scene(), c2 = new THREE.Camera(); q.frustumCulled = false; s2.add(q);
   const C = ['cSol', 'cCielo', 'cRebote', 'cAlto', 'cBajo', 'cNube', 'cPanza', 'cAire', 'cHondo', 'cMedio', 'cClaro'], a = new THREE.Color(), b = new THREE.Color(); let H = HORAS.dia;
-  return { U, rt, tri: 0, muestras(n) { rt.samples = n; rt.dispose(); },
+  U.D.value = rb[1].texture; return { U, rt, tri: 0, menudo() { mC.defines.N = 14; mC.needsUpdate = true; }, muestras(n) { rt.samples = n; rt.dispose(); },
     poner(h) { H = HORAS[h]; PU.uSol.value.set(...H.sol).normalize(); PU.uNoche.value = H.noche || 0; this.nublar(PU.uGris.value); },
     nublar(k) { PU.uGris.value = k; const n = H.noche ? .3 : 1; C.forEach((q, i) => { a.set(H.c[i]); b.set(GRIS.c[i]); const v = PU[q].value.copy(a).lerp(b, k * n * .92); const f = i === 0 ? H.f + (GRIS.f * (H.noche ? .3 : 1) - H.f) * k : i === 1 ? H.a + (GRIS.a - H.a) * k * n : i === 2 ? (H.a + (GRIS.a - H.a) * k * n) * .62 : 1; v.multiplyScalar(f); }); },
-    tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
-    dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; r.setRenderTarget(null); r.render(s2, c2); } };
+    tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); for (const b of rb) b.setSize(Math.ceil(w * p / 2), Math.ceil(h * p / 2)); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
+    dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; if (U.uM.value > .01) { q.material = mB; r.setRenderTarget(rb[0]); r.render(s2, c2); q.material = mC; r.setRenderTarget(rb[1]); r.render(s2, c2); q.material = m; } r.setRenderTarget(null); r.render(s2, c2); } };
 }
 export async function cargarTrazos(r, rgb, rel, lado = 512, n = 12) {
   const lee = async b => { const i = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data; };

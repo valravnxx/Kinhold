@@ -1,0 +1,13 @@
+// El pueblo por dentro, solo con la lógica: se entra andando en cada casa, se suben sus escaleras, no se atraviesa ningún muro y el servidor lo acepta.
+import assert from 'assert'; import { andaPueblo, CASAS, piso, enCasa, alt } from '../src/logica/pueblo.js'; import { readFileSync } from 'fs';
+const V = JSON.parse(readFileSync(new URL('../rec/pueblo_casas.json', import.meta.url))), mun = (c, x, z) => [c.x + x * c.co + z * c.si, c.z - x * c.si + z * c.co]; let n = 0; const si = (c, t) => { assert(c, t); n++; };
+const ve = (p, x, z) => { for (let i = 0; i < 1400 && Math.hypot(x - p.x, z - p.z) > .12; i++) { const d = Math.hypot(x - p.x, z - p.z), k = Math.min(.05, d) / d; p = andaPueblo(p, (x - p.x) * k, (z - p.z) * k); } return p; };
+let puertas = 0, pisos = 0; for (const c of CASAS) { const v = V.casas[c.c], L = v.puertas.filter(p => p.entre.includes('fuera') && p.c[1] < 1), vistas = new Set();
+  for (const p of L) { const k = p.c + ''; if (vistas.has(k)) continue; vistas.add(k); const nx = Math.sin(p.ry), nz = Math.cos(p.ry), sala = v.salas.find(s => p.entre.includes(s.n)), g = Math.sign(((sala.r[0] + sala.r[2]) / 2 - p.c[0]) * nx + ((sala.r[1] + sala.r[3]) / 2 - p.c[2]) * nz), [ax, az] = mun(c, p.c[0] - nx * g * 1.0, p.c[2] - nz * g * 1.0), [bx, bz] = mun(c, p.c[0] + nx * g * .75, p.c[2] + nz * g * .75);
+    const q = ve({ x: ax, z: az, y: Math.max(c.y, alt(ax, az)) }, bx, bz), [lx, lz] = enCasa(c, q.x, q.z); si(lx > sala.r[0] && lx < sala.r[2] && lz > sala.r[1] && lz < sala.r[3], `${c.n}: por la puerta ${p.g} no se entra (${lx.toFixed(2)}, ${lz.toFixed(2)})`); puertas++; }
+  for (const s of c.esc) { const [ax, az] = mun(c, s[0], s[1]), [bx, bz] = mun(c, s[2], s[3]), y = c.y + s[5], arr = ve({ x: ax, z: az, y }, bx, bz); si(Math.abs(arr.y - c.y - s[6]) < .3, `${c.n}: la escalera no sube (${arr.y.toFixed(2)})`); const ab = ve(arr, ax, az); si(Math.abs(ab.y - y) < .3, `${c.n}: la escalera no baja (${ab.y.toFixed(2)})`); pisos++; } }
+// por un muro no se pasa: contra la fachada de la taberna, a un lado de la puerta
+{ const c = CASAS[0], [ax, az] = mun(c, 1.6, 1.4), [bx, bz] = mun(c, 1.6, -3), q = ve({ x: ax, z: az, y: 0 }, bx, bz), [, lz] = enCasa(c, q.x, q.z); si(lz > -.1, 'atraviesa la fachada ' + lz.toFixed(2)); }
+// al agua no se entra andando, y del muelle no se cae
+{ let q = ve({ x: 0, z: 30, y: .02 }, 9, 30); si(q.x < 2.13, 'se cae del muelle'); q = ve({ x: 0, z: 30, y: .02 }, 0, -10); si(q.z < -9.8 && Math.abs(q.y) < .1, 'del muelle a la plaza'); q = ve({ x: -52, z: -6, y: alt(-52, -6) }, -52, 14); si(q.y > -1.66, 'se mete en el mar'); }
+console.log(`pueblo: ${n} comprobaciones bien (${puertas} puertas de calle, ${pisos} escaleras)`);

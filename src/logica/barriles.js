@@ -13,7 +13,7 @@ const deNave = (A, x, z) => { const c = Math.cos(A.giro), s = Math.sin(A.giro), 
 export class Barril {
   constructor(id, s, nivel, x, z, y, vx = 0, vz = 0, vy = 0) { Object.assign(this, { id, s, nivel, x, z, y, vx, vz, vy, e: 'rueda', quien: null, t: 0 }); }
   get v() { return Math.hypot(this.vx, this.vz); }
-  piso() { return this.s[0] === 'p' ? sueloTierra(this) : sueloY(this); }
+  piso() { return this.s[0] === 'p' ? sueloTierra(this, PUERTOS[+this.s.slice(1)]) : sueloY(this); }
   alBarco(n) { const A = n.A, [x, z] = deNave(A, this.x, this.z), c = Math.cos(A.giro), s = Math.sin(A.giro), { vx, vz } = this; Object.assign(this, { s: n.id, nivel: 'cubierta', x, z, vx: c * vx - s * vz, vz: s * vx + c * vz, y: this.y + HUNDE }); }
   alPuerto(n) { const A = n.A, [x, z] = aPuerto(A, this.x, this.z), c = Math.cos(A.giro), s = Math.sin(A.giro), { vx, vz } = this; Object.assign(this, { s: 'p' + n.puerto, nivel: 'cubierta', x, z, vx: c * vx + s * vz, vz: -s * vx + c * vz, y: this.y - HUNDE }); }
   agua(h) { this.e = 'agua'; this.t = h; this.vx *= .15; this.vz *= .15; this.vy = 0; this.y = 0; }

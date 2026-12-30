@@ -1,0 +1,25 @@
+// calle.glb -> trozos: quita lo que estorba al juego, mueve los dos norays y corta en cuadros de 36 m
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';import {dequantize} from '@gltf-transform/functions';import {Document} from '@gltf-transform/core';
+await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder});
+const d=await io.read(process.argv[2]);await d.transform(dequantize());
+const S={};let quit=0,mov=0,cort=0;
+for(const n of d.getRoot().listNodes()){const me=n.getMesh();if(!me)continue;let nom='';for(let q=n;q;q=q.getParentNode?.())nom=nom||q.getName();const M=n.getWorldMatrix();
+ for(const p of me.listPrimitives()){const mat=p.getMaterial().getName(),P=p.getAttribute('POSITION'),N=p.getAttribute('NORMAL'),U=p.getAttribute('TEXCOORD_0'),C=p.getAttribute('COLOR_0'),I=p.getIndices().getArray();
+  const nv=P.getCount(),W=new Float32Array(nv*3),v=[];for(let i=0;i<nv;i++){P.getElement(i,v);for(let k=0;k<3;k++)W[i*3+k]=M[k]*v[0]+M[4+k]*v[1]+M[8+k]*v[2]+M[12+k]}
+  // componentes conexas por posición, para quitar o mover cosas enteras
+  const key=new Map(),rep=new Int32Array(nv),pa=new Int32Array(nv);for(let i=0;i<nv;i++){const k=W[i*3].toFixed(3)+','+W[i*3+1].toFixed(3)+','+W[i*3+2].toFixed(3);let r=key.get(k);if(r===undefined){key.set(k,i);r=i}rep[i]=r;pa[i]=i}
+  const f=i=>{while(pa[i]!==i){pa[i]=pa[pa[i]];i=pa[i]}return i};for(let t=0;t<I.length;t+=3){const a=f(rep[I[t]]),b=f(rep[I[t+1]]);pa[a]=b;const c=f(rep[I[t+2]]);pa[f(b)]=c}
+  const B=new Map();for(let i=0;i<nv;i++){const r=f(rep[i]);let b=B.get(r);if(!b)B.set(r,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9]);for(let k=0;k<3;k++){b[k]=Math.min(b[k],W[i*3+k]);b[k+3]=Math.max(b[k+3],W[i*3+k])}}
+  const que=b=>{const x=(b[0]+b[3])/2,z=(b[2]+b[5])/2,ch=b[3]-b[0]<1.2&&b[5]-b[2]<1.2;if(!ch||nom!=='muelle'||z<4||b[4]<.03)return 0;
+   if(Math.abs(Math.abs(x)-1.86)<.42&&b[4]<1.2){if(Math.abs(z-38)<.42)return -2;if(Math.abs(z-64)<.42)return -3.8;if(Math.abs(z-47)<.42||Math.abs(z-56)<.42)return b[4]>0&&b[1]>-.3?'q':0}
+   if(Math.abs(x)>1.6&&Math.abs(z-(x>0?45.45:48.55))<.75&&b[1]>-.3&&b[4]>.06&&b[4]<1.2&&b[3]-b[0]<.7)return 'q';if(x>.7&&x<1.85&&z>60.3&&z<62.7&&b[1]>-.05)return 'q';if(Math.abs(x+1.45)<.5&&Math.abs(z-51)<.5&&b[1]>-.05)return 'q';return 0};
+  const D=new Map();for(const[r,b]of B)D.set(r,que(b));
+  for(let i=0;i<nv;i++){const q=D.get(f(rep[i]));if(typeof q==='number'&&q){W[i*3+2]+=q;mov++}}
+  // los dos pilotes que quedaban en medio de las pasarelas se cortan a ras de tabla
+  if(nom==='muelle')for(let i=0;i<nv;i++){const x=W[i*3],z=W[i*3+2];if(W[i*3+1]>-.03&&Math.abs(x)>1.55&&Math.abs(z-(x>0?45.45:48.55))<.75){const b=B.get(f(rep[i]));if(b[1]<-.5&&b[3]-b[0]<.8&&b[5]-b[2]<.8){W[i*3+1]=-.03;cort++}}}
+  for(let t=0;t<I.length;t+=3){const r=f(rep[I[t]]);if(D.get(r)==='q'){quit++;continue}const b=B.get(r),x=(W[I[t]*3]+W[I[t+1]*3]+W[I[t+2]*3])/3,z=(W[I[t]*3+2]+W[I[t+1]*3+2]+W[I[t+2]*3+2])/3,ch=b[3]-b[0]<12&&b[5]-b[2]<12,cx=ch?(b[0]+b[3])/2:x,cz=ch?(b[2]+b[5])/2:z;
+   const g=nom.startsWith('bote_')?nom:nom+'_'+Math.floor((cx+126)/36)+Math.floor((cz+126)/36),o=(S[g]??={}),q=(o[mat]??={P:[],N:[],U:[],C:[],I:[],m:new Map()});for(const i of[I[t],I[t+1],I[t+2]]){let k=q.m.get(i);if(k===undefined){k=q.P.length/3;q.m.set(i,k);q.P.push(W[i*3],W[i*3+1],W[i*3+2]);N.getElement(i,v);q.N.push(v[0],v[1],v[2]);U.getElement(i,v);q.U.push(v[0],v[1]);C.getElement(i,v);q.C.push(...v.map(x=>Math.round(x*255)))}q.I.push(k)}}}}
+console.log('cortados',cort,'quitados',quit,'movidos',mov);
+for(const grupo of['plantas','resto']){const D=new Document(),bu=D.createBuffer(),es=D.createScene(),mm={};let T=0;
+ for(const g in S){if((g.startsWith('plantas'))!==(grupo==='plantas'))continue;const me=D.createMesh(g);for(const mat in S[g]){const q=S[g][mat];T+=q.I.length/3;const A=(t,a)=>D.createAccessor().setType(t).setArray(a).setBuffer(bu);me.addPrimitive(D.createPrimitive().setMaterial(mm[mat]??=D.createMaterial(mat)).setIndices(A('SCALAR',new Uint32Array(q.I))).setAttribute('POSITION',A('VEC3',new Float32Array(q.P))).setAttribute('NORMAL',A('VEC3',new Float32Array(q.N))).setAttribute('TEXCOORD_0',A('VEC2',new Float32Array(q.U))).setAttribute('COLOR_0',A('VEC4',new Uint8Array(q.C)).setNormalized(true)))}es.addChild(D.createNode(g).setMesh(me))}
+ await io.write(process.argv[3]+'/c_'+grupo+'.glb',D);console.log(grupo,T,Object.keys(S).length)}

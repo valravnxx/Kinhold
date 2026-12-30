@@ -1,0 +1,11 @@
+// la campana del muelle, sacada de puerto_A.glb (el puerto de antes). node arte/pueblo/campana.mjs <puerto_A.glb> <salida.glb>, desde una carpeta con @gltf-transform
+import {NodeIO,Document} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';import {dequantize} from '@gltf-transform/functions';
+await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder}),d=await io.read(process.argv[2]);await d.transform(dequantize());
+const D=new Document(),bu=D.createBuffer(),es=D.createScene();let T=0;
+for(const n of d.getRoot().listNodes()){const me=n.getMesh();if(!me)continue;const M=n.getWorldMatrix();for(const p of me.listPrimitives()){const P=p.getAttribute('POSITION'),I=p.getIndices().getArray(),nv=P.getCount(),W=new Float32Array(nv*3),v=[];for(let i=0;i<nv;i++){P.getElement(i,v);for(let k=0;k<3;k++)W[i*3+k]=M[k]*v[0]+M[4+k]*v[1]+M[8+k]*v[2]+M[12+k]}
+ const key=new Map(),pa=new Int32Array(nv);for(let i=0;i<nv;i++){const k=[0,1,2].map(q=>W[i*3+q].toFixed(3)).join();pa[i]=key.has(k)?key.get(k):i;if(!key.has(k))key.set(k,i)}const f=i=>{while(pa[i]!==i)i=pa[i];return i};for(let t=0;t<I.length;t+=3){pa[f(I[t])]=f(I[t+1]);pa[f(I[t+2])]=f(I[t+1])}
+ const B=new Map();for(let i=0;i<nv;i++){const r=f(i);let b=B.get(r);if(!b)B.set(r,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9]);for(let k=0;k<3;k++){b[k]=Math.min(b[k],W[i*3+k]);b[k+3]=Math.max(b[k+3],W[i*3+k])}}
+ const ok=b=>b[0]>-2.75&&b[3]<-.7&&b[2]>32.5&&b[5]<34.3&&b[1]>1.3&&b[4]>2,m=new Map(),J=[];for(let t=0;t<I.length;t+=3)if(ok(B.get(f(I[t]))))for(const i of[I[t],I[t+1],I[t+2]]){if(!m.has(i))m.set(i,m.size);J.push(m.get(i))}
+ if(!J.length)continue;T+=J.length/3;const q=D.createPrimitive().setIndices(D.createAccessor().setType('SCALAR').setArray(new Uint16Array(J)).setBuffer(bu));for(const s of p.listSemantics()){const a=p.getAttribute(s),k=a.getElementSize(),o=new Float32Array(m.size*k),e=[];for(const[i,j]of m){if(s==='POSITION'){o.set(W.subarray(i*3,i*3+3),j*3);continue}a.getElement(i,e);o.set(e,j*k)}q.setAttribute(s,D.createAccessor().setType(a.getType()).setArray(o).setBuffer(bu))}
+ es.addChild(D.createNode('campana').setMesh(D.createMesh().addPrimitive(q)))}}
+await io.write(process.argv[3],D);console.log(T,'triángulos');

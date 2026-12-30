@@ -1,0 +1,97 @@
+"""Pueblo costero -> datos del juego. python3 arte/pueblo/datos.py <carpeta con lo sacado de «Pueblo costero.html»>
+Lee pueblo.json, pc/<edificio>.json, puerto_A.json y terreno_A.bin (los de antes del pueblo) y escribe:
+  src/logica/pueblo_A.json  por dónde se anda (servidor y navegador)     src/logica/puerto_A.json  norays, faroles y plantas
+  rec/terreno_A.bin         el suelo de la isla con el del pueblo cosido  rec/pueblo_casas.json     lo que hace falta para dibujar los edificios"""
+import sys,json,base64,io,math,numpy as np
+from PIL import Image
+from scipy.interpolate import LinearNDInterpolator,NearestNDInterpolator
+D=sys.argv[1]+'/';J=lambda f:json.load(open(f));PU=J(D+'pueblo.json');YM=1.655
+RX,RZ,Q,W,H=PU['red'];A=np.frombuffer(base64.b64decode(PU['alturas']),np.int16).reshape(H,W)/500+YM
+im=np.asarray(Image.open(io.BytesIO(base64.b64decode(PU['mezcla'].split(',')[1]))).convert('RGB'))[:,:,:3]/255.
+# ---------------- el suelo de antes
+b=open(D+'terreno_A.bin','rb').read();nv,nt=map(int,np.frombuffer(b,np.uint32,2));o=8
+P=np.frombuffer(b,np.float32,nv*3,o).reshape(-1,3);o+=nv*12;N=np.frombuffer(b,np.int8,nv*3,o).reshape(-1,3);o+=nv*3;C=np.frombuffer(b,np.uint8,nv*3,o).reshape(-1,3);o+=nv*3;PE=np.frombuffer(b,np.uint8,nv*4,o).reshape(-1,4);o+=nv*4;o+=-o&3;I=np.frombuffer(b,np.uint32,nt*3,o).reshape(-1,3)
+ss=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+X1,Z0,Z1=106,-106,42;xs=np.arange(-X1,X1+1.);zs=np.arange(Z0,Z1+1.);X,Z=np.meshgrid(xs,zs);xz=np.c_[X.ravel(),Z.ravel()]
+def rej(M,x,z,q=Q):u=(x-RX)/q;v=(z-RZ)/q;i=np.clip(u.astype(int),0,M.shape[1]-2);j=np.clip(v.astype(int),0,M.shape[0]-2);a=u-i;c=v-j;a,c=(a[...,None],c[...,None]) if M.ndim>2 else (a,c);return (M[j,i]*(1-a)+M[j,i+1]*a)*(1-c)+(M[j+1,i]*(1-a)+M[j+1,i+1]*a)*c
+L=LinearNDInterpolator(P[:,[0,2]],np.c_[P[:,1],C,PE]);V=L(xz).reshape(X.shape+(8,));viejo=V[...,0]
+w=(1-ss(np.abs(X),76,X1-1))*ss(Z,Z0+1,-74)*(1-ss(Z,16,Z1-2));A1=rej(A,X,Z);Y=viejo+(A1-viejo)*w
+# el escalón de la terraza se mete bajo sus losas: a un metro por cuadro, asomaba como una rampa delante del muro
+from scipy.ndimage import minimum_filter
+te=(np.abs(X)<20)&(Z>-56)&(Z<-36);Y=np.where(te,minimum_filter(Y,3),Y)
+im1=im if im.shape[0]>=H-1 else np.asarray(Image.fromarray((im*255).astype(np.uint8)).resize((W,H)))/255.
+if im1.shape[:2]!=(H,W):im1=np.asarray(Image.fromarray((im1*255).astype(np.uint8)).resize((W,H)))/255.
+mz=rej(im1,X,Z)
+gz,gx=np.gradient(Y);n=np.stack([-gx,np.ones_like(gx),-gz],-1);n/=np.linalg.norm(n,axis=-1,keepdims=True)
+dentro=(np.abs(P[:,0])<X1-.01)&(P[:,2]>Z0+.01)&(P[:,2]<Z1-.01);bc=P[I].mean(1);fuera=~((np.abs(P[I][:,:,0])<=X1).all(1)&(P[I][:,:,2]>=Z0).all(1)&(P[I][:,:,2]<=Z1).all(1))
+P2=P.copy();P2[dentro,1]-=.6          # lo que sobra del suelo viejo por debajo del nuevo
+I2=I[fuera]
+# los triángulos viejos que cruzan el borde se parten contra la rejilla: se subdividen y se quita lo de dentro
+def parte(tri):
+    out=[tri]
+    for ax,lim,s in((0,X1,1),(0,-X1,-1),(2,Z0,-1),(2,Z1,1)):
+        r=[];resto=[]
+        for t in out:
+            d=(t[:,ax]-lim)*s
+            if (d>=-1e-6).all():r.append(t);continue
+            if (d<=1e-6).all():resto.append(t);continue
+            # polígono de fuera
+            for sg,li in((1,r),(-1,resto)):
+                po=[]
+                for k in range(3):
+                    a,b_=t[k],t[(k+1)%3];da,db=d[k]*sg,d[(k+1)%3]*sg
+                    if da>=0:po.append(a)
+                    if da*db<0:po.append(a+(b_-a)*(da/(da-db)))
+                for k in range(1,len(po)-1):li.append(np.array([po[0],po[k],po[k+1]]))
+        F.extend(r);out=resto
+    return
+F=[];cr=[]
+todo=np.c_[P,N/127.,C,PE].astype(np.float64);tr=P[I2];din=((np.abs(tr[:,:,0])<X1-1e-6)&(tr[:,:,2]>Z0+1e-6)&(tr[:,:,2]<Z1-1e-6)).any(1);caja=(np.abs(tr[:,:,0]).min(1)<X1)&(tr[:,:,2].max(1)>Z0)&(tr[:,:,2].min(1)<Z1)
+for t in I2[caja]:parte(todo[t])
+I3=I2[~caja];FF=np.array(F).reshape(-1,todo.shape[1]) if F else np.zeros((0,todo.shape[1]))
+# faldón: el borde de la rejilla baja un poco para que no se abra una rendija
+k=X.size;G=np.c_[X.ravel(),Y.ravel(),Z.ravel(),n.reshape(-1,3),V[...,1:].reshape(-1,7)];ww,hh=X.shape[1],X.shape[0];id=np.arange(k).reshape(hh,ww);a,b2,c,d=id[:-1,:-1].ravel(),id[:-1,1:].ravel(),id[1:,:-1].ravel(),id[1:,1:].ravel();IG=np.r_[np.c_[a,c,b2],np.c_[b2,c,d]]
+per=np.r_[id[0,:],id[1:,-1],id[-1,::-1][1:],id[::-1,0][1:]];fa=G[per].copy();fa[:,1]-=1.;nf=len(per);IF=[]
+for q in range(nf-1):IF+=[[per[q],per[q+1],k+q],[per[q+1],k+q+1,k+q]]
+G=np.r_[G,fa];MZ=np.r_[np.c_[mz.reshape(-1,3),w.ravel()],np.zeros((nf,4))]
+T=np.r_[todo,FF,G];M4=np.r_[np.zeros((len(todo)+len(FF),4)),MZ];off=len(todo);I4=np.r_[I3,np.arange(len(FF)).reshape(-1,3)+off,np.r_[IG,np.array(IF)]+off+len(FF)].astype(np.uint32)
+usa=np.unique(I4);re_=np.full(len(T),-1);re_[usa]=np.arange(len(usa));T=T[usa];M4=M4[usa];I4=re_[I4].astype(np.uint32)
+out=np.uint32([len(T),len(I4)]).tobytes()+T[:,:3].astype(np.float32).tobytes()+np.clip(np.round(T[:,3:6]*127),-127,127).astype(np.int8).tobytes()+np.clip(np.round(T[:,6:9]),0,255).astype(np.uint8).tobytes()+np.clip(np.round(T[:,9:13]),0,255).astype(np.uint8).tobytes()
+out+=b'\0'*(-len(out)&3)+I4.tobytes()+np.clip(np.round(M4*255),0,255).astype(np.uint8).tobytes();open('rec/terreno_A.bin','wb').write(out);print('suelo',len(T),'puntos',len(I4),'triángulos',len(out))
+# ---------------- por dónde se anda. Aquí las alturas son las del pueblo: 0 es la plaza
+BX,BZ0,BZ1=86,-82,20;jx=(np.abs(xs)<=BX);jz=(zs>=BZ0)&(zs<=BZ1);h=np.round((Y[np.ix_(jz,jx)]-YM)*500).astype(np.int16)
+def fuera_(c):
+    x,z=c[0],c[1]
+    if abs(abs(x)-1.86)<.05 and z in(47.,56.):return True
+    return (.7<x<1.85 and 60.3<z<62.7) or (abs(x+1.45)<.5 and abs(z-51)<.5)
+ch=[]
+for c in PU['choques']:
+    if fuera_(c):continue
+    c=list(c)
+    if abs(abs(c[0])-1.86)<.05 and c[1] in(38.,64.):c[1]=36. if c[1]==38 else 60.2
+    ch.append(c)
+E=[];V_={}
+for q in PU['casas']:
+    d=J(D+'pc/%s.json'%q['clave']);co,si=math.cos(q['ry']),math.sin(q['ry']);mun=lambda x,z:(q['x']+x*co+z*si,q['z']-x*si+z*co)
+    for c in d['choques']:x,z=mun(c[0],c[1]);ch.append([x,z,c[2],c[3],c[4]+q['ry'],c[5]+q['y'],c[6]+q['y']])
+    pw,pf=d['planta'][2],d['planta'][3];cx,cz=mun(0,-pf/2)
+    E.append(dict(c=q['clave'],n=d['nombre'],x=round(q['x'],4),y=q['y'],z=round(q['z'],4),ry=round(q['ry'],6),cx=round(cx,3),cz=round(cz,3),r=round(math.hypot(pw,pf)/2,3),salas=[s['r'] for s in d['salas'] if s['y']==0],piso=d['piso'],esc=d['escaleras']))
+    V_[q['clave']]={k:d[k] for k in('planta','pisos','libre','balcon','huellas','nombre','nombres','puertas','luces','caja','alto','huecos') if k in d}|dict(salas=d['salas'],gente=d.get('gente'),campo=d.get('campo'))
+rd=lambda v:[round(float(x),3) for x in v]
+json.dump(dict(red=[-BX,BZ0,1,int(jx.sum()),int(jz.sum())],alturas=base64.b64encode(h.tobytes()).decode(),llano=PU['llano'],rampas=PU['rampas'],casas=E,choques=[rd(c) for c in ch]),open('src/logica/pueblo_A.json','w'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(casas=V_,luces=PU['luces'],botes=PU['botes']),open('rec/pueblo_casas.json','w'),separators=(',',':'),ensure_ascii=False)
+# ---------------- el puerto: norays y faroles del muelle nuevo, y fuera las plantas que pisaban el pueblo
+p=J(D+'puerto_A.json');p['cajas']=[];p['circ']=[[-1.75,33.4,.45]];p['norays']=[[s*1.86,2.08,z] for s in(1,-1) for z in(36.,60.2)];p['faroles']=[[l[0],l[1]+YM,l[2]] for l in PU['luces'][:4]]
+al=lambda x,z:float(rej(Y,np.array([(x-xs[0])/1.+0.]),np.array([(z-zs[0])/1.+0.]),1.)[0]) if 0 else None
+def altura(x,z):
+    i=min(max(int(x-xs[0]),0),len(xs)-2);j=min(max(int(z-zs[0]),0),len(zs)-2);a,c=x-xs[i],z-zs[j];return float((Y[j,i]*(1-a)+Y[j,i+1]*a)*(1-c)+(Y[j+1,i]*(1-a)+Y[j+1,i+1]*a)*c)
+for k,l in p['veg'].items():
+    r=[]
+    for v in l:
+        x,z=v[0],v[2]
+        if abs(x)<X1-3 and Z0+3<z<Z1:
+            if abs(x)<84 and z>-80:continue
+            v=[x,round(altura(x,z),2),z]+v[3:]
+        r.append(v)
+    print(k,len(l),'->',len(r));p['veg'][k]=r
+json.dump(p,open('src/logica/puerto_A.json','w'),separators=(',',':'));print('choques',len(ch))
