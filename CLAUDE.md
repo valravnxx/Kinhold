@@ -17,6 +17,8 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - **El mar, el viento y las rachas son función de la semilla y la hora del servidor.** Nada de olas por la red ni azar sin semilla.
 - El servidor no se fía: cada paso y cada faena se comprueban con las mismas funciones que usa el navegador.
 - `PROTOCOLO` (en `mundo.js`) sube cada vez que un navegador y un servidor de versiones distintas no se entenderían.
+- **Las versiones son las de Kinhold 2 y empiezan en v1** (valravnx, 30 dic 2026). v1 y v2 se publicaron con los números viejos v247 y v248; la siguiente es v3. No seguir la cuenta de Kinhold 1.
+- **Se publica sin pedir permiso** (valravnx, 30 dic 2026: «te doy el consentimiento total para subirlo automáticamente sin tenérmelo que decir, actualizando el servidor las veces que haga falta cuando toque»): cada versión acabada y probada va a `main`.
 - Publicar: `node herramientas/construir.mjs web <N>` con el siguiente número, commit y push a `main`. El servidor se pone al día solo en unos minutos (se reinicia: los barcos y el dinero se guardan). Las versiones y los recursos publicados no se sobrescriben.
 - Antes: `npm run pruebas`, `python3 pruebas/pareja.py` (viaje entero entre dos navegadores con red lenta) y mirar las capturas.
 - Después: subir una rama `servidor-pedido/<algo>`; dice si la web y el servidor contestan.

@@ -4,7 +4,7 @@ pone el segundo que toca según lo que lleve hecho la faena, así cuerpo y manos
 python3 trabajos.py <kit de ropa.glb> <salida.glb>   (desde la carpeta de motor.py, gestos.py y andares.py)"""
 import sys
 from motor import *
-from gestos import Q0, FIR, RE
+from gestos import Q0, FIR, RE, asienta
 from andares import ST, DE, PU, anda, RIT
 AG = dict(de_i=(.55, .6, .4), de_d=(.55, .6, .4))
 def trabajos(m):
@@ -42,6 +42,12 @@ def trabajos(m):
     K = con(ST, **DE(.34, .38, .2), pel=(0, -.045, -.04), pr=(-2, 0, 0), tor=(-7, 0, 0), cab=(7, 0, 0), pie_i=(.12, 0, 0), pie_d=(-.12, 0, 0), gp_i=(0, 16, 0), gp_d=(0, 16, 0), ro_i=5, ro_d=5, ho_i=(-3, 6), ho_d=(-3, 6), br_i=(30, 16, 22), br_d=(30, 16, 22), co_i=78, co_d=78, mu_i=(-40, 6, 0), mu_d=(-40, 6, 0))
     pon('cargado', [(0, K), (1.3, mas(K, pel=(.022, -.004, 0), tor=(-2, 0, 2), ho_i=(2, 0), ho_d=(2, 0), pr=(0, 0, -1.5))), (2.5, mas(K, pel=(0, -.01, 0))), (3.9, mas(K, pel=(-.022, -.004, 0), tor=(-2, 0, -2), ho_i=(2, 0), ho_d=(2, 0), pr=(0, 0, 1.5)))], 5.2, True)
     esc = m.LP / .743; RIT[0] = math.sqrt(esc); L = anda(con(K, pie_i=(.10, 0, 0), pie_d=(-.10, 0, 0)), 1.08, .92, ap=.64, talon=9, punta=36, alza=.055, patada=54, bote=.018, vaiven=.028, giro=3, cae=2.6, pecho=3, brazo=0, bra0=0, codo=0, codo2=0, hombros=0, cabecea=1.4, sale=.5, zc=-.05, ladea=1.2)
+    # de culo al suelo: los pies se van hacia delante, los brazos buscan dónde agarrarse, bota al caer y se queda sentado, aturdido
+    S = con(Q0, pel=(0, -.79, -.14), pr=(-12, 0, 0), tor=(20, 0, 0), cab=(-4, 0, 0), pie_i=(.13, .34, 0), gp_i=(0, 14, 0), pie_d=(-.13, .30, 0), gp_d=(0, 14, 0), ro_i=16, ro_d=16, br_i=(-30, 34, 0), br_d=(-30, 34, 0), co_i=10, co_d=10, mu_i=(-30, 0, 0), mu_d=(-30, 0, 0), de_i=(.05, .08, 0), de_d=(.05, .08, 0))
+    if m.cad > .95: q = [m.estado(S)]; asienta(m, q); S = con(S, pel=tuple(q[0]['pel']))
+    A0 = con(Q0, de_i=(0, .05, 0), de_d=(0, .05, 0)); C1 = con(A0, pel=(0, -.10, -.10), pr=(-20, 0, 6), tor=(-10, 0, -4), cab=(16, 0, 0), pie_i=(.14, .26, .10), pie_d=(-.12, .10, 0), gp_i=(-22, 10, 0), br_i=(74, 66, 0), br_d=(64, 78, 0), co_i=22, co_d=16)
+    C2 = con(A0, pel=(0, -.44, -.26), pr=(-30, 0, 4), tor=(4, 0, 0), cab=(22, 0, 0), pie_i=(.17, .46, .30), pie_d=(-.17, .40, .22), gp_i=(-34, 12, 0), gp_d=(-30, 12, 0), br_i=(96, 58, 0), br_d=(88, 62, 0), co_i=14, co_d=10); C3 = mas(S, pel=(0, .0, -.10), pr=(-14, 0, 0), tor=(6, 0, 0), cab=(16, 0, 0), pie_i=(.03, .10, .20), pie_d=(-.03, .10, .16), gp_i=(-24, 0, 0), gp_d=(-24, 0, 0))
+    pon('caer', [(0, Q0), (.12, C1), (.30, C2), (.44, C3), (.54, mas(C3, pel=(0, .05, .01), pie_i=(0, 0, .04), pie_d=(0, 0, .04))), (.66, mas(S, pel=(0, 0, -.05), pr=(-4, 0, 0), cab=(6, 0, 0))), (.86, mas(S, cab=(4, 16, 5))), (1.04, mas(S, cab=(6, -16, -5))), (1.22, mas(S, cab=(2, 6, 0)))], ret=.0)
     A['cargado_andar'] = [m.estado(p) for p in L]; I['cargado_andar'] = dict(bucle=True, velocidad=round(RIT[1] * esc / RIT[3], 3)); return A, I
 if __name__ == '__main__':
     m = Taller(sys.argv[1]); A, I = trabajos(m); print('no llega:', m.guarda(A, sys.argv[2], I)); print({k: (round(len(v) / FPS, 2), I[k]) for k, v in A.items()})

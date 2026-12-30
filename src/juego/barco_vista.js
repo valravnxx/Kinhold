@@ -1,5 +1,5 @@
 // Kinhold 2 — el cúter dibujado: flota sobre las olas, escora con el viento y mueve su aparejo de verdad.
-import * as THREE from 'three'; import { pinta } from './pintura.js'; import { crearCabo, comba } from './cabos_vista.js';
+import * as THREE from 'three'; import { pinta } from './pintura.js'; import { crearCabo, comba } from './cabos_vista.js'; import { YP } from '../logica/barco.js';
 const YB = 3.66, SUELTAS = ['vmayor', 'foque', 'trinquetilla', 'gallardete'], GIRAN = ['mayor', 'vmayor', 'pico'];
 const base = () => new THREE.MeshLambertMaterial({ vertexColors: true });
 const mata = pinta(base(), { trazos: 1 }), lona = pinta(base(), { trazos: 1, trans: 1 });
@@ -11,11 +11,15 @@ const lonaMia = pinta(abre(base()), { trazos: 1, trans: 1, mia: 1 }), mataMia = 
 const suelo = pinta(base(), { trazos: 1, moja: 1 });
 // la jarcia pegada a la cámara no se dibuja: tapaba media pantalla
 const jarcia = (() => { const m = base(); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\nif(vViewPosition.z<2.4)discard;'); }; return pinta(m, { trazos: 1, jarcia: 1 }); })();
+// bajo cubierta, la viga o la borda que quede por encima y entre la cámara y tú no se dibuja
+export const techo = { value: 0 }, techoM = { value: new THREE.Matrix4() };
+const sinTecho = m => { m.onBeforeCompile = s => { s.uniforms.uTecho = techo; s.uniforms.uTechoM = techoM; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform mat4 uTechoM;varying float vAlto;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 qT=uTechoM*modelMatrix*vec4(transformed,1.);vAlto=abs(qT.x)<.62&&qT.z>-2.4&&qT.z<.05?-9.:qT.y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTecho;varying float vAlto;').replace('#include <color_fragment>', '#include <color_fragment>\nif(uTecho>0.&&vAlto>'+(YP+1.42).toFixed(2)+'&&vViewPosition.z<uTecho)discard;'); }; return m; };
+const interiorMio = pinta(sinTecho(base()), { trazos: 1, alto: 1 }), cascoMio = pinta(sinTecho(base()), { trazos: 1, moja: 1, alto: 1 });
 export { mata as MATA };
 const muelle = (s, k, obj, tau, dt) => { const w = 2 / tau, d = s[k] - obj, v = s['v' + k] ?? 0, a = (v + w * d) * dt, e = Math.exp(-w * dt); s['v' + k] = (v - w * a) * e; s[k] = obj + (d + a) * e; };
 export function crearBarcoVista({ cerca: M, medio, lejos }, mio = false, tinte = null) {
   const g = new THREE.Group(), p = {}, niv = [], cascos = []; g.rotation.order = 'YXZ';
-  const mete = (mod, i) => { const o = mod.clone(true), q = {}; g.add(o); o.traverse(h => { if (!h.isMesh) return; const n = h.parent.name && h.name.startsWith(h.parent.name) ? h.parent.name : h.name; const v = SUELTAS.includes(n), pr = mio && ['vmayor', 'foque', 'trinquetilla', 'mayor', 'pico'].includes(n); h.material = v ? pr ? lonaMia : lona : pr ? mataMia : mio && n === 'palo' ? jarcia : mio && n !== 'interior' ? suelo : mata; if (n === 'casco') { cascos.push([h, h.geometry]); if (tinte) h.geometry = tinte(h.geometry); } h.castShadow = true; h.receiveShadow = true; q[n] = h.parent.name === n ? h.parent : h; }); o.visible = false; niv[i] = o; p[i] = q; };
+  const mete = (mod, i) => { const o = mod.clone(true), q = {}; g.add(o); o.traverse(h => { if (!h.isMesh) return; const n = h.parent.name && h.name.startsWith(h.parent.name) ? h.parent.name : h.name; const v = SUELTAS.includes(n), pr = mio && ['vmayor', 'foque', 'trinquetilla', 'mayor', 'pico'].includes(n); h.material = v ? pr ? lonaMia : lona : pr ? mataMia : mio && n === 'palo' ? jarcia : mio && n === 'casco' ? cascoMio : mio && n !== 'interior' ? suelo : mio ? interiorMio : mata; if (n === 'casco') { cascos.push([h, h.geometry]); if (tinte) h.geometry = tinte(h.geometry); } h.castShadow = true; h.receiveShadow = true; q[n] = h.parent.name === n ? h.parent : h; }); o.visible = false; niv[i] = o; p[i] = q; };
   mete(M, 0); if (medio) mete(medio, 1); if (lejos) mete(lejos, 2);
   const e = { y: 0, cab: 0, bal: 0, bota: 0, mayor: 0, foques: 0, panza: 1, cana: 0, gual: 0 }; let vieja = 0, dentro = false; const y0 = p[0].pico.position.clone();
   // la escota va del extremo de la botavara a la barra de popa, y de ahí a su cornamusa
@@ -25,7 +29,7 @@ export function crearBarcoVista({ cerca: M, medio, lejos }, mio = false, tinte =
     cuadro(b, a, mar, viento, dt, dist = 0, seco = false) {
       Object.assign(O, { x: b.x, z: b.z, rumbo: b.rumbo, v: b.v }); const c = Math.cos(b.rumbo), s = Math.sin(b.rumbo), at = (x, z) => mar.agua(b.x + c * x + s * z, b.z - s * x + c * z);
       let h = 0, m = 0; for (const z of [-7, -3.5, 0, 3.5, 7]) { const q = at(0, z); h += q / 5; m += q * z / 122.5; } const l = (at(2.3, 1.5) + at(2.3, -4) - at(-2.3, 1.5) - at(-2.3, -4)) / 9.2, sot = Math.sin(viento.dir - b.rumbo), vela = a.mayor * .72 + a.foques * .28, ob = -sot * .165 * Math.min(1.35, viento.v / 9) * vela * (1 + .7 * (a.dura || 0) - .7 * (a.flamea || 0)) - (b.w || 0) * b.v * .035;
-      if (seco) { e.y = h; e.cab = -Math.atan(m); e.bal = l * .6 + ob; for (const k of ['y', 'cab', 'bal', 'bota', 'mayor', 'foques', 'panza']) e['v' + k] = 0; } else { muelle(e, 'y', h, .75, dt); muelle(e, 'cab', -Math.atan(m) - .012 * vela, .95, dt); muelle(e, 'bal', Math.atan(l) * .75 + ob, 1.25, dt); }
+      if (seco) { e.y = h; e.cab = -Math.atan(m); e.bal = l * .6 + ob; for (const k of ['y', 'cab', 'bal', 'bota', 'mayor', 'foques', 'panza']) e['v' + k] = 0; } else { muelle(e, 'y', h, .75, dt); muelle(e, 'cab', -Math.atan(m) * .85 - .012 * vela + (b.vc || 0), .95, dt); muelle(e, 'bal', Math.atan(l) * .55 + ob + (b.vb || 0), 1.25, dt); }
       g.position.set(b.x, e.y - .04 - (b.agua || 0) * .30, b.z); g.rotation.set(e.cab, b.rumbo, e.bal);
       const lado = Math.abs(sot) < .12 && vieja ? vieja : sot >= 0 ? 1 : -1; vieja = lado; const ab = a.mayor < .06 ? .0 : .13 + .80 * a.escota;
       muelle(e, 'bota', -lado * ab, seco ? .01 : 1.5, dt); muelle(e, 'panza', lado, 1.1, dt); muelle(e, 'mayor', a.mayor, .55, dt); muelle(e, 'foques', a.foques, .8, dt); muelle(e, 'cana', b.cana || 0, .4, dt); muelle(e, 'gual', a.flamea || 0, .5, dt);

@@ -33,7 +33,7 @@ export function crearGente(gltf, { pelo, datos, camara, cerca = 9 }) {
     const bz = { i: [H.LeftArm, H.LeftForeArm, H.LeftHand], d: [H.RightArm, H.RightForeArm, H.RightHand] }, man = { i: null, d: null }, peso = { i: 0, d: 0 }, codo = new THREE.Vector3(), ult = { i: new THREE.Vector3(), d: new THREE.Vector3() }, qg = new THREE.Quaternion(), dedos = {}, cara = vida(g), pw = new THREE.Vector3(), antes = new THREE.Matrix4(), dePadre = { p: null }; for (const k of ['l', 'r']) dedos[k] = Object.keys(H).filter(n => /^(indice|medio|anular|menique)[123]_/.test(n) && n.endsWith(k)).map(n => H[n]);
     // el mezclador no vuelve a escribir un hueso si su movimiento no lo cambia: lo que se retoca encima (manos, pies, cabeza) se deshace antes de cada paso
     const toca = [H.Head, ...bz.i, ...bz.d, ...['Left', 'Right'].flatMap(k => [H[k + 'UpLeg'], H[k + 'Leg'], H[k + 'Foot']]), ...dedos.l, ...dedos.r].map(h => [h, h.quaternion.clone()]);
-    padre.add(g); let act = null, nAct = '', gesto = 0, post = null, sale = 0, faena = null, rato = 8 + Math.random() * 14, visto = true;
+    padre.add(g); let act = null, nAct = '', gesto = 0, post = null, sale = 0, tum = 0, faena = null, rato = 8 + Math.random() * 14, visto = true;
     const pon = (a, ritmo = 1, mezcla = .2) => { if (!clips[a]) a = 'quieto'; const w = ac[a] || (ac[a] = mx.clipAction(clips[a])); w.timeScale = ritmo; if (act === w) return w; w.reset(); if (a === 'quieto') w.time = Math.random() * 20; else if (PASOS.has(a) && PASOS.has(nAct)) w.time = act.time / act.getClip().duration * w.getClip().duration; if (!(clips[a].userData?.bucle ?? true)) { w.setLoop(THREE.LoopOnce); w.clampWhenFinished = true; } w.play(); if (act) w.crossFadeFrom(act, mezcla, false); act = w; nAct = a; return w; }; pon('quieto');
     // qué se dibuja: lo puesto, en el detalle que toca por distancia
     const muestra = () => { const { l, bits } = puestas(aspec), P = new Set([...CUERPO, ...l.map(x => x[0]), ...(peinado ? ['pelo_' + peinado.n] : [])]); for (const n in M) { const o = M[n], on = P.has(base(n)) && n.endsWith('_1') === (lejos > 0); o.visible = on; if (!on) continue; if (!o.material) viste_(o); const G = geoDe(n, bits); if (o.geometry !== G) o.geometry = G; } };
@@ -45,6 +45,8 @@ export function crearGente(gltf, { pelo, datos, camara, cerca = 9 }) {
       viste(a) { if (aspec && a.every((x, i) => x === aspec[i])) return; aspec = a.slice(); alzado = puestas(a).l.reduce((s, [n]) => Math.max(s, protos[n].alza), 0); tine(); muestra(); peina(PEINADOS[a[0]][0]); }, get aspecto() { return aspec; }, get peinado() { return peinado?.n || null; },
       en(p) { if (g.parent !== p) p.add(g); }, quita() { quitaPelo(); g.removeFromParent(); todos.delete(yo); for (const n in M) M[n].material?.dispose?.(); esq.dispose(); mx.stopAllAction(); mx.uncacheRoot(g); },
       gesto(a) { if (!clips[a] || post) return; if (POSTURAS[a]) return; gesto = clips[a].duration; ac[a]?.reset(); pon(a); rato = 12 + Math.random() * 14; },
+      // se cae de culo y se levanta: dos segundos y medio
+      cae() { tum = 2.5; gesto = 0; post = null; sale = 0; ac.caer?.reset(); if (nAct === 'caer') nAct = ''; act?.fadeOut(.06); act = null; }, get caido() { return tum > 0; },
       // la mano i (izquierda) o d agarra el punto del mundo; null la suelta
       agarra(k, p) { man[k] = p ? ult[k].copy(p) : null; },
       // el cuerpo de la faena: el movimiento y el segundo que toca (null: que corra solo). Hay que decirlo en cada imagen
@@ -54,8 +56,10 @@ export function crearGente(gltf, { pelo, datos, camara, cerca = 9 }) {
       suelo: null,
       cuadro(dt, anim, vel) {
         const d = camara ? pw.setFromMatrixPosition(g.matrixWorld).distanceTo(camara.position) : 0, nl = this.siempreCerca || d < cerca * (lejos > 0 ? .9 : 1.1) ? 0 : 1; if (nl !== lejos) { lejos = nl; muestra(); }
+        if (this.tira > 0) { this.tira -= dt; if (!faena) faena = { a: 'lanzar', s: 1.62 - this.tira }; }
         // primero la faena; luego, entrar y salir de una postura; luego, gestos y andar
         let pide = faena ? faena.a : this.carga ? anim === 'quieto' ? 'cargado' : 'cargado_andar' : anim; if (sale > 0) { sale -= dt; if (post === null || pide === post) pide = null; else sale = 0; }
+        if (tum > 0) { tum -= dt; pide = null; faena = null; man.i = man.d = null; if (tum > 1.32) pon('caer', 1, .06); else pon('levantarse', 1.36, .14); }
         if (pide) { if (post && pide !== post) { const s = POSTURAS[post][1]; post = null; gesto = 0; if (s && !faena) { const r = anim === 'quieto' ? 1.15 : 1.7; pon(s, r); sale = clips[s].duration / r - .12; pide = null; } }
           else if (POSTURAS[pide]) { if (post !== pide) { post = pide; gesto = 0; const e = POSTURAS[pide][0]; pon(e); sale = clips[e].duration - .06; pide = null; } } }
         if (pide) { if (faena) { gesto = 0; const w = pon(faena.a, faena.s === null ? 1 : 0, .28); if (faena.s !== null) { const D = w.getClip().duration, b = w.getClip().userData?.bucle ?? true; w.time = b ? ((faena.s % D) + D) % D : Math.max(0, Math.min(D - .001, faena.s)); } }

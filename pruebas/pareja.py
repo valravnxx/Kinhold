@@ -59,6 +59,12 @@ try:
     b.ve(1.0,45.45);print(b.acc());b.boton('Pedir permiso a Valravn');a.g.wait_for_timeout(700);foto('permiso');a.g.locator('#psi').click();b.g.wait_for_timeout(700)
     # barriles: dos cada uno
     for i in range(2):
+        if i==1:
+            # al vuelo: uno lo lanza desde el muelle y el otro, quieto y de cara, lo caza en cubierta
+            a.ve(-.35,41.2);a.boton('Coger un barril');a.ve(1.6,49.2,.12);b.ve(1.0,45.45);b.boton('Subir');b.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);b.ve(-1.05,.2);b.ve(-.75,1.0,.12);b.e("K.girado(-Math.PI/2);0");a.e("K.C.a=K.C.da=Math.PI/2;0");time.sleep(1.2)
+            a.g.keyboard.down('KeyF');a.g.wait_for_function("document.querySelector('#fuerza i').style.width.replace('%','')>=48",timeout=9000);a.foto('apunta');a.g.keyboard.up('KeyF');time.sleep(2.2);foto('al_vuelo');print('lanzado:',b.e('K.cargado'),nv(est())['encargo'],b.e("K.act.sue.length"));assert b.e('K.cargado'),'no lo caza'
+            b.ve(-1.05,.2);b.ve(-1.05,-2.95,.12);b.ve(0,-2.9,.15);b.ve(0,.3);b.ve(.72,.4);b.boton('Estibar');b.ve(0,.3);b.ve(0,-2.9,.15);b.ve(-1.05,-2.95,.12)
+            a.ve(-.35,41.2);a.boton('Coger un barril');a.ve(1.0,45.45);a.boton('Subir');a.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);a.ve(-1.05,-2.95,.12);a.ve(0,-2.9,.15);a.ve(0,.3);a.ve(.72,.4);a.boton('Estibar');break
         for j in(a,b):j.ve(-.35,41.2 if j is a else 42.2,espera=False)
         a.llega();a.boton('Coger un barril');b.llega();b.boton('Coger un barril')
         a.ve(1.0,45.45);a.boton('Subir');b.ve(1.0,45.45);
@@ -71,7 +77,7 @@ try:
             j.boton('Estibar')
             if i==0 or j is b:j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12)
             if i==0:j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000)
-    assert nv(est())['encargo']['bodega']==4;print(a.meta(),'|',b.meta());foto('estibados')
+    assert nv(est())['encargo']['bodega']==4;a.boton('Trincar');a.aros(12,5);a.g.locator('#rematar').click();a.g.wait_for_timeout(600);assert nv(est())['trinca']==3;print(a.meta(),'|',b.meta());foto('estibados')
     a.ve(0,.3);a.ve(0,-2.9,.15);a.ve(1.05,-3.4);a.ve(.78,-5.2,.3);a.boton('Mirar la carta');bo=a.e("K.carta.bocas[1]")
     for x,z in((-6600,-7600),(-3900,-7300),(bo['x'],bo['z'])):a.g.mouse.click(*a.e(f"K.carta.aPantalla({{x:{x},z:{z}}})"))
     a.foto('carta');a.g.locator('#ctraza').click();b.ve(-.98,2.8);b.ve(-1.2,4.6);b.ve(-1.0,6.5);a.ve(1.0,-6.6,.3);a.ve(-1.0,-6.95,.3)
@@ -108,7 +114,12 @@ try:
     b.ve(0,.3);b.ve(0,-2.9,.15);b.ve(-1.05,-2.95,.12);b.ve(-.98,2.8);b.ve(-1.2,4.6);b.ve(-1.0,6.5);espera(lambda e:nv(e)['fase'] in('arrima','amarrado'),150,'arrima');b.boton('Lanzar el cabo');b.g.wait_for_timeout(1200)
     for k,fz in enumerate((.44,.38,.50,.34,.56,.3,.62,.47)):
         if b.e("K.faena?.tipo")!='lanza':break
-        b.ev('pointerdown',195,340);b.ev('pointermove',195,340+844*.30*fz);b.g.wait_for_timeout(300);b.ev('pointerup',195,340);a.g.wait_for_timeout(420)
+        b.ev('pointerdown',285,420)
+        for q in range(400):
+            w=q*.75;b.ev('pointermove',195+90*math.cos(w),420+90*math.sin(w));b.g.wait_for_timeout(34)
+            if b.e('K.faena?.f>='+str(fz)):break
+        if k==0:b.foto('voltea')
+        b.ev('pointerup',195,340);a.g.wait_for_timeout(420)
         if k==0:foto('lanza')
         b.g.wait_for_timeout(2300)
     espera(lambda e:nv(e)['fase']=='amarrado',60,'amarrado en D');a.g.wait_for_timeout(1500);foto('llegan');print(a.meta(),'|',b.meta());assert nv(est())['puerto']==1
