@@ -1,0 +1,25 @@
+# ¿Están en marcha la web y el servidor de verdad? Desde las sesiones no se llega a ellos: se sube una rama servidor-pedido/<algo>,
+# esto conecta como un jugador y la rama se borra. pedido.txt puede llevar un código de invitación de usar y tirar.
+name: servidor
+on: { push: { branches: ['servidor-pedido/**'] }, workflow_dispatch: {} }
+permissions: { contents: write }
+jobs:
+  mirar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --omit=dev --no-audit --no-fund
+      - name: La web y la versión nueva
+        run: |
+          V=$(ls docs/jugar/demo | grep -oE '^v[0-9]+' | sort -V | tail -1); echo "$V"
+          for i in $(seq 40); do curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" >/dev/null 2>&1 && break; sleep 15; done
+          curl -fsS https://playkinhold.com/ | grep -q 'Kinhold 2.0'; curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" | head -8
+          for r in docs/recursos/k2/*; do curl -fsS "https://playkinhold.com/recursos/k2/$(basename $r)" | cmp - "$r" || exit 1; done; echo "recursos iguales"; curl -sSI "https://playkinhold.com/recursos/k2/$(ls docs/recursos/k2 | head -1)" | grep -i content
+      - name: El servidor es el de esta versión
+        if: always()
+        run: export CODIGO="$(cat pedido.txt 2>/dev/null || true)"; for i in $(seq 40); do node herramientas/comprobar_servidor.mjs && exit 0; sleep 15; done; exit 1
+      - if: always()
+        run: git push -q origin --delete "${{ github.ref_name }}" || true

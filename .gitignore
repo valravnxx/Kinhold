@@ -1,11 +1,6 @@
-node_modules/
-dist/
-/capturas*/
-__pycache__/
 node_modules
-servidor/mundo.jsonl
-servidor/combate.jsonl
-servidor/.servidor_mutado*.mjs
-servidor/mundo_estado.json
-servidor/mundo_estado.json.tmp
-herramientas/castillo_rey/terreno.json
+__pycache__/
+mundo/
+Kinhold 2.html
+capt/
+*.pyc

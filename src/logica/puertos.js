@@ -1,0 +1,38 @@
+// Kinhold 2 — los dos puertos de la prueba (lógica pura): por dónde se anda en tierra, dónde se atraca y cómo entra el barco.
+import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' };
+export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', ...A }, { id: 'D', nombre: 'Cala Garza', ...D }];
+export const ABRIGO = PUERTOS.map(p => ({ x: p.x + Math.sin(p.rumbo) * 60, z: p.z + Math.cos(p.rumbo) * 60, r0: 190, r1: 640 }));
+export function calma(x, z) { let m = 1; for (const a of ABRIGO) { const k = Math.min(1, Math.max(0, (Math.hypot(x - a.x, z - a.z) - a.r0) / (a.r1 - a.r0))), s = k * k * (3 - 2 * k); m = Math.min(m, .13 + .87 * s); } return m; }
+export const alMundo = (p, x, z) => ({ x: p.x + Math.cos(p.rumbo) * x + Math.sin(p.rumbo) * z, z: p.z - Math.sin(p.rumbo) * x + Math.cos(p.rumbo) * z });
+export const alPuerto = (p, x, z) => { const a = x - p.x, b = z - p.z, c = Math.cos(p.rumbo), s = Math.sin(p.rumbo); return { x: c * a - s * b, z: s * a + c * b }; };
+export const YM = 1.655, YP = 1.62;
+// los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
+// giro: rumbo respecto al muelle; pas: dónde cae la pasarela; popa y proa: su noray; lado: a qué banda del muelle
+export const ATRAQUES = [{ x: 5.72, z: 48, giro: 0, pas: 45.45, popa: 0, proa: 1, lado: 1 }, { x: -5.72, z: 46, giro: Math.PI, pas: 48.55, popa: 3, proa: 2, lado: -1 }];
+export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
+export const CAMPANA = { x: -1.1, z: 33.4 }, ACOPIO = { x: -1.42, z: 41.4 }, TRATANTE = { x: -1.55, z: 39.7, giro: 1.2 }, LLEGADA = { x: -.6, z: 21 };
+const R = .26;
+export const sueloTierra = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP;
+export function andaTierra(P, p, dx, dz) {
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let x = p.x, z = p.z;
+  for (let k = 0; k < n; k++) { x += dx / n; z += dz / n;
+    for (const [a, b, ry, w, d] of P.cajas) { const c = Math.cos(ry), s = Math.sin(ry), u = c * (x - a) - s * (z - b), v = s * (x - a) + c * (z - b), W = w + R, D2 = d + R; if (Math.abs(u) < W && Math.abs(v) < D2) { const e = W - Math.abs(u), f = D2 - Math.abs(v); let q = u, t = v; if (e < f) q = Math.sign(u) * W; else t = Math.sign(v) * D2; x = a + c * q + s * t; z = b - s * q + c * t; } }
+    for (const [a, b, r] of P.circ) { const u = x - a, v = z - b, q = Math.hypot(u, v), m = r + R; if (q < m) { const k2 = q > 1e-4 ? m / q : 0; x = a + (q > 1e-4 ? u * k2 : m); z = b + v * k2; } }
+    // el muelle y la plaza
+    if (z > -1.75) x = Math.max(-2.12, Math.min(2.12, x)); z = Math.min(69.4, z); if (z <= -1.75) { x = Math.max(-55, Math.min(55, x)); z = Math.max(-33, z); if (Math.abs(x) > 2.12) z = Math.min(z, -1.85); } }
+  return { x, z, y: sueloTierra({ x, z }) };
+}
+// ---- maniobras del práctico: un recorrido suave en coordenadas del puerto
+export function recorrido(pts) {
+  const P = [], n = pts.length, g = i => pts[Math.max(0, Math.min(n - 1, i))]; for (let i = 0; i < n - 1; i++) for (let k = 0; k < 24; k++) { const t = k / 24, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2), f = q => .5 * (2 * b[q] + (c[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c[q] + d[q]) * t ** 3); P.push([f(0), f(1)]); } P.push(pts[n - 1]);
+  const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); const L = S.at(-1);
+  const en = s => { s = Math.max(0, Math.min(L, s)); let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } const k = (s - S[a]) / Math.max(1e-6, S[b] - S[a]); return { x: P[a][0] + (P[b][0] - P[a][0]) * k, z: P[a][1] + (P[b][1] - P[a][1]) * k }; };
+  return { L, en, rumbo(s) { const a = en(s - 1.5), b = en(s + 1.5); return Math.atan2(b.x - a.x, b.z - a.z); } };
+}
+const ENTRAR = [[[33, 78], [29, 54], [23, 38], [14.5, 32], [7.6, 36], [6.0, 42.5], [5.72, 48]], [[-10, 88], [-6.6, 68], [-5.8, 56], [-5.72, 46]]];
+export const desdeFondeo = (k, x, z) => k === 0 ? recorrido([[x, z], [42, 88], ...ENTRAR[0]]) : recorrido([[x, z], [40, 112], [14, 124], [-8, 110], ...ENTRAR[1]]);
+export const desdeMar = (k, x, z) => { const X = k ? -16 : 36, d = Math.hypot(x - X, z - 130), m = []; if (d > 60) m.push([(x + X) / 2, Math.max(150, (z + 175) / 2)]); return recorrido([[x, z], ...m, [X, 122], ...ENTRAR[k]]); };
+export const salir = k => k === 0 ? recorrido([[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]]) : recorrido([[-5.72, 46], [-6.2, 40], [-9.5, 31], [-17, 27], [-25, 33], [-28, 50], [-27, 84], [-22, 122], [-18, 160]]);
+export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
+// el tratante y los barriles del encargo ocupan sitio en el muelle
+for (const p of PUERTOS) p.circ.push([TRATANTE.x, TRATANTE.z, .28], [ACOPIO.x, ACOPIO.z, .6]);

@@ -1,0 +1,2 @@
+// Kinhold 2 — metros hasta la costa (negativo en tierra), de una rejilla de 520 x 520 que cubre 26 km. La misma en el servidor y en el navegador.
+export const lectorCosta = (cb, CN = 520) => (x, z) => { const u = (x / 26000 + .5) * CN - .5, v = (z / 26000 + .5) * CN - .5, i = Math.floor(u), j = Math.floor(v); if (!(i >= 0 && j >= 0 && i < CN - 1 && j < CN - 1)) return 450; const a = u - i, b = v - j, q = (p, w) => cb[w * CN + p]; return ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b) * 2 - 60; };
