@@ -75,7 +75,8 @@ ${que.isla ? `{vec2 p=vPw.xz;vec3 g=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g2=tex
  // bosque a manchas en las laderas, con copas sueltas en el borde
  float bo=vn(p*.0052)*.55+vn(p*.017+9.)*.30+vn(p*.061)*.15,cop=texture(uTex,vec3(p*.013,9.)).g*2.;bo=smoothstep(.47,.53,bo+(cop-1.)*.10)*smoothstep(.62,.80,n.y)*smoothstep(3.,14.,vPw.y);alb=mix(alb,vec3(.052,.098,.030)*mix(.55,1.75,clamp(cop-.35,0.,1.)),bo*.86);}` : ''}
 ${que.planta ? 'ao=mix(.55,1.,smoothstep(-.6,.7,n.y));alb=pow(alb,vec3(.86))*vec3(1.42,1.50,1.0);tra=.45;' : ''}
-${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,vec3(vMapUv*3.1,5.)).rgb*2.,.7*uTrazo);\n#endif\nao=.92;tra=.05;' : ''}
+${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,vec3(vMapUv*3.1,5.)).rgb*2.,'+(que.capa==='ojos'?'0.':que.capa?'.45':'.40')+'*uTrazo);\n#endif\nao=.92;tra=.05;' : ''}
+${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
 vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw)+alb*emi*vec3(1.25,.82,.42);
 c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); };

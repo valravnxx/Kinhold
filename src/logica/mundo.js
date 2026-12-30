@@ -3,12 +3,12 @@
 //
 // Un barco es un suelo propio: de cada persona se guarda en qué suelo está (p0, p1 o el barco) y dónde DENTRO de él.
 import { anda, valido, VEL_MAX, NIVELES, BODEGA, sueloY } from './barco.js'; import { PUERTOS, ATRAQUES, FONDEOS, andaTierra, alMundo, CAMPANA, ACOPIO, TRATANTE, LLEGADA, bocaDe } from './puertos.js';
-import { Nave, SITIO, puestoDe, TIMON, PORTALON, vientoDir } from './nave.js'; import { pesosDe, NOMBRES, ESTADOS, CAMBIO } from './mar.js'; import { limpiarTexto, validarFrase, LimitadorCharla, FRASES, MOTIVO_VACIO, MOTIVO_DESPACIO } from './charla.js';
-export const PROTOCOLO = 201, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, BARRILES = 4, PAGO = 120, OYE = 250;
+import { Nave, SITIO, puestoDe, TIMON, PORTALON, vientoDir } from './nave.js'; import { pesosDe, NOMBRES, ESTADOS, CAMBIO } from './mar.js'; import { limpiaAspecto, deCasa } from './aspecto.js'; import { limpiarTexto, validarFrase, LimitadorCharla, FRASES, MOTIVO_VACIO, MOTIVO_DESPACIO } from './charla.js';
+export const PROTOCOLO = 202, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, BARRILES = 4, PAGO = 120, OYE = 250;
 export const MERCANCIA = ['aguardiente', 'aceite'];                 // lo que se manda desde cada puerto
 const NOMBRES_BARCO = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Pardela', 'El Charrán', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'Buena Pesca', 'La Paloma'];
 const num = Number.isFinite, red = (v, k = 1000) => Math.round(v * k) / k, lim = (x, a, b) => Math.max(a, Math.min(b, x)), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ANIM = /^[a-z_]{1,24}$/;
-export const GESTOS = ['saludar', 'aplaudir', 'reir', 'bailar', 'si', 'no', 'senalar', 'reverencia'];
+export const GESTOS = ['saludar', 'aplaudir', 'reir', 'bailar', 'si', 'no', 'senalar', 'reverencia', 'hurra', 'ni_idea', 'enfado', 'pena', 'otear'];
 export function limpiaNombre(n) { return typeof n === 'string' ? n.normalize('NFC').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16) : ''; }
 export class Mundo {
   // costaEn(x, z): metros a tierra; hora: la de ahora (s); registrar: lo que se apunta; charla: lo que se dice (para moderar)
@@ -20,15 +20,15 @@ export class Mundo {
   tripulacion(n) { return [...this.gente.values()].filter(j => j.marco === n.id || (j.id === n.dueno && j.marco === 'p' + n.puerto && n.fase !== 'mar')); }
   diceA(n, t) { for (const j of this.tripulacion(n)) this.a(j, { tipo: 'dice', q: 'Mateo', t }); }
   aviso(j, t) { this.a(j, { tipo: 'aviso', t }); } cambio(n) { this.sucias.add(n.id); }
-  fotoJ(j) { return { id: j.id, nombre: j.nombre, marco: j.marco, x: red(j.x), z: red(j.z), nivel: j.nivel, giro: red(j.giro), anim: j.anim, carga: j.carga !== null, fuera: !j.envia }; }
+  fotoJ(j) { return { id: j.id, nombre: j.nombre, marco: j.marco, x: red(j.x), z: red(j.z), nivel: j.nivel, giro: red(j.giro), anim: j.anim, carga: j.carga !== null, fuera: !j.envia, as: j.as }; }
   naveDe(j) { return this.naves.get(j.nave); } en(j) { return this.naves.get(j.marco) || null; } puertoDe(j) { return j.marco[0] === 'p' ? +j.marco.slice(1) : -1; }
   // el sitio donde se oye a cada uno: el puerto, o el trozo de mar en que navega
   lugar(j) { const n = this.en(j); if (!n) return j.marco; if (n.fase !== 'mar') return 'p' + n.puerto; const c = n.cercaPuerto(); return c.d < 500 ? 'p' + c.i : 'mar'; }
   oye(j, k) { if (j === k) return true; const a = this.lugar(j), b = this.lugar(k); if (a !== b) return false; if (a !== 'mar') return true; const n = this.en(j), m = this.en(k); return n === m || lejos(n.b, m.b) < OYE; }
   // ---- entrar y salir
-  entra({ nombre, clave, envia }) {
-    let j = clave ? this.fichas.get(clave) : null; if (j) { j.envia = envia; j.hasta = 0; if (this.en(j)) this.alguien(this.en(j)); this.todos({ tipo: 'entra', j: this.fotoJ(j) }, j); this.saluda(j); return j; }
-    if (this.gente.size >= this.caben) return null; const g = clave && this.guardados.get(clave), id = 'j' + this.sig++; j = { id, clave, envia, nombre: limpiaNombre(nombre) || g?.nombre || 'Marinero ' + id.slice(1), marco: 'p' + (g?.puerto ?? 0), ...LLEGADA, nivel: 'cubierta', giro: 0, anim: 'quieto', credito: 3, visto: this.hora, hasta: 0, reales: g?.reales || 0, carga: null, fa: null, pasa: 0, pide: 0, nave: null }; j.x += ((this.sig * .618) % 1 - .5) * 2.4; j.z += ((this.sig * .382) % 1 - .5) * 3;
+  entra({ nombre, clave, envia, aspecto }) { const as = limpiaAspecto(aspecto);
+    let j = clave ? this.fichas.get(clave) : null; if (j) { j.envia = envia; j.hasta = 0; if (as) j.as = as; if (this.en(j)) this.alguien(this.en(j)); this.todos({ tipo: 'entra', j: this.fotoJ(j) }, j); this.saluda(j); return j; }
+    if (this.gente.size >= this.caben) return null; const g = clave && this.guardados.get(clave), id = 'j' + this.sig++; j = { id, clave, envia, as: as || limpiaAspecto(g?.as) || deCasa(this.sig - 2), nombre: limpiaNombre(nombre) || g?.nombre || 'Marinero ' + id.slice(1), marco: 'p' + (g?.puerto ?? 0), ...LLEGADA, nivel: 'cubierta', giro: 0, anim: 'quieto', credito: 3, visto: this.hora, hasta: 0, reales: g?.reales || 0, carga: null, fa: null, pasa: 0, pide: 0, nave: null }; j.x += ((this.sig * .618) % 1 - .5) * 2.4; j.z += ((this.sig * .382) % 1 - .5) * 3;
     let n = g?.nave && this.naves.get(g.nave); if (n) { n.dueno = id; } else { const nom = g?.barco || NOMBRES_BARCO.find(q => ![...this.naves.values()].some(w => w.nombre === q)) || 'La Gaviota'; n = new Nave('n' + this.sigN++, id, nom, this); this.naves.set(n.id, n); n.puerto = g?.puerto ?? 0; if (g?.encargo) n.encargo = g.encargo; n.guarda(); }
     j.nave = n.id; this.gente.set(id, j); if (clave) this.fichas.set(clave, j); if (g?.enMar && n.fase === 'mar' && g.nave === n.id) { j.marco = n.id; Object.assign(j, { x: .98, z: -4, nivel: 'cubierta' }); this.alguien(n); }
     this.cambio(n); this.todos({ tipo: 'entra', j: this.fotoJ(j) }, j); this.saluda(j); this.registrar(`entra ${id} (${this.gente.size})`); if (n.informe) { this.a(j, { tipo: 'dice', q: 'Mateo', t: n.informe }); n.informe = null; } return j; }
@@ -36,7 +36,7 @@ export class Mundo {
   corta(j) { if (!j || !j.envia) return; j.envia = null; j.hasta = this.hora + this.gracia; j.anim = 'quieto'; j.toca = true; this.deja(j); const n = this.en(j); if (n) { if (n.timon === j.id) { n.timon = null; if (n.fase === 'mar' && this.aBordo(n).length) n.llevaMateo(); this.cambio(n); } if (n.fase === 'mar' && !this.aBordo(n).length) n.quedaSola(); } this.todos({ tipo: 'fuera', id: j.id }); }
   va(j) { const n = this.naveDe(j), m = this.en(j); this.sueltaCarga(j); this.guardaJ(j); this.gente.delete(j.id); if (j.clave) this.fichas.delete(j.clave); this.habla.quitar(j.id); for (const q of this.naves.values()) if (q.invitados.delete(j.id)) this.cambio(q); this.todos({ tipo: 'sale', id: j.id }); this.registrar(`se va ${j.id}`);
     if (n) { n.dueno = null; if (n.fase !== 'mar' && n.fase !== 'sale' && n.fase !== 'atraca' && !this.aBordo(n, false).length) this.quitaNave(n); else this.cambio(n); } void m; }
-  guardaJ(j) { if (!j.clave) return; const n = this.naveDe(j), m = this.en(j); this.guardados.set(j.clave, { nombre: j.nombre, reales: j.reales, puerto: m ? m.puerto : this.puertoDe(j), barco: n?.nombre, encargo: n?.encargo || null, nave: n?.id || null, enMar: !!(m && m === n && n.fase === 'mar'), t: Math.round(Date.now() / 1000) }); }
+  guardaJ(j) { if (!j.clave) return; const n = this.naveDe(j), m = this.en(j); this.guardados.set(j.clave, { nombre: j.nombre, as: j.as, reales: j.reales, puerto: m ? m.puerto : this.puertoDe(j), barco: n?.nombre, encargo: n?.encargo || null, nave: n?.id || null, enMar: !!(m && m === n && n.fase === 'mar'), t: Math.round(Date.now() / 1000) }); }
   quitaNave(n) { this.naves.delete(n.id); for (const g of this.guardados.values()) if (g.nave === n.id) { g.nave = null; g.puerto = g.enMar ? n.puerto : g.puerto; g.enMar = false; } this.todos({ tipo: 'nave_sale', id: n.id }); }
   alguien(n) { if (!n.sola) return; const min = Math.round((this.hora - n.sola) / 60); n.sola = 0; n.vacia = 0; this.cambio(n); if (min >= 1) n.dice(`Mientras no estabais he llevado yo el barco, ${min} min. Todo en orden y la carga entera.`); }
   // ---- muelles
@@ -93,6 +93,7 @@ export class Mundo {
   // ---- hablar, gestos y el tiempo de prueba
   m_di(j, m) { const frase = m.frase !== undefined ? validarFrase(m.frase) : null, t = frase !== null ? FRASES[frase] : limpiarTexto(m.t); if (!t) return this.aviso(j, MOTIVO_VACIO); if (!this.habla.admitir(j.id, this.hora * 1000)) return this.aviso(j, MOTIVO_DESPACIO); const todos = m.canal === 'todos', s = { tipo: 'dicho', id: j.id, nombre: j.nombre, t, canal: todos ? 'todos' : 'cerca' }; for (const k of this.gente.values()) if (todos || this.oye(j, k)) this.a(k, s); this.apunta({ id: j.id, nombre: j.nombre, canal: s.canal, lugar: this.lugar(j), t }); }
   m_gesto(j, m) { if (!GESTOS.includes(m.n) || j.fa || j.carga !== null || this.hora - (j.tg || 0) < .8) return; j.tg = this.hora; this.todos({ tipo: 'gesto', id: j.id, n: m.n }); }
+  m_aspecto(j, m) { const as = limpiaAspecto(m.as); if (!as || this.hora - (j.ta || 0) < .4) return; j.ta = this.hora; j.as = as; this.todos({ tipo: 'aspecto', id: j.id, as }, j); }
   m_mar(j, m) { if (!NOMBRES.includes(m.a) || m.a === this.tiempo.a) return; if (this.hora - this.ultimoMar < 8 || this.hora - this.tiempo.t < CAMBIO) return this.aviso(j, 'El mar está cambiando. Espera un poco.'); this.ultimoMar = this.hora; this.tiempo = { de: this.tiempo.a, a: m.a, t: this.hora }; this.todos({ tipo: 'mar', tiempo: this.tiempo, quien: j.nombre }); }
   // ---- cada paso del mundo (TIC s) y cada envío (dos pasos)
   tic(hora) { this.hora = hora; this.pone(); for (const n of [...this.naves.values()]) { n.paso(TIC); if (n.fase === 'mar' && !n.sola && !this.aBordo(n).length) n.quedaSola(); if (n.fase === 'amarrado') { if (this.aBordo(n, false).length || !n.amarras.proa || !n.amarras.popa) n.vacia = 0; else { n.vacia += TIC; if (n.dueno === null || (n.vacia > 45 && !this.gente.get(n.dueno)?.envia)) this.varada(n); else if (n.vacia > 900) n.guarda(); } if (n.sola && !this.aBordo(n).length && n.fase === 'amarrado' && this.naves.has(n.id)) this.varada(n); } }

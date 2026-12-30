@@ -48,6 +48,9 @@ try:
   with sync_playwright() as p, sync_playwright() if False else open('/dev/null') as _:
     a=J(p,'Valravn',False);JS.append(a);b=J(p,'Yara',True);JS.append(b);nv=lambda e:next(x for x in e['naves'] if x['id']=='n1');S=lambda e,k:next(x for x in e['gente'] if x['nombre']==k)
     b.e("K.C.a=K.C.da=.2");a.g.wait_for_timeout(700);foto('juntos')
+    # el aspecto: cada uno ve al otro como se ha vestido, y si se cambia, también
+    b.e("K.vest.abre();0");b.g.wait_for_timeout(400);b.g.locator('#vhuecos button',has_text='Pelo').click();b.g.locator('#vprendas button',has_text='Trenza').click();b.g.wait_for_timeout(1500);b.foto('vestidor');b.g.locator('#vhuecos button',has_text='Camisa').click();b.g.locator('#vprendas button',has_text='por fuera').click();b.g.locator('#vcolores button').nth(2).click();b.g.wait_for_timeout(1200);b.foto('camisa');b.g.locator('#vlisto').click();b.g.wait_for_timeout(1500)
+    lo=b.e("K.yoV.aspecto.join()");ve=a.e("(p=>p.v.aspecto.join()+'|'+p.v.peinado)([...K.co.gente.values()].find(p=>p.id!==K.co.yo))");assert ve==lo+'|trenza' and lo.startswith('7,') and ',1,2,' in lo,(lo,ve);print('aspecto',lo,'visto por el otro',ve)
     # hablar
     a.g.keyboard.press('Enter');a.g.fill('#ctexto','¿Te vienes a la otra isla?');a.g.keyboard.press('Enter');b.g.locator('#bhabla').click();b.foto('hablar');b.g.locator('#rapidas button',has_text='¡Hola!').first.click();a.g.wait_for_timeout(700)
     assert a.e("Object.values(K.charla.bocas).length")==2 and b.e("Object.values(K.charla.bocas).length")==2,(a.e("K.charla.bocas"),b.e("K.charla.bocas"));a.ve(-.2,27,espera=False);b.ve(.9,30);a.llega();a.e("K.C.a=K.C.da=.4;K.C.d=4");b.e("K.C.a=K.C.da=Math.PI+.3;K.C.d=4");b.g.wait_for_timeout(500)

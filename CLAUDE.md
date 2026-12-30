@@ -7,6 +7,7 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 ## Dónde está cada cosa
 - `src/logica/`: lógica pura, sin three.js ni red. `mundo.js` (personas, permisos, encargo, charla) y `nave.js` (un cúter, sus faenas y Mateo) son el mundo entero. Lo ejecuta el servidor y, al jugar solo, el navegador.
 - `src/juego/`: lo que se ve. `red.js` (conexión), `compania.js` (los demás, sin tirones), `charla_vista.js`, `main.js`.
+- La gente: `src/logica/aspecto.js` (peinado, prendas y colores: once números), `src/juego/gente.js` (vestir, moverse, poner las manos), `vestidor.js` (la pantalla), `vida.js` y `pelo.js` (copias de `03_Arte`). `rec/marinero.glb` y `rec/pelo_*.glb` salen de `herramientas/marinero.mjs` con el kit de `03_Arte/Ropa`, los de `03_Arte/Pelo` y las posturas de trabajo de `herramientas/movimientos/trabajos.py`. Prenda nueva: su malla en el kit, una línea en `aspecto.js`, su inglés y `python3 pruebas/vestidor.py`.
 - `servidor/servidor.mjs`: red, disco e invitaciones. `servidor/nube/`: la máquina de Hetzner; `LEEME.md` explica cómo se pone al día.
 - `arte/` genera las piezas; lo que carga el juego está en `rec/`.
 - `docs/`: la web (GitHub Pages) y la demo.
