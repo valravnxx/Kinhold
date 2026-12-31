@@ -50,4 +50,4 @@ export class Trinca {
   lleva(x, z) { if (this.fin) return null; { const [a, b, c, d] = this.F.LIMP; this.punta = [lim(x, a, b), lim(z, c, d)]; } const s = this.siguiente; if (!s) return null; const [a, b] = this.F.ARGOLLAS[s]; if (Math.hypot(this.punta[0] - a, this.punta[1] - b) < .13) { this.hechos.push(s); return s; } return null; }
   remata() { if (!this.puedeRematar) return false; return this.fin = true; }
 }
-export const enAcopio = (b, a) => b.s === 'p' + a && Math.hypot(b.x - PUERTOS[a].acopio.x, b.z - PUERTOS[a].acopio.z) < 1.15;
+export const enAcopio = (b, a, k = 0) => b.s === 'p' + a && Math.hypot(b.x - PUERTOS[a].acopios[k].x, b.z - PUERTOS[a].acopios[k].z) < 1.15;

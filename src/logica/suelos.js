@@ -9,6 +9,18 @@ function empuja(p, cajas, circ) {
   for (const [x0, z0, x1, z1] of cajas) { const a = x0 - RADIO, b = z0 - RADIO, c = x1 + RADIO, d = z1 + RADIO; if (p.x > a && p.x < c && p.z > b && p.z < d) { const e = [p.x - a, c - p.x, p.z - b, d - p.z], m = Math.min(...e); if (m === e[0]) p.x = a; else if (m === e[1]) p.x = c; else if (m === e[2]) p.z = b; else p.z = d; } }
   for (const [x, z, r] of circ) { const dx = p.x - x, dz = p.z - z, q = Math.hypot(dx, dz), R = r + RADIO; if (q < R) { const k = q > 1e-4 ? R / q : 0; p.x = q > 1e-4 ? x + dx * k : x + R; p.z = z + dz * k; } }
 }
+// ---- el camino más corto entre dos sitios, esquivando todo. Para el contramaestre y para las pruebas
+const PC = .2, VE = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+export function crearCamino(anda) { const guardado = new Map(); return function camino(a, b) {
+  const cl = (x, z, n) => n + Math.round(x / PC) + ',' + Math.round(z / PC), fin = cl(b.x, b.z, b.nivel), ini = { x: a.x, z: a.z, nivel: a.nivel }, k0 = cl(a.x, a.z, a.nivel) + '>' + fin; if (guardado.has(k0)) return guardado.get(k0);
+  const D = new Map([[cl(a.x, a.z, a.nivel), { p: ini, d: 0, de: null }]]), F = [[0, cl(a.x, a.z, a.nivel)]], he = p => Math.hypot(p.x - b.x, p.z - b.z) + (p.nivel !== b.nivel ? 1.5 : 0); let hecho = null, n = 0;
+  while (F.length && n++ < 9000) { let m = 0; for (let i = 1; i < F.length; i++) if (F[i][0] < F[m][0]) m = i; const [, k] = F.splice(m, 1)[0], o = D.get(k); if (o.ya) continue; o.ya = 1; if (o.p.nivel === b.nivel && Math.hypot(o.p.x - b.x, o.p.z - b.z) < PC * 1.1) { hecho = o; break; }
+    for (const [i, j] of VE) { const q = anda(o.p, (Math.round(o.p.x / PC) + i) * PC - o.p.x, (Math.round(o.p.z / PC) + j) * PC - o.p.z), l = Math.hypot(q.x - o.p.x, q.z - o.p.z); if (l < .04) continue; const c = cl(q.x, q.z, q.nivel), d = o.d + l, v = D.get(c); if (!v || (!v.ya && d < v.d - 1e-6)) { D.set(c, { p: { x: q.x, z: q.z, nivel: q.nivel }, d, de: o }); F.push([d + he(q), c]); } } }
+  if (!hecho) { guardado.set(k0, null); return null; } const L = [{ x: b.x, z: b.z, nivel: b.nivel }]; for (let o = hecho; o; o = o.de) L.unshift(o.p);
+  // se tensa: fuera los puntos que se pueden saltar andando recto
+  const recto = (p, q) => { if (p.nivel !== q.nivel || p.nivel === 'escala') return false; const l = Math.hypot(q.x - p.x, q.z - p.z), m = Math.ceil(l / .1); let r = { ...p }; for (let i = 1; i <= m; i++) { const x = p.x + (q.x - p.x) * i / m, z = p.z + (q.z - p.z) * i / m; r = anda(r, x - r.x, z - r.z); if (r.nivel !== p.nivel || Math.hypot(r.x - x, r.z - z) > .03) return false; } return true; };
+  const R = [L[0]]; let i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !recto(L[i], L[j])) j--; R.push(L[j]); i = j; } R.largo = hecho.d; if (guardado.size > 400) guardado.clear(); guardado.set(k0, R); return R;
+} }
 // todo lo que hay que saber para andar por un barco, a partir de su ficha: hay una por tipo de barco, y varios pueden navegar a la vez
 export function suelos(NAVE) {
 const ZA = NAVE.za, K = NAVE.choques, ESC = NAVE.escalas, LE = Object.values(ESC), SUB = NAVE.subidas, PEL = NAVE.peldanos, ZO = NAVE.zonas;
@@ -64,18 +76,7 @@ function paso(p, dx, dz) {
   empuja(q, CAJAS.get(Z), []); empuja(q, K[Z.k], K[Z.k + 'c']); { const ab = Z === BAJA && Math.abs(q.x - PEL.x) < .34; q.z = lim(q.z, Z.z0 + (ab && sP < 0 ? .001 : RADIO), Z.z1 - (ab && sP > 0 ? .001 : RADIO)); } const w = Math.max(.2, lee(NAVE.bajo, q.z) - RADIO); q.x = lim(q.x, -w, w); return q;
 }
 function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !NIVELES.includes(b.nivel)) return false; if (b.nivel === 'escala') { const e = cual(b.z), a = Math.min(e.a, e.b), c = Math.max(e.a, e.b); return Math.abs(b.x) < e.hx + .12 && b.z > a - .2 && b.z < c + .2; } const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return Math.hypot(q.x - b.x, q.z - b.z) < .12; }
-// ---- el camino más corto entre dos sitios, esquivando todo. Para el contramaestre y para las pruebas
-const PC = .2, VE = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]], guardado = new Map();
-function camino(a, b) {
-  const cl = (x, z, n) => n + Math.round(x / PC) + ',' + Math.round(z / PC), fin = cl(b.x, b.z, b.nivel), ini = { x: a.x, z: a.z, nivel: a.nivel }, k0 = cl(a.x, a.z, a.nivel) + '>' + fin; if (guardado.has(k0)) return guardado.get(k0);
-  const D = new Map([[cl(a.x, a.z, a.nivel), { p: ini, d: 0, de: null }]]), F = [[0, cl(a.x, a.z, a.nivel)]], he = p => Math.hypot(p.x - b.x, p.z - b.z) + (p.nivel !== b.nivel ? 1.5 : 0); let hecho = null, n = 0;
-  while (F.length && n++ < 9000) { let m = 0; for (let i = 1; i < F.length; i++) if (F[i][0] < F[m][0]) m = i; const [, k] = F.splice(m, 1)[0], o = D.get(k); if (o.ya) continue; o.ya = 1; if (o.p.nivel === b.nivel && Math.hypot(o.p.x - b.x, o.p.z - b.z) < PC * 1.1) { hecho = o; break; }
-    for (const [i, j] of VE) { const q = anda(o.p, (Math.round(o.p.x / PC) + i) * PC - o.p.x, (Math.round(o.p.z / PC) + j) * PC - o.p.z), l = Math.hypot(q.x - o.p.x, q.z - o.p.z); if (l < .04) continue; const c = cl(q.x, q.z, q.nivel), d = o.d + l, v = D.get(c); if (!v || (!v.ya && d < v.d - 1e-6)) { D.set(c, { p: { x: q.x, z: q.z, nivel: q.nivel }, d, de: o }); F.push([d + he(q), c]); } } }
-  if (!hecho) { guardado.set(k0, null); return null; } const L = [{ x: b.x, z: b.z, nivel: b.nivel }]; for (let o = hecho; o; o = o.de) L.unshift(o.p);
-  // se tensa: fuera los puntos que se pueden saltar andando recto
-  const recto = (p, q) => { if (p.nivel !== q.nivel || p.nivel === 'escala') return false; const l = Math.hypot(q.x - p.x, q.z - p.z), m = Math.ceil(l / .1); let r = { ...p }; for (let i = 1; i <= m; i++) { const x = p.x + (q.x - p.x) * i / m, z = p.z + (q.z - p.z) * i / m; r = anda(r, x - r.x, z - r.z); if (r.nivel !== p.nivel || Math.hypot(r.x - x, r.z - z) > .03) return false; } return true; };
-  const R = [L[0]]; let i = 0; while (i < L.length - 1) { let j = L.length - 1; while (j > i + 1 && !recto(L[i], L[j])) j--; R.push(L[j]); i = j; } R.largo = hecho.d; if (guardado.size > 400) guardado.clear(); guardado.set(k0, R); return R;
-}
+const camino = crearCamino(anda);
 const C = NAVE.carga, BODEGA = { x: NAVE.puestos.ESTIBADOR.x, z: NAVE.puestos.ESTIBADOR.z }, ESTIBA = C.estiba;
 return { NAVE, YP: NAVE.piso, YC: NAVE.pisoCamara, ZA, cubiertaY, cubiertaAncho, enHueco, pisada, bajado, pendiente, enPeldanos, sueloDebajo, bajoY, sueloY, anda, valido, camino, zona, BODEGA, CARGA: { x: C.x, z: C.z }, ESTIBA, ENTRADA: { ...NAVE.puestos.ENTRADA, nivel: 'cubierta' } };
 }

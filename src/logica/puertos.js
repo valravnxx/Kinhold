@@ -8,10 +8,10 @@ export const alPuerto = (p, x, z) => { const a = x - p.x, b = z - p.z, c = Math.
 export const YM = 1.655, YP = 1.62;
 export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
 export const CAMPANA = { x: -1.1, z: 33.4 }, LLEGADA = { x: .6, z: 5 };
-// lo de cada puerto para trabajar: el tablón, el montón de la carga (en Aldaba, dentro del almacén), quien ayuda, dónde espera (colgado del
+// lo de cada puerto para trabajar: el tablón, los montones de la carga, uno por atraque (en Aldaba, dentro del almacén), quien ayuda, dónde espera (colgado del
 // punto «en» de la ruta) y la ruta del montón a la punta del muelle
-const SITIOS = [{ tablon: { x: -4.4, z: -11.3, giro: .12 }, acopio: { x: -32.1, z: -12.1 }, ayudante: { nombre: 'Anselmo', x: -7.1, z: -10.3, giro: .5, en: 4 }, ruta: [[-32.9, -11.35], [-31.4, -9.8], [-28.4, -9.9], [-14, -10.2], [-6, -7], [.1, -1], [.1, 20], [.2, 42]] },
-  { tablon: { x: -3.4, z: -4.4, giro: .25 }, acopio: { x: 9.0, z: -5.6 }, ayudante: { nombre: 'Inés', x: -5.6, z: -3.6, giro: .7, en: 1 }, ruta: [[9.5, -4.4], [2, -2.9], [.1, -1], [.1, 20], [.2, 42]] }];
+const SITIOS = [{ tablon: { x: -4.4, z: -11.3, giro: .12 }, acopio: { x: -32.1, z: -12.1 }, acopios: [{ x: -32.1, z: -12.1, ante: [-32.9, -11.35] }, { x: -35.4, z: -12.1, ante: [-35.1, -11.05] }], ayudante: { nombre: 'Anselmo', x: -7.1, z: -10.3, giro: .5, en: 4 }, ruta: [[-32.9, -11.35], [-31.4, -9.8], [-28.4, -9.9], [-14, -10.2], [-6, -7], [.1, -1], [.1, 20], [.2, 42]] },
+  { tablon: { x: -3.4, z: -4.4, giro: .25 }, acopio: { x: 9.0, z: -5.6 }, acopios: [{ x: 9.0, z: -5.6, ante: [9.5, -4.4] }, { x: 6.6, z: -5.6, ante: [6.9, -4.45] }], ayudante: { nombre: 'Inés', x: -5.6, z: -3.6, giro: .7, en: 1 }, ruta: [[9.5, -4.4], [2, -2.9], [.1, -1], [.1, 20], [.2, 42]] }];
 SITIOS.forEach((s, i) => Object.assign(PUERTOS[i], s));
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
@@ -45,4 +45,4 @@ export const desdeMar = (F, k, x, z) => { const X = k ? -16 : 36, d = Math.hypot
 export const salir = (F, k) => k === 0 ? recorrido(cerca(F, [[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]], 0, 2)) : recorrido(cerca(F, [[-5.72, 46], [-6.2, 40], [-9.5, 31], [-17, 27], [-25, 33], [-28, 50], [-27, 84], [-22, 122], [-18, 160]], 0, 4));
 export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
 // el tablón de anuncios, de punta a punta, y el montón de la carga ocupan sitio
-for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); p.circ.push([p.acopio.x, p.acopio.z, .6]); }
+for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); for (const a of p.acopios) p.circ.push([a.x, a.z, .6]); }

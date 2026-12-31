@@ -1,6 +1,6 @@
 // Kinhold 2 — la ficha de cada barco (lógica pura): su suelo, sus medidas, sus puestos y cómo atraca. Una nave lleva la suya en n.F, y nadie
 // más guarda un sitio de un barco concreto: para un barco nuevo, su suelo (como barco.js o balandra.js) y una ficha aquí.
-import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos } from './suelos.js'; import URCA from './urca.json' with { type: 'json' };
+import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' };
 const urca = suelos(URCA), UP = URCA.puestos;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 // los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
@@ -14,7 +14,7 @@ const viaCuter = (a, c) => { const s = Math.sign(a.x || 1) || 1, e = Math.sign(c
 const viaBalandra = (a, c) => { const l = balandra.camino({ x: a.x, z: a.z, nivel: 'cubierta' }, { x: c.x, z: c.z, nivel: 'cubierta' }); return l ? l.slice(1).map(q => ({ x: q.x, z: q.z })) : [{ x: c.x, z: c.z }]; };
 const viaUrca = (a, c) => { const l = urca.camino({ x: a.x, z: a.z, nivel: 'cubierta' }, { x: c.x, z: c.z, nivel: 'cubierta' }); return l ? l.slice(1).map(q => ({ x: q.x, z: q.z })) : [{ x: c.x, z: c.z }]; };
 export const BARCOS = {
-  cuter: ficha('cuter', cuter, { M: cuter.CUTER, nombre: 'cúter', un: 'un cúter', separa: 5.72, medio: 1.35, via: viaCuter,
+  cuter: ficha('cuter', cuter, { M: cuter.CUTER, camino: crearCamino(cuter.anda), nombre: 'cúter', un: 'un cúter', separa: 5.72, medio: 1.35, via: viaCuter,
     TIMON: { x: .56, z: -6.32 }, BITACORA: { x: .62, z: -5.3 }, DRIZA: { x: 0, z: 1.04 }, POPA: { x: -1.05, z: -7.0 }, PROA: { x: -.95, z: 6.7 }, PORTALON: { x: -1.85, z: -2.55 }, BOMBA: { x: .62, z: 1.28 }, BOMBA2: { x: .60, z: 2.30 }, MOLINETE: { x: -1.02, z: 5.15 }, MOLINETE2: { x: 1.02, z: 5.15 },
     // por dónde se entra desde la pasarela, dónde espera Mateo, desde dónde iza los foques, de qué sitio sale el cabo que se lanza y dónde se deja a quien no tiene sitio
     DENTRO: { x: -1.35, z: -2.55 }, ESPERA: { x: -1.05, z: -3.4 }, FOQUES: { x: -.95, z: 3.0 }, MANO_PROA: { x: -1.15, z: 6.7 }, RESPIRO: { x: .98, z: -4 }, ANCLA: [1.86, 6.85],
