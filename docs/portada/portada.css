@@ -180,7 +180,7 @@ footer nav{display:flex;gap:26px;margin-left:auto}footer a{display:inline-flex;a
 @media(max-width:400px){.barra{gap:7px;padding:0 10px 0 14px}.marca{font-size:20px}.cerrada{font-size:13.5px;padding:2px 7px 3px}.barra #idioma{font-size:15px}.barra .boton{padding:0 11px}}
 /* en el teléfono, el barco entero arriba y el texto debajo del casco */
 @media(max-width:520px) and (orientation:portrait){
-  .portada{min-height:max(100svh,calc(84vw + 478px));background:#081c32}.acceso p{font-size:16.5px;letter-spacing:-.005em}.acceso{margin-top:12px}
+  .portada{min-height:max(100svh,calc(84vw + 478px));background:#081c32}.acceso p{font-size:min(16.5px,4.15vw);letter-spacing:-.005em}.acceso{margin-top:12px}
   .capa img,.capa video{inset:-34px 0 auto;height:166.7vw;object-position:50% 0}
   .escena::after{background:linear-gradient(transparent 74vw,#081c3280 92vw,#081c32d9 112vw,#081c32 146vw),linear-gradient(#081c3280,transparent 100px)}
 }
