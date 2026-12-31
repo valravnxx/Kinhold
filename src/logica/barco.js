@@ -44,7 +44,7 @@ function paso(p, dx, dz) {
   if (p.z >= ESCALA.z1 - .02 && q.z < ESCALA.z1 + .05 && dz < 0 && Math.abs(q.x) < .72 && -dz > Math.abs(dx) * .35) { q.nivel = 'escala'; q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); return q; }
   empuja(q, [ESC_BAJO, ...BAJO], BCIRC); q.z = Math.max(-6.2, Math.min(5.8, q.z)); const w = Math.max(.2, lee(CUTER.sollado, q.z)); q.x = Math.max(-w, Math.min(w, q.x)); return q;
 }
-export const NIVELES = ['cubierta', 'escala', 'sollado'];
+export const NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
 export const ENTRADA = { x: .9, z: -5.9, nivel: 'cubierta' };
 export const TIMON = { x: .52, z: -6.35, giro: 0 }, ALCANCE = 1.7;     // dónde se pone quien lleva la caña
 export const CABILLERO = { x: 0, z: 1.1 };                              // desde donde se largan y se cargan las velas

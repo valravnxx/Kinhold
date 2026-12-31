@@ -64,7 +64,7 @@ function paso(p, dx, dz) {
   if (p.z < ZA + RADIO + .02 && dz < 0 && entra({ ...p, z: Math.max(p.z, ZA + RADIO) }, { ...q, z: Math.min(q.z, ZA + RADIO - .001) }, dx, dz, PEL, ZA + RADIO, -1) && Math.abs(q.x - PEL.x) < .5) { q.x = lim(q.x, PEL.x - PEL.hx, PEL.x + PEL.hx); q.z = ZA - .001; return q; }
   empuja(q, ABA, []); empuja(q, K.baj, K.bajc); q.z = lim(q.z, Math.abs(q.x - PEL.x) < .34 ? ZA + .001 : ZA + RADIO, 8.0); const w = Math.max(.2, lee(NAVE.sollado, q.z) - RADIO); q.x = lim(q.x, -w, w); return q;
 }
-export const NIVELES = ['cubierta', 'escala', 'sollado'];
+export const NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
 export const ENTRADA = { x: 1.0, z: -4.75, nivel: 'cubierta' };
 // ¿Puede haber llegado de a a b en dt segundos? (el servidor no se fía de lo que manda cada navegador)
 export const VEL_MAX = 6.8;

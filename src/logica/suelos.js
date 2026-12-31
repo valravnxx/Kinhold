@@ -3,7 +3,7 @@
 // comprobar por dónde va cada uno. Las medidas y los estorbos de cada barco salen de su ficha, que la saca el mismo modelo.
 // Arriba hay cubierta, subidas y alcázar; abajo, zonas seguidas de popa a proa (cámara, bodega, rancho), cada una con su
 // altura. Las escalas unen lo de arriba con lo de abajo, y unos peldaños salvan el escalón entre dos zonas.
-export const ALTO = 1.8, RADIO = .24, NIVELES = ['cubierta', 'escala', 'sollado'];
+export const ALTO = 1.8, RADIO = .24, NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), sg = e => Math.sign(e.b - e.a);
 function empuja(p, cajas, circ) {
   for (const [x0, z0, x1, z1] of cajas) { const a = x0 - RADIO, b = z0 - RADIO, c = x1 + RADIO, d = z1 + RADIO; if (p.x > a && p.x < c && p.z > b && p.z < d) { const e = [p.x - a, c - p.x, p.z - b, d - p.z], m = Math.min(...e); if (m === e[0]) p.x = a; else if (m === e[1]) p.x = c; else if (m === e[2]) p.z = b; else p.z = d; } }
@@ -35,7 +35,7 @@ const pel = (z, e, ya, yb) => { const i = Math.floor((z - e.a) / (e.b - e.a) * e
 const zona = z => { for (const q of ZO) if (z < q.z1) return q; return ZO.at(-1); };
 const enPel = (x, z) => z > Math.min(PEL.lim, PEL.fin) && z < Math.max(PEL.lim, PEL.fin) && Math.abs(x - PEL.x) < .42, kPel = z => (z - PEL.lim) / (PEL.fin - PEL.lim);
 // dónde pisa cada pie: en las escalas y en los peldaños, el escalón de verdad
-function pisada(x, z, nivel) { if (nivel === 'cubierta') { if (enSub(x, z)) { const y = llana(x, z), k = (SUB.a - z) / (SUB.a - SUB.b); return y + NAVE.meseta * lim(Math.ceil(k * 4.55 - .02), 0, 5) / 5; } return cubiertaY(x, z); } if (nivel === 'escala') { const e = cual(z), k = (z - e.a) / (e.b - e.a); if (k <= 0) return llana(0, e.a); if (k >= 1) return e.y; return pel(z, e, llana(0, e.a), e.y); } if (enPel(x, z)) return PEL.y1 + (PEL.y0 - PEL.y1) * lim(Math.floor((1 - kPel(z)) * 5 + .35), 0, 6) / 6; return zona(z).y; }
+function pisada(x, z, nivel) { if (nivel === 'cubierta') { if (enSub(x, z)) { const y = llana(x, z), k = (SUB.a - z) / (SUB.a - SUB.b); return y + NAVE.meseta * lim(Math.ceil(k * ((SUB.n || 5) - .45) - .02), 0, SUB.n || 5) / (SUB.n || 5); } return cubiertaY(x, z); } if (nivel === 'escala') { const e = cual(z), k = (z - e.a) / (e.b - e.a); if (k <= 0) return llana(0, e.a); if (k >= 1) return e.y; return pel(z, e, llana(0, e.a), e.y); } if (enPel(x, z)) return PEL.y1 + (PEL.y0 - PEL.y1) * lim(Math.floor((1 - kPel(z)) * 5 + .35), 0, 6) / 6; return zona(z).y; }
 // lo que hace falta saber de las escalas: cuánto llevas bajado (0 arriba, 1 abajo), hacia dónde se baja y si estás pisando peldaños
 const bajado = p => { if (p.nivel !== 'escala') return p.nivel === 'sollado' ? 1 : 0; const e = cual(p.z); return lim((p.z - e.a) / (e.b - e.a), 0, 1); }, pendiente = z => sg(cual(z)), enPeldanos = p => p.nivel === 'escala' || (p.nivel === 'cubierta' ? enSub(p.x, p.z) : enPel(p.x, p.z)), sueloDebajo = p => p.nivel === 'escala' ? cual(p.z).y : zona(p.z).y;
 const bajoY = (x, z) => enPel(x, z) ? PEL.y0 + (PEL.y1 - PEL.y0) * kPel(z) : zona(z).y;
