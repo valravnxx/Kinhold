@@ -158,13 +158,14 @@ footer nav{display:flex;gap:26px;margin-left:auto}footer a{display:inline-flex;a
   body{font-size:18px}
   .barra{gap:10px;height:60px;padding:0 14px 0 20px}.marca{font-size:23px}.cerrada{font-size:15px;padding:2px 9px 3px}.barra .boton{padding:0 14px;font-size:16px}
   .portada{grid-template-columns:1fr;align-items:stretch;min-height:max(100svh,700px)}
-  .capa img{object-position:50% 40%}
+  .capa img,.capa video{object-position:50% 40%}
   .escena::after{background:linear-gradient(0deg,#081c32 4%,#081c32d9 30%,#081c3299 44%,transparent 62%),linear-gradient(#081c3280,transparent 110px)}
   .titulo{grid-column:1;display:flex;flex-direction:column;justify-content:flex-end;padding:90px 20px 92px}
   h1{font-size:clamp(54px,17.5vw,92px)}.que{margin-top:14px;font-size:18px}
   .acceso{margin-top:16px;gap:10px 20px}.acceso p{font-size:19px}.acceso .boton{width:100%}
   .horas{left:20px;right:20px;bottom:14px;justify-content:center}.horas legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.horas label span{padding:0 17px}
-  #pausa{display:none}
+  #pausa{flex:none;width:44px;font-size:0;text-decoration:none}#pausa::before{content:"";display:block;width:14px;height:16px;margin:auto;border:solid #fff;border-width:0 5px}#pausa[data-t=seguir]::before{width:0;height:0;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff}
+  .horas{gap:8px}
   .idea,.barcos .cabeza,.pueblo .texto,.salas,.dos,.hoja,.dudas{grid-template-columns:minmax(0,1fr)}
   .ruta{display:block;padding:0 20px}.vista{display:none}
   .pasos li,.pasos li:first-child,.pasos li:last-child{min-height:0;opacity:1;margin-bottom:44px}.pasos li:last-child{margin-bottom:0}
@@ -177,3 +178,9 @@ footer nav{display:flex;gap:26px;margin-left:auto}footer a{display:inline-flex;a
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
 @media(max-width:520px){.barra #idioma{padding:0 4px;font-size:16px}.barra .boton.hueco{display:none}}
 @media(max-width:400px){.barra{gap:7px;padding:0 10px 0 14px}.marca{font-size:20px}.cerrada{font-size:13.5px;padding:2px 7px 3px}.barra #idioma{font-size:15px}.barra .boton{padding:0 11px}}
+/* en el teléfono, el barco entero arriba y el texto debajo del casco */
+@media(max-width:520px) and (orientation:portrait){
+  .portada{min-height:max(100svh,calc(84vw + 478px));background:#081c32}.acceso p{font-size:16.5px;letter-spacing:-.005em}.acceso{margin-top:12px}
+  .capa img,.capa video{inset:-34px 0 auto;height:166.7vw;object-position:50% 0}
+  .escena::after{background:linear-gradient(transparent 74vw,#081c3280 92vw,#081c32d9 112vw,#081c32 146vw),linear-gradient(#081c3280,transparent 100px)}
+}

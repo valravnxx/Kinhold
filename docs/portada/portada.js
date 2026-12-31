@@ -54,7 +54,7 @@ const src = n => window.INCRUSTADO?.[n] || BASE + n;
 function monta(h) {
   const c = capas[h], modo = estrecha.matches ? 'movil' : 'ancha'; if (c.dataset.modo === modo) return; c.dataset.modo = modo; c.replaceChildren();
   const i = new Image(); i.alt = ''; i.src = src(modo === 'movil' ? `movil_${h}.webp` : `hora_${h}.webp`); c.append(i);
-  if (modo === 'ancha' && !quieto) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('aria-hidden', 'true'); v.style.opacity = 0; v.src = src(`hora_${h}.mp4`); v.addEventListener('canplay', () => { v.style.opacity = 1; v.dataset.ok = 1; mueve(); }, { once: true }); c.append(v); }
+  if (!quieto) { const v = document.createElement('video'); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: 'auto' }); v.setAttribute('aria-hidden', 'true'); v.style.opacity = 0; v.src = src(modo === 'movil' ? `movil_${h}.mp4` : `hora_${h}.mp4`); v.addEventListener('canplay', () => { v.style.opacity = 1; v.dataset.ok = 1; mueve(); }, { once: true }); c.append(v); }
 }
 function mueve() {
   const v = capas[hora]?.querySelector('video'); $('#pausa').hidden = !v?.dataset.ok;
