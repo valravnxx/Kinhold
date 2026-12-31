@@ -18,3 +18,30 @@ export function aplasta(T, geo, m, hg) {
   for (let i = 0; i < n; i++) { const q = su[i]; u.fromArray(N0, q * 3).normalize(); v.fromArray(N1, q * 3).normalize(); if (u.dot(v) > .9999 || !u.lengthSq() || !v.lengthSq()) continue; w.fromArray(N, i * 3).applyQuaternion(Q.setFromUnitVectors(u, v)).normalize().toArray(N, i * 3); }
   const o = []; for (let t = 0; t < I.length; t += 3) if (Math.min(alto[I[t]], alto[I[t + 1]], alto[I[t + 2]]) < (m.tapa ?? .12)) o.push(I[t], I[t + 1], I[t + 2]);
   return copia(T, geo, P, N, new T.BufferAttribute(new I.constructor(o), 1)); }
+
+// Lo que se ata alrededor de la cabeza (cinta del parche, pañuelo de la boca): con pelo corto va por fuera de él; con melena, el nudo queda debajo y no se dibuja; lo que tapa el sombrero, tampoco.
+// ficha.nudo = primer triángulo del lazo de la nuca
+export function ata(T, geo, F, pelo, m) {
+  const NB = 90, A = lee(geo.attributes.position), I = geo.index.array, n = A.length / 3, parche = F.hueco === 'ojos', t0 = F.nudo * 3, lazo = new Uint8Array(n), b = i => ((Math.round(i / PI2 * NB) % NB) + NB) % NB, az = new Float32Array(n), ra = new Float32Array(n), y0 = new Float32Array(NB).fill(9), y1 = new Float32Array(NB).fill(-9), rp = new Float32Array(NB), rh = new Float32Array(NB), rn = new Float32Array(NB);
+  for (let t = t0; t < I.length; t++) lazo[I[t]] = 1;
+  // en qué trozo de la vuelta puede apartarse: ni el cuero del parche ni la cara
+  const sua = (x, p, q) => { x = Math.max(0, Math.min(1, (x - p) / (q - p))); return x * x * (3 - 2 * x); }, pesa = a => { const d = a > Math.PI ? a - PI2 : a; return parche ? 1 - sua(d, -.02, .10) * (1 - sua(d, .72, .95)) : sua(Math.abs(d), 1.3, 1.9); };
+  let kn = 0, kc = 0, ky = 0, ks = 0; for (let i = 0; i < n; i++) { const x = A[i * 3] - CX, z = A[i * 3 + 2] - CZ, a = (Math.atan2(x, z) + PI2) % PI2, q = b(a), y = A[i * 3 + 1]; az[i] = a; ra[i] = Math.hypot(x, z); if (lazo[i]) { kn++; kc += Math.cos(a); ks += Math.sin(a); ky += y; } else { y0[q] = Math.min(y0[q], y); y1[q] = Math.max(y1[q], y); rp[q] = Math.max(rp[q], ra[i]); } }
+  const ka = (Math.atan2(ks, kc) + PI2) % PI2, kb = b(ka); ky /= kn; const P = A.slice(); let fuera = 0;
+  if (pelo) { const p = pelo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i) - CX, y = p.getY(i), z = p.getZ(i) - CZ, q = b(Math.atan2(x, z)), r = Math.hypot(x, z); if (y > y0[q] - .003 && y < y1[q] + .003) rh[q] = Math.max(rh[q], r); if (y > ky - .05 && y < ky + .02) rn[q] = Math.max(rn[q], r); }
+    const g = new Float32Array(NB), G = new Float32Array(NB); for (let q = 0; q < NB; q++) { const e = rh[q] ? rh[q] - rp[q] : -1; g[q] = e > .014 ? 0 : Math.max(0, e + .0022); }
+    for (let q = 0; q < NB; q++) for (let j = -2; j <= 2; j++) G[q] = Math.max(G[q], g[(q + j + NB) % NB]); for (let k = 0; k < 3; k++) { const o = G.slice(); for (let q = 0; q < NB; q++) G[q] = (o[(q + NB - 1) % NB] + o[q] * 2 + o[(q + 1) % NB]) / 4; }
+    for (let j = -3; j <= 3; j++) { const q = (kb + j + NB) % NB; if (rn[q] > rp[q] + .014) fuera++; }
+    for (let i = 0; i < n; i++) { const a = lazo[i] ? ka : az[i], u = a / PI2 * NB, q = Math.floor(u), f = u - q, d = (G[q % NB] * (1 - f) + G[(q + 1) % NB] * f) * pesa(a); if (d <= 0) continue; P[i * 3] += Math.sin(a) * d; P[i * 3 + 2] += Math.cos(a) * d; } }
+  let sinNudo = fuera > 2; const tapa = new Uint8Array(n); if (m && parche) { const L = lector(m), el = i => Math.atan2(A[i * 3 + 1] - CY, ra[i]); for (let i = 0; i < n; i++) if (pesa(az[i]) > .99 && el(i) > L.B(az[i]) + .05) tapa[i] = 1; if (Math.atan2(ky - CY, rp[kb] || .1) > L.B(ka) - .12) sinNudo = true; }
+  const o = []; for (let t = 0; t < I.length; t += 3) { if (t >= t0 && sinNudo) break; if (t < t0 && tapa[I[t]] && tapa[I[t + 1]] && tapa[I[t + 2]]) continue; o.push(I[t], I[t + 1], I[t + 2]); }
+  return copia(T, geo, P, null, new T.BufferAttribute(new I.constructor(o), 1)); }
+
+// La barba bajo el embozo: lo que queda entre el borde de arriba y el de abajo del pañuelo no se dibuja; la larga y las trenzas asoman por debajo.
+// hasta = índices del pañuelo sin el lazo de la nuca
+export function embozada(T, barba, panuelo, hasta) {
+  const NB = 60, A = lee(panuelo.attributes.position), J = panuelo.index.array, y0 = new Float32Array(NB).fill(9), y1 = new Float32Array(NB).fill(-9), b = (x, z) => ((Math.round((Math.atan2(x - CX, z - CZ) + PI2) % PI2 / PI2 * NB) % NB) + NB) % NB;
+  for (let t = 0; t < hasta; t++) { const i = J[t] * 3, q = b(A[i], A[i + 2]); for (const k of [q, (q + 1) % NB, (q + NB - 1) % NB]) { y0[k] = Math.min(y0[k], A[i + 1]); y1[k] = Math.max(y1[k], A[i + 1]); } }
+  const P = lee(barba.attributes.position), I = barba.index.array, o = [], tapa = i => { const q = b(P[i * 3], P[i * 3 + 2]), y = P[i * 3 + 1]; return y > y0[q] + .006 && y < y1[q] - .002; };
+  for (let t = 0; t < I.length; t += 3) if (!(tapa(I[t]) || tapa(I[t + 1]) || tapa(I[t + 2]))) o.push(I[t], I[t + 1], I[t + 2]);
+  const r = new T.BufferGeometry(); for (const k in barba.attributes) r.setAttribute(k, barba.attributes[k]); r.setIndex(new T.BufferAttribute(new I.constructor(o), 1)); return r; }
