@@ -113,7 +113,7 @@ export function crearGente(gltf, { pelo, mapas = {}, datos, camara, cerca = 9, e
       // el cuerpo de la faena: el movimiento y el segundo que toca (null: que corra solo). Hay que decirlo en cada imagen
       trabaja(a, s = null) { faena = a ? { a, s } : null; },
       // trabajar un cabo con las dos manos: lo mueve oficio.js, no un movimiento grabado. Hay que decirlo en cada imagen
-      labora(j) { labor = j; if (j) { if (!oficio) empleado(); if (j.f === 'presas') j.alz = alzado * (C ? C.escala : 1); faena = j.f === 'presas' ? j.base : { a: j.f === 'nudo' ? 'atar' : 'tirar', s: j.f === 'nudo' ? 0 : .30 }; } }, get oficio() { return oficio; }, mira(p) { cara.mira(p); },
+      labora(j) { labor = j; if (j) { if (!oficio) empleado(); if (j.f === 'presas') j.alz = alzado * (C ? C.escala : 1); faena = j.f === 'friega' ? { a: 'quieto', s: 0 } : j.f === 'presas' ? j.base : { a: j.f === 'nudo' ? 'atar' : 'tirar', s: j.f === 'nudo' ? 0 : .30 }; } }, get oficio() { return oficio; }, mira(p) { cara.mira(p); },
       get ocupado() { return sale > 0 && post === null; }, get postura() { return post; },
       // suelo: función (x, z) del suelo que pisa cada pie, en las medidas del padre; null en llano
       suelo: null,
