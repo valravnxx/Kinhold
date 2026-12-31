@@ -70,7 +70,7 @@ vec3 dosT(sampler2D t,vec2 p,float e,float k){return mix(texture2D(t,p/e).rgb,te
  float mo=smoothstep(.42+.12*f1,.08,vLp.y);k3*=mix(vec3(1.),vec3(.58,.54,.48),mo);k3*=.86+.26*vn(p*.13);k3=mix(k3,k3*vec3(.35,.62,.62),smoothstep(0.,-2.2,vLp.y));k3*=mix(vec3(1.),vec3(.74,.73,.66),w3.g)*mix(1.,.90,w3.r)*${f(LUZ)};
  float a=smoothstep(.15,.85,vMz.a+(f1-.5)*.35);
  // la lengua del agua: moja, se aclara y deja un cordón de espuma; así la arena no acaba en un filo
- float le=.055+.045*sin(uT*.45+vn(p/22.)*5.)+(vn(p*.7)-.5)*.10+(f1-.5)*.05;k3=mix(k3,vec3(.42,.47,.38),smoothstep(le+.03,le-.05,vLp.y)*.75);k3=mix(k3,vec3(.78),smoothstep(.022,.004,abs(vLp.y-le+(vn(p*3.1)-.5)*.02))*.55);
+ float le=.055+.045*sin(uT*.45+vn(p/22.)*5.)+(vn(p*.7)-.5)*.10+(f1-.5)*.05;k3=mix(k3,vec3(.56,.66,.42),smoothstep(le+.03,le-.05,vLp.y)*.86);k3=mix(k3,vec3(.78),smoothstep(.022,.004,abs(vLp.y-le+(vn(p*3.1)-.5)*.02))*.55);
  alb=mix(alb,k3,a);ao=mix(ao,1.,a);n=normalize(n+vec3(nT.x,0.,-nT.y)*.7*a*(1.-smoothstep(30.,90.,D)));}` }); suelo.castShadow = false; }
   // ---- los edificios
   let DV = null, sala = null, dentro = null, todo = false; const EDI = [], LUCES = [], botes = [], cola = [], g0 = new THREE.Group(); g0.position.y = YM; grupo.add(g0); g0.updateMatrixWorld(true);

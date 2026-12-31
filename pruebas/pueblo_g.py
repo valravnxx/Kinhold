@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 mo='movil' in sys.argv;W,H=(390,844) if mo else (1280,800);n='m' if mo else 'p'
 # toma: x, z, altura del suelo, giro de la cámara, inclinación, distancia, hora
 N=2
-T=dict(muelle=(0,30,0,3.14159,.12,7,'dia'),lejos=(0,62,0,3.14,.25,20,'dia'),plaza=(3,-24,-.3,3.0,.35,12,'dia'),pie=(0,-5,0,2.6,.3,11,'dia'),hornos=(-46,-3,-.5,2.6,.3,12,'dia'),coral=(-62,3,-1,-2.6,.3,11,'dia'),lenera=(-46,-25,0,3.0,.25,9,'dia'),
+T=dict(lengua=(-20,-4,-.5,-1.57,.3,12,'dia'),muelle=(0,30,0,3.14159,.12,7,'dia'),lejos=(0,62,0,3.14,.25,20,'dia'),plaza=(3,-24,-.3,3.0,.35,12,'dia'),pie=(0,-5,0,2.6,.3,11,'dia'),hornos=(-46,-3,-.5,2.6,.3,12,'dia'),coral=(-62,3,-1,-2.6,.3,11,'dia'),lenera=(-46,-25,0,3.0,.25,9,'dia'),
  aljibe=(1,-41,.3,3.1,.3,12,'dia'),caleros=(-24,-34,.2,2.8,.3,11,'dia'),caleros2=(29,-35,.3,-2.9,.3,11,'dia'),corral=(50,-48,.8,-2.4,.3,12,'dia'),cruz=(64,4,-.5,-1.2,.25,11,'dia'),casa_a=(50,-29,.3,-2.6,.3,11,'dia'),asent=(33,-12,0,-2.8,.3,10,'dia'),pulpe=(17,-7,-.3,3.1,.3,10,'dia'),
  cal=('h_cal',None,None,0,3.0),pulperia=('h_pulperia',None,None,0,3.0),asentista=('h_asentista',None,None,0,3.0),calero=('h_calero_1',None,None,0,3.0),encasa=('h_casa_a',None,None,0,3.0),noche=(-40,-4,-.5,2.4,.3,12,'noche'),tarde=(0,-6,0,2.2,.3,13,'tarde'),orilla=(14,-2,-.6,-.6,.3,10,'dia'),orilla2=(14,-2,-.6,-.6,.3,10,'tarde'),orilla3=(14,-2,-.6,-.6,.3,10,'noche'),orilla4=(14,-2,-.6,-.6,.3,10,'alba'),mar=(0,69,0,3.14,.35,45,'dia'))
 if __name__=='__main__':
