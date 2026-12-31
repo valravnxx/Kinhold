@@ -15,6 +15,8 @@ export const FLOTA = [
 export const salidaDe = (i, L) => ({ de: ((L % 2) + 2) % 2, a: 1 - ((L % 2) + 2) % 2, sale: ORIGEN + i * CADA + L * TRAMO }), ultima = (i, h) => Math.floor((h - ORIGEN - i * CADA) / TRAMO);
 // el trabajo de esa salida: siempre el mismo para la misma, sin que haga falta guardarlo
 export function trabajoDe(i, L) { const f = FLOTA[i], { de, a, sale } = salidaDe(i, L), tipo = f.viejo ? 'agua' : f.barco === 'cuter' ? 'carga' : f.barco, T = TIPOS[tipo], M = CARGAS[f.barco][de], [que, bultos, pes] = M[((Math.floor(L / 2) % M.length) + M.length) % M.length], mitad = Math.floor(bultos.length / 2); return { id: f.id + ':' + L, L, tipo, nave: f.barco, que, bultos, ...(pes ? { pes } : {}), barco: f.nombre, de, a, sale, base: T.base, tareas: Object.fromEntries(Object.entries(T.tareas).map(([k, n]) => [k, k === 'carga' || k === 'descarga' ? mitad : n])) }; }
+// nadie descansa en los puestos de los aparejos: si su rincón cae ahí, el sitio libre más cercano
+const libre = (F, x, z) => { const A = APAREJO[F.tipo]?.puestos; if (!A) return [x, z]; const va = (X, Z) => A.every(([a, b]) => Math.hypot(a - X, b - Z) > 1.05) && F.valido({ x: X, z: Z, nivel: 'cubierta' }); if (va(x, z)) return [x, z]; for (let r = .3; r < 3; r += .2) for (let i = 0; i < 16; i++) { const X = x + r * Math.cos(i * .3927 - 1.9), Z = z + r * Math.sin(i * .3927 - 1.9), w = F.anda({ x: X, z: Z, nivel: 'cubierta' }, 0, 0); if (Math.hypot(w.x - X, w.z - Z) < .02 && va(X, Z)) return [X, Z]; } return [x, z]; };
 const TIC = .05, girar = a => Math.atan2(Math.sin(a), Math.cos(a)), lim = (x, a, b) => Math.max(a, Math.min(b, x)), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
 // ---- una persona de la tripulación
@@ -23,7 +25,7 @@ export class Tripulante extends Andante {
   get p() { return this.marco[0] === 'p' ? +this.marco.slice(1) : this.n.puerto; }
   get abordo() { return this.marco === this.n.id; } get sitio() { return { x: this.x, z: this.z, nivel: this.nivel }; }
   // cada uno tiene su rincón en cubierta para cuando no hay nada que hacer
-  descanso(k = 0) { const F = this.n.F, l = [[F.PROA.x + .3, F.PROA.z - 1.6], [F.DRIZA.x + 1.1, F.DRIZA.z - .4], [F.ESPERA.x, F.ESPERA.z + 1.1], [-F.PROA.x - .3, F.PROA.z - 1.9], [-F.ESPERA.x, F.ESPERA.z]], q = l[(this.i + k) % l.length], w = F.anda({ x: q[0], z: q[1], nivel: 'cubierta' }, 0, 0); return [w.x, w.z]; }
+  descanso(k = 0) { const F = this.n.F, l = [[F.PROA.x + .3, F.PROA.z - 1.6], [F.DRIZA.x + 1.1, F.DRIZA.z - .4], [F.ESPERA.x, F.ESPERA.z + 1.1], [-F.PROA.x - .3, F.PROA.z - 1.9], [-F.ESPERA.x, F.ESPERA.z]], q = l[(this.i + k) % l.length], w = F.anda({ x: q[0], z: q[1], nivel: 'cubierta' }, 0, 0); return libre(F, w.x, w.z); }
   tic() { if (!this.hace) this.hace = this.vive(); if (this.hace.next().done) this.hace = null; }
   // lo que está haciendo se corta: lo que lleve vuelve a su sitio y él, a bordo
   corta() { const n = this.n; this.hace?.return(); n.libera(this); if (this.fa) { n.acaba(this.fa, false); this.fa = null; } if (this.pz !== null && n.encargo) mete(n.encargo, n.puerto === n.encargo.a ? 'entregados' : 'bodega', this.pz); this.pz = this.carga = null; if (!this.abordo) { const s = this.descanso(); Object.assign(this, { marco: n.id, x: s[0], z: s[1], nivel: 'cubierta', alto: null }); } this.hace = null; this.anim = 'quieto'; this.toca = true; this.m.cambio(n); }
