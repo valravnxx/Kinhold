@@ -72,6 +72,7 @@ for c in PU['choques']:
     if fuera_(c):continue
     c=list(c)
     if abs(abs(c[0])-1.86)<.05 and c[1] in(38.,64.,65.):c[1]=36. if c[1]==38 else 60.2
+    if ID=='G' and abs(c[0]+1.05)<.02 and abs(c[1]-58)<.02:c[0]=1.05   # la grúa, al otro lado (parte.mjs)
     ch.append(c)
 E=[];V_={}
 for q in PU['casas']:
@@ -82,7 +83,7 @@ for q in PU['casas']:
     V_[q['clave']]={k:d[k] for k in('planta','pisos','libre','balcon','huellas','nombre','nombres','puertas','luces','caja','alto','huecos','redonda') if k in d}|dict(salas=d['salas'],gente=d.get('gente'),campo=d.get('campo'))
 rd=lambda v:[round(float(x),3) for x in v]
 json.dump(dict(red=[BX0,BZ0,1,int(jx.sum()),int(jz.sum())],alturas=base64.b64encode(h.tobytes()).decode(),llano=PU['llano'],rampas=PU['rampas'],**{k:PU[k] for k in('placas','rampasx','lugares') if k in PU},casas=E,choques=[rd(c) for c in ch]),open('src/logica/pueblo_%s.json'%ID,'w'),separators=(',',':'),ensure_ascii=False)
-json.dump(dict(casas=V_,luces=PU['luces'],botes=PU['botes']),open('rec/pueblo_casas%s.json'%('' if ID=='A' else '_'+ID),'w'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(casas=V_,luces=PU['luces'],botes=PU['botes'],**({'humos':PU['humos'],'polvo':[PU['red'][0],PU['red'][1],(PU['red'][3]-1)*PU['red'][2],(PU['red'][4]-1)*PU['red'][2],PU['polvo']]} if 'polvo' in PU else {})),open('rec/pueblo_casas%s.json'%('' if ID=='A' else '_'+ID),'w'),separators=(',',':'),ensure_ascii=False)
 # ---------------- el puerto: norays y faroles del muelle nuevo, y fuera las plantas que pisaban el pueblo
 p=J(D+'puerto_%s.json'%ID);p['cajas']=[];p['circ']=[[-1.75,33.4,.45]] if ID=='A' else [];p['norays']=[[s*1.86,2.08,z] for s in(1,-1) for z in(36.,60.2)];p['faroles']=[[l[0],l[1]+YM,l[2]] for l in PU['luces'][:4]]
 al=lambda x,z:float(rej(Y,np.array([(x-xs[0])/1.+0.]),np.array([(z-zs[0])/1.+0.]),1.)[0]) if 0 else None
