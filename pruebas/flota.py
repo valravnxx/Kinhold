@@ -1,0 +1,49 @@
+# Los barcos con itinerario y su gente. python3 pruebas/flota.py [movil] [toma…] -> capt/fl_<p|m>_<toma>.jpg
+import sys;sys.path.insert(0,'pruebas')
+from foto import abre
+from carga import JS
+from playwright.sync_api import sync_playwright
+mo='movil' in sys.argv;W,H=(390,844) if mo else (1280,800);n='m' if mo else 'p'
+MAS="""window.F_=i=>MUN.flota[i];window.QUIEN=(i,k=0)=>F_(i).tr[k];
+window.SIGUE=(i,k,a,b,d,dy=1.1)=>{const t=QUIEN(i,k),p=K.co.gente.get(t.id);window.CAM=(P,O,up)=>{const g=p.v?.grupo;if(!g)return;g.localToWorld(O.set(0,dy,0));const G=g.rotation.y+(g.parent?.rotation?.y||0)+a;P.set(O.x+Math.sin(G)*Math.cos(b)*d,O.y+Math.sin(b)*d,O.z+Math.cos(G)*Math.cos(b)*d);up.set(0,1,0)};return t.marco+' '+t.nivel+' '+t.anim+' '+t.pz};
+window.HASTA=(t,f,m)=>{const T=t+m;while(t<T&&!f()){t+=.25;K.red.avanza(t)}return t};window.MIO=i=>{const n=F_(i),j=YO();if(j.cita)MUN.quitaCita(j);for(const q of MUN.flota)q.cuadrilla.delete(j.id);n.cuadrilla.add(j.id);j.nave=n.id;j.viajes=9;MUN.cambio(n);return n.id};0"""
+if __name__=='__main__':
+    q=[a for a in sys.argv[1:] if a!='movil']
+    with sync_playwright() as p:
+        b,g=abre(p,W,H,'entra&flota&todo&calidad='+('baja' if mo else 'media')+('&tactil' if mo else ''),mo);g.wait_for_function('K.PROPIOS.urca&&K.pueblo.todo',timeout=300000);t=[402.];e=g.evaluate;e(JS);e(MAS);e("document.querySelectorAll('.ui,#marca').forEach(e=>e.style.visibility='');0")
+        def pasa(s,dt=.1):
+            k=max(1,round(s/dt))
+            for i in range(k):t[0]+=dt;e('([d,t,m])=>{window.MUDO=m;K.cuadro(d,t);return 0}',[dt,t[0],i<k-2])
+        def espera(f,m=900):t[0]=e('([t,m])=>HASTA(t,()=>'+f+',m)',[t[0],m]);pasa(.4)
+        def salta(h):t[0]=e('([t,m])=>HASTA(t,()=>false,m)',[t[0],max(0,h-t[0])]);pasa(.4)
+        def foto(x,s=1.5):
+            pasa(s);g.wait_for_timeout(150)
+            for _ in range(40):
+                if not e("K.pueblo.EDI.some(e=>e.est===1&&e.d<21)"):break
+                g.wait_for_timeout(300);pasa(.1)
+            pasa(.3);g.screenshot(path=f'capt/fl_{n}_{x}.jpg',quality=88,type='jpeg');print(x,round(t[0]),e("document.querySelector('#meta').textContent"),flush=True)
+        quiere=lambda x:not q or x in q
+        e("VE('p0',-3.4,-7.4,3.3,.18,5.5)")
+        if quiere('inicio'):foto('inicio')
+        e("VE('p0',-4.3,-9.9,3.14,.2,3)");pasa(1.2)
+        if quiere('tablon'):
+            e("[...document.querySelectorAll('#manos button')].find(b=>b.textContent.includes('tablón')).click();0");foto('tablon');e("document.querySelector('#tlista').scrollTop=9999;0");foto('tablon2',.3);e("document.querySelector('#tlista').scrollTop=0;[...document.querySelectorAll('.hoja')].find(h=>h.textContent.includes('Llega a')).querySelector('.coge').click();0");foto('cita');e("document.querySelector('#btareas').click();0");foto('mio');e("document.querySelector('#tcierra').click();0")
+        if quiere('monton'):
+            e("VE('p0',-30.5,-9.6,3.9,.5,6)")
+            espera("QUIEN(1,0).marco==='p0'&&QUIEN(1,0).x<-32.5")
+            foto('monton',.6);print(e("SIGUE(1,0,.6,.2,3.2)"));foto('coge',.5);foto('lleva',7);e("window.CAM=null;0")
+        if quiere('muelle'):e("VE('p0',.3,34,.35,.2,9)");foto('muelle')
+        if quiere('trinca'):
+            espera("[...F_(1).fa.values()].some(q=>q.f==='trinca')")
+            e("MIO(1);VE('f1',F_(1).F.BODEGA.x+.2,F_(1).F.BODEGA.z+1.4,2.6,.75,4,'sollado')");foto('trinca',1.2)
+        if quiere('llega'):e("VE('p0',.3,34,.5,.14,8)");salta(740);foto('llega');salta(800)
+        if quiere('sale'):
+            e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x,F_(1).F.ESPERA.z,.2,.4,9)");salta(808)
+            espera("[...F_(1).fa.values()].length>0")
+            foto('amarra',.8)
+        if quiere('iza'):
+            e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x-.4,F_(1).F.ESPERA.z-1.5,.2,.35,7)")
+            espera("[...F_(1).fa.values()].some(q=>q.f==='halar'&&q.k>1)")
+            foto('iza',.8);salta(t[0]+30);foto('mar')
+        if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
+        print('errores',len(g.errores));b.close()

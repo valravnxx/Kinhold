@@ -3,7 +3,7 @@ import { Mundo, PROTOCOLO, TIC } from '../logica/mundo.js';
 const lee = k => { try { return localStorage.getItem(k); } catch { return null; } }, pon = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
 export function conectar({ url, nombre, aspecto, codigo, costaEn, al, ficha: clave = 'k2-ficha' }) {
   if (!url) {   // solo: el mundo avanza con cada cuadro
-    const M = new Mundo({ costaEn, hora: 400 }), T0 = performance.now() / 1000 - 400; let h = 400, j = null; const cola = [], pasa = () => { while (cola.length) al(JSON.parse(cola.shift())); };
+    const q = new URLSearchParams(location.search), M = new Mundo({ costaEn, hora: 400, flota: !q.has('foto') || q.has('flota') }), T0 = performance.now() / 1000 - 400; let h = 400, j = null; const cola = [], pasa = () => { while (cola.length) al(JSON.parse(cola.shift())); };
     const R = { solo: true, en: true, retraso: .1, rtt: 0, mundo: M, hora: () => window.HORA ?? performance.now() / 1000 - T0, manda(m) { M.mensaje(j, JSON.parse(JSON.stringify(m))); pasa(); }, avanza(t) { if (t - h > 3 && !window.MARCHA) h = t - TIC; while (h + TIC <= t) { h += TIC; M.tic(h); } pasa(); }, cierra() {} };
     setTimeout(() => { j = M.entra({ nombre, aspecto: aspecto(), clave: null, envia: m => cola.push(JSON.stringify(m)) }); pasa(); }, 0); return R; }
   let ws = null, fin = false, fallos = 0, ecos = [], des = Date.now() / 1000 - 1.798e9 - performance.now() / 1000;
