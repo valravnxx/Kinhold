@@ -94,7 +94,7 @@ export class Carreta {
 }
 // lo que el mundo sabe hacer con la carga pesada (se le añade a Mundo)
 export const DePesada = {
-  poneCarretas() { this.carretas = PUERTOS.map((_, p) => new Carreta(this, p)); this.bo = this.carretas.map(c => c.bo); },
+  poneCarretas() { this.carretas = BOYEROS.map((_, p) => new Carreta(this, p)); this.bo = this.carretas.map(c => c.bo); },
   // la carreta que está al costado de ese barco, si está
   alCostado(n) { const c = this.carretas?.[n.puerto]; return c && c.est === 'costado' && c.n === n ? c : null; },
   // hace falta gente de a bordo en los cabos
