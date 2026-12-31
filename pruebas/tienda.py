@@ -1,8 +1,8 @@
-# La tienda de ropa dentro del juego: entrar, probarse, comprar y salir. python3 pruebas/tienda.py [movil] [ingles] -> capt/ti_<p|m>_<toma>.jpg
+# La tienda de ropa dentro del juego: entrar, probarse, comprar y salir. python3 pruebas/tienda.py [movil [apaisado]] [ingles] -> capt/ti_<p|m|a>_<toma>.jpg
 import sys;sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright
-mo='movil' in sys.argv;en='ingles' in sys.argv;W,H=(390,844) if mo else (1280,800);n=('m' if mo else 'p')+('e' if en else '');t=[500.]
+mo='movil' in sys.argv;en='ingles' in sys.argv;ap='apaisado' in sys.argv;W,H=(844,390) if ap else (390,844) if mo else (1280,800);n=('a' if ap else 'm' if mo else 'p')+('e' if en else '');t=[500.]
 with sync_playwright() as p:
     b,g=abre(p,W,H,'entra&calidad='+('baja' if mo else 'media')+('&tactil' if mo else '')+('&idioma=en' if en else ''),mo);e=g.evaluate;g.wait_for_function('K.pueblo.todo',timeout=300000);e("window.MUN=K.red.mundo;MUN.m_paso=()=>{};window.J=()=>[...MUN.gente.values()].find(j=>j.id===K.co.yo);0")
     def pasa(k,dt=.1):
