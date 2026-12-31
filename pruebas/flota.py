@@ -29,13 +29,14 @@ if __name__=='__main__':
         if quiere('tablon'):
             e("[...document.querySelectorAll('#manos button')].find(b=>b.textContent.includes('tablón')).click();0");foto('tablon');e("document.querySelector('#tlista').scrollTop=9999;0");foto('tablon2',.3);e("document.querySelector('#tlista').scrollTop=0;[...document.querySelectorAll('.hoja')].find(h=>h.textContent.includes('Llega a')).querySelector('.coge').click();0");foto('cita');e("document.querySelector('#btareas').click();0");foto('mio');e("document.querySelector('#tcierra').click();0")
         if quiere('monton'):
-            e("VE('p0',-30.5,-9.6,3.9,.5,6)")
+            e("VE('p0',-33.6,-10.4,2.2,.75,5)")
             espera("QUIEN(1,0).marco==='p0'&&QUIEN(1,0).x<-32.5")
             foto('monton',.6);print(e("SIGUE(1,0,.6,.2,3.2)"));foto('coge',.5);foto('lleva',7);e("window.CAM=null;0")
-        if quiere('muelle'):e("VE('p0',.3,34,.35,.2,9)");foto('muelle')
+        if quiere('muelle'):
+            e("VE('p0',.3,36,.35,.2,9)");espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).pz!==null&&QUIEN(1,1).z>38");foto('muelle',.3)
         if quiere('trinca'):
             espera("[...F_(1).fa.values()].some(q=>q.f==='trinca')")
-            e("MIO(1);VE('f1',F_(1).F.BODEGA.x+.2,F_(1).F.BODEGA.z+1.4,2.6,.75,4,'sollado')");foto('trinca',1.2)
+            e("MIO(1);VE('f1',F_(1).F.BODEGA.x+.1,F_(1).F.BODEGA.z+2.2,2.2,.6,4,'sollado')");foto('trinca',1.2)
         if quiere('llega'):e("VE('p0',.3,34,.5,.14,8)");salta(740);foto('llega');salta(800)
         if quiere('sale'):
             e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x,F_(1).F.ESPERA.z,.2,.4,9)");salta(808)
@@ -45,5 +46,5 @@ if __name__=='__main__':
             e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x-.4,F_(1).F.ESPERA.z-1.5,.2,.35,7)")
             espera("[...F_(1).fa.values()].some(q=>q.f==='halar'&&q.k>1)")
             foto('iza',.8);salta(t[0]+30);foto('mar')
-        if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
+        if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');espera('F_(1).tr.some(t=>t.marco==="p1")');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
         print('errores',len(g.errores));b.close()
