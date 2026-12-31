@@ -21,6 +21,10 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - `arte/` genera las piezas; lo que carga el juego está en `rec/`.
 - `docs/`: la web (GitHub Pages) y la demo.
 
+- **Mesa de dados** («El viejo duende», taberna de Puerto Aldaba): `src/logica/dados.js` (asientos, apuestas, turnos y los cuatro de la taberna, que vienen andando; la suerte la echa el servidor) y `src/juego/dados_vista.js` (lo que se ve). Las reglas, en `src/logica/viejo_duende.js`. Las caídas se calculan una vez con `herramientas/dados/caidas.mjs` y van en `rec/caidas.bin`: el juego no lleva motor de física. Pruebas: `prueba_dados.mjs`, `dados.py` (capturas) y `dados_red.py` (una partida contra el servidor de verdad).
+
+- **Subir a la cofa y aferrar**: `src/logica/jarcia.js` (la subida entera es una línea; un barco nuevo, una entrada en `DATOS`), `src/logica/arriba.js` (aferrar la mayor, solo en el bergantín) y `src/juego/alto.js`. Los escalones de los modelos salen de las mismas cifras. Pruebas: `prueba_cofa.mjs`, `prueba_aferrar.mjs`, `prueba_puestos.mjs`, `juega_cofa.py` y `barco_faenas.py <barco> [movil]` (todas las faenas, con la cámara del juego). `src/logica/prueba.js` solo lo usan las pruebas y la página suelta.
+
 ## Reglas técnicas
 - **Un barco es un suelo propio.** Posición, choques y pasos, siempre en coordenadas del barco. El balanceo se pone al dibujar.
 - **El mar, el viento y las rachas son función de la semilla y la hora del servidor.** Nada de olas por la red ni azar sin semilla.

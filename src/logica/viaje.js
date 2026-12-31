@@ -6,13 +6,14 @@ export const VIENTOS = ['norte', 'nordeste', 'este', 'sudeste', 'sur', 'sudoeste
 // lo que el viento deja correr según de dónde venga (1: por la popa; -1: por la proa)
 export const rinde = popa => popa < -.72 ? .22 : .22 + .78 * Math.min(1, (popa + .72) / .75) * (1 - .14 * Math.max(0, popa - .6) / .4);
 export const escotaBuena = popa => Math.min(1, Math.max(0, (popa + .7) / 1.6));   // 0: cazada del todo; 1: largada del todo
-export const nuevoAparejo = () => ({ mayor: 0, foques: 0, escota: .5, firme: 0, vueltas: 0 });
+export const nuevoAparejo = () => ({ mayor: 0, foques: 0, escota: .5, firme: 0, vueltas: 0, tom: 63 });
+export const CARGADA = .10;   // la mayor arriada pero sin aferrar sigue cogiendo algo de viento
 export function trimado(a, popa) { const d = a.escota - escotaBuena(popa), flamea = Math.min(1, Math.max(0, (d - .16) / .22)), dura = Math.min(1, Math.max(0, (-d - .20) / .35)); return { d, flamea, dura, rend: 1 - .55 * flamea - .38 * dura }; }
 const ESTADO = [.5, 1, 3.2];
 // se desvía solo: las olas lo empujan y, si la vela va muy cazada, el barco quiere subir hacia el viento
 export function deriva(t, pesos, b, viento, a) { const m = pesos.reduce((s, p, i) => s + p * ESTADO[i], 0), popa = Math.cos(b.rumbo - viento.dir), lado = Math.sign(Math.sin(viento.dir - b.rumbo)) || 1; return .0072 * m * (.62 * Math.sin(t * .071) + .5 * Math.sin(t * .029 + 2.1) + .35 * Math.sin(t * .19 + .7)) - lado * .009 * trimado(a, popa).dura * a.mayor * Math.min(1, b.v / 3); }
 export function navega(b, m, a, viento, dt, dv = 0) {
-  const popa = Math.cos(b.rumbo - viento.dir), T = trimado(a, popa), vela = Math.min(1, a.mayor * .72 + a.foques * .28), obj = MAX_NUDO * Math.min(1, .38 + viento.v / 13) * rinde(popa) * vela * T.rend * (1 - (m.agua || 0) * .45);
+  const popa = Math.cos(b.rumbo - viento.dir), T = trimado(a, popa), vela = Math.min(1, Math.max(a.mayor, a.tom === undefined || a.tom === 63 ? 0 : CARGADA) * .72 + a.foques * .28), obj = MAX_NUDO * Math.min(1, .38 + viento.v / 13) * rinde(popa) * vela * T.rend * (1 - (m.agua || 0) * .45);
   b.v += (obj - b.v) * Math.min(1, dt / (obj > b.v ? 8 : 12)); const ag = Math.min(1, .16 + b.v / 5); b.w += (m.cana * GIRO_MAX * ag + dv * Math.min(1, b.v / 2.5) - b.w) * Math.min(1, dt / 1.5);
   b.rumbo += b.w * dt; b.x += Math.sin(b.rumbo) * b.v * dt; b.z += Math.cos(b.rumbo) * b.v * dt; return T;
 }

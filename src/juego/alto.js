@@ -1,0 +1,25 @@
+// Kinhold 2 — quien está en alto: trepando por los obenques (a la cofa o a la verga) y en la verga, pasando tomadores. La línea por la que se trepa y
+// las presas salen de logica/jarcia.js; el movimiento del cuerpo es de la biblioteca (rec/movimientos.json) y las manos y los pies los lleva oficio.js.
+import { VERGA_ANCHO } from '../logica/arriba.js';
+const lim = (x, a, b) => Math.max(a, Math.min(b, x)), sua = x => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); }, girar = a => Math.atan2(Math.sin(a), Math.cos(a)), CICLO = 1.2;
+const pone = (v, P, gr) => { v.en(gr); Object.assign(v.vista, { inc: 0 }, P); v.suelo = null; v.grupo.position.set(P.x, P.y, P.z); v.grupo.rotation.set(P.inc || 0, P.giro, 0, 'YXZ'); v.grupo.updateMatrixWorld(true); };
+// h: lo subido; mueve: a cuánto va, con signo (metros por segundo)
+export function trepa(v, J, h, lado, gr, dt, mueve = 0) {
+  const o = J.todo(h, lado), A = v.alto_ ||= { m: 0 }; A.m += (lim(mueve / .7, -1.2, 1.2) - A.m) * Math.min(1, dt * 4); pone(v, { x: o.x, y: o.y, z: o.z, giro: o.giro, inc: o.inc }, gr);
+  const s = ((o.fase + (lado > 0 ? 0 : .5)) % 1 + 1) % 1, k = o.trepa, sube = Math.max(0, A.m), baja = Math.max(0, -A.m), w = Math.sin(s * 2 * Math.PI);
+  // quien es más bajo coge el obenque un poco más abajo
+  const baja_ = lim(1 - v.escala / .886, 0, .2) * 1.7; if (baja_) for (const m of [o.mi, o.md]) m.p = m.p.map((q, i) => q - o.dir[i] * baja_);
+  v.labora({ f: 'presas', pi: o.pi, pd: o.pd, mi: o.mi, md: o.md, dir: o.dir, base: k > .5 ? { a: 'trepar', s: s * CICLO } : { a: 'quieto', s: null }, abre: .20 + .42 * k + 2.6 * sua((h - .05) / .22) * (1 - sua((h - .95) / .3)), pel: [0, 0, 0], tor: [2 * k, w * 5 * k * Math.min(1, Math.abs(A.m) + .3), 0], cab: [-6 - 15 * sube + 26 * baja, -w * 3 * k - lado * 20 * baja, 0] }); return o; }
+// quien sube a la verga: el cuerpo va por los obenques y por el marchapié; k es lo que manda el servidor (0..10 subiendo, 100 + x en la verga, 200 + altura bajando)
+export function aferra(v, k, c, n, gr, vista, dt, hora) {
+  const F = gr.userData.V.F, R = F.ARRIBA, V = R.VERGA, ZM = F.M.palo, s = c === 'b' ? 1 : -1, A = v.ar ||= { h: 0, x: s * 1.02, w: 0, t: 0, u: 0 }; if (hora - A.t > 1) Object.assign(A, { h: 0, x: s * 1.02, w: 0 }); A.t = hora; const verga = k >= 50 && k < 150, h = verga ? 10 : k >= 150 ? k - 200 : k, x = verga ? k - 100 : A.x, q = Math.min(1, dt * 9), h0 = A.h; A.h += (h - A.h) * q; const x0 = A.x; A.x += (x - A.x) * q; A.vx = (A.x - x0) / Math.max(dt, .001); A.w = lim(A.w + (verga ? 1 : -1) * dt * 1.5, 0, 1);
+  const g = vista.piezas.v_mayor.rotation.y, cg = Math.cos(g), sg = Math.sin(g), en = (px, py, pz) => [cg * px + sg * pz, py, ZM - sg * px + cg * pz], S = R.enObenque(A.h), pO = F.JARCIA.sitio(S, s), lx = lim(A.x / 1.0, -1, 1), bx = A.x - .42 * lx, pV = R.enVerga(bx), w = sua(A.w), [vx, , vz] = en(pV.x, 0, pV.z), P = { x: pO.x + (vx - pO.x) * w, y: pO.y + (pV.y - pO.y) * w + .10 * Math.sin(Math.PI * w), z: pO.z + (vz - pO.z) * w, giro: pO.giro + girar(g - pO.giro) * w, inc: pO.inc * (1 - w) + pV.inc * w };
+  if (w < .30) { const o = trepa(v, F.JARCIA, S, s, gr, dt, (A.h - h0) / Math.max(dt, .001) * R.S / 10); pone(v, P, gr); void o; return P; }
+  pone(v, P, gr); const mueve = Math.abs(A.vx) > .15, cen = Math.abs(bx) < .55; A.u = mueve ? A.u + Math.abs(A.vx) * dt * 2.4 : Math.round(A.u); const dirV = [cg, 0, -sg], men = dirV.map(q => -q), f = A.u % 1, dx = Math.sign(A.vx) || 1;
+  // los pies, en el marchapié, de lado: uno se separa y el otro lo alcanza
+  const pie = l => { const mio = (l * dx > 0) === (Math.floor(A.u) % 2 === 0), e = mueve && mio ? f : 0; return { p: en(bx + l * .155 + (mueve ? dx * (mio ? (f - .5) * .16 : (.5 - f) * .16) : 0), R.FEET + .06 * Math.sin(Math.PI * e), pV.z + .105), c: .115, g: g - l * .16, u: 0, pun: 6 }; };
+  const mano = (px, py, pz, r, ce, codo) => ({ p: en(px, py, pz), u: 0, f: 1, r, ce, codo, tope: .75 }), yv = V.y + V.r * VERGA_ANCHO, j = { f: 'presas', pi: pie(1), pd: pie(-1), dir: [0, 1, 0], base: { a: 'quieto', s: null }, abre: .30, pel: [0, 0, 0], tor: [10, 0, 0], cab: [6, 0, 0] };
+  if (cen) { j.mi = mano(.17, R.FEET + 1.36, .10 + V.dz - V.dz, [0, 1, 0], 'cabo'); j.md = mano(-.17, R.FEET + 1.36, .10, [0, 1, 0], 'cabo'); j.mi.p = [.20, R.FEET + 1.36, ZM - .12]; j.md.p = [-.20, R.FEET + 1.36, ZM - .12]; j.cab = [0, 0, 0]; }
+  else if (mueve || n === null) { const q1 = mueve ? Math.sin(A.u * Math.PI) * .10 : 0; j.mi = mano(bx + .27 + q1, yv + .015, V.dz - .115, men, 'flojo'); j.md = mano(bx - .27 - q1, yv + .015, V.dz - .115, dirV, 'flojo'); j.cab = [8, dx * (mueve ? 24 : 0), 0]; }
+  else { const T = n.p || [.10 * Math.sin(hora * 2), .30 * Math.sin(hora * 4)], fu = mano(A.x + .15 * lx + T[0], V.y - V.r + T[1], V.dz - .31, [0, .75, lx < 0 ? .5 : .5].map((q, i) => i === 0 ? cg * .3 * lx : q), 'cabo', [.70, -.35, -.55]), so = mano(bx - .30 * lx, yv + .015, V.dz - .115, lx < 0 ? men : dirV, 'flojo', [.75, -.45, -.45]); if (lx < 0) { j.md = fu; j.mi = so; } else { j.mi = fu; j.md = so; } j.tor = [14 - T[1] * 18, lx * 8 + T[0] * 14, 0]; j.cab = [10, lx * 14, 0]; }
+  v.labora(j); return P; }
