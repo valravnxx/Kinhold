@@ -87,7 +87,7 @@ export class Carreta {
     if (this.quien === 'bo' && this.T) { const G = this.T.guia; if (this.sigueT) { bo.hace = null; bo.va_ = null; bo.pon(G.x, G.z, G.giro, G.v > .12 ? 'andar' : 'quieto'); return; } g = { x: G.x, z: G.z, giro: G.giro }; }
     else if (this.quien === 'bo' && ['va', 'vuelve', 'entra', 'gira'].includes(E) && (this.v !== 0 || (E === 'vuelve' ? this.listo_ : bo.cerca(this.sitioBo().x, this.sitioBo().z, .8)))) { bo.hace = null; bo.va_ = null; const q = E === 'vuelve' ? { ...punto(this, .30, TIRO + MORRO + .62), giro: this.giro + Math.PI } : this.sitioBo(), an = Math.abs(this.v) > .12; bo.pon(bo.x + (q.x - bo.x) * .22, bo.z + (q.z - bo.z) * .22, an ? (this.v < 0 ? this.giro + Math.PI : this.giro) : q.giro, an ? 'andar' : 'quieto'); return; }
     else if (E === 'vuelve') g = null;
-    else if (E === 'va' && this.k === 'v' && this.quien !== 'bo') { const F = meta(this.p, 'v'); g = { x: F.x + (this.p ? 3 : -3), z: F.z + 1.6, giro: this.p ? -1.57 : 1.57 }; }
+    else if (E === 'va' && this.k === 'v' && this.quien !== 'bo') { const F = enCamino(this.p, 'v', 999), w = punto(F, this.p ? -2.3 : 2.3, TIRO + MORRO + 1.2); g = { ...w, giro: F.giro + Math.PI }; }
     else if (E === 'va' && this.quien !== 'bo') g = { ...this.sitioBo.call({ est: 'costado', x: P.x, z: P.z, giro: 0, v: 0 }, { x: P.x, z: P.z, giro: 0 }) };
     else g = this.sitioBo();
     if (g && !bo.cerca(g.x, g.z, .35)) bo.ve(g.x, g.z, g.giro); if (bo.hace) { if (bo.hace.next().done) bo.hace = null; } else if (bo.anim !== 'quieto') { bo.anim = 'quieto'; bo.toca = true; } if (!bo.hace) bo.va_ = null; }

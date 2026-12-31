@@ -3,7 +3,7 @@ import sys;sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright
 A=sys.argv[1:];mo='movil' in A;W,H=(390,844) if mo else (1200,740);n='m' if mo else 'p';B=next((a[6:] for a in A if a.startswith('barco=')),'f3');CAL=next((a[4:] for a in A if a.startswith('cal=')),'baja' if mo else 'media');q=[a for a in A if a!='movil' and '=' not in a]
-JS="""window.MARCHA=1;window.T=402;window.M=K.red.mundo;window.J=()=>M.gente.get(K.co.yo);
+JS="""window.PU=-1;window.MARCHA=1;window.T=402;window.M=K.red.mundo;window.J=()=>M.gente.get(K.co.yo);
 window.av=(n,d=.05)=>{window.MUDO=1;for(let i=0;i<n;i++){T+=d;K.cuadro(d,T)}window.MUDO=0};
 window.corre=(f,max=4000)=>{for(let i=0;i<max*4;i++){T+=.25;K.red.avanza(T);if(f())return true}return false};
 window.pon=(m,x,z,nivel='cubierta',g=0)=>{const j=J();Object.assign(j,{marco:m,x,z,nivel,alto:null,pasa:0,toca:true,credito:4});K.al({tipo:'sitio',marco:m,x:x+3,z,nivel});K.al({tipo:'sitio',marco:m,x,z,nivel});K.girado(g);return 0};
@@ -13,13 +13,13 @@ with sync_playwright() as p:
     b,g=abre(p,W,H,'entra&es&flota&todo&calidad='+CAL+('&tactil' if mo else ''),mo);e=g.evaluate;e(JS)
     def foto(x):
         if q and x not in q:return
-        e("av(2)");g.wait_for_timeout(120);e("K.cuadro(.0001,T)");g.screenshot(path=f'/tmp/gpu/ps_{n}_{x}.jpg',quality=88,type='jpeg',timeout=120000);print(x,e("[K.E.tri,document.querySelector('#meta')?.textContent,[...document.querySelectorAll('#manos button')].map(b=>b.textContent).join('|'),document.querySelector('#dice')?.textContent]"),g.errores[:3],flush=True)
+        e("av(2)");g.wait_for_timeout(120);e("K.cuadro(.0001,T)");g.screenshot(path=f'/tmp/gpu/ps_{n}{B[1]}{PU if PU>0 else 0}_{x}.jpg',quality=88,type='jpeg',timeout=120000);print(x,e("[K.E.tri,document.querySelector('#meta')?.textContent,[...document.querySelectorAll('#manos button')].map(b=>b.textContent).join('|'),document.querySelector('#dice')?.textContent]"),g.errores[:3],flush=True)
     def espera(f,s=60):
         for _ in range(int(s/.4)):
             e("av(1)");g.wait_for_timeout(400)
             if e(f):return
         print('NO LLEGA',f,g.errores[:3])
-    e("B=>{window.N=M.naves.get(B);const j=J();j.viajes=9;corre(()=>N.encargo?.pes&&N.encargo.a===N.puerto&&['atraca','arrima'].includes(N.fase)&&M.carretas[N.puerto].n===N&&N.encargo.pes.e==='bb');j.nave=N.id;N.cuadrilla.add(j.id);M.cambio(N);window.CR=M.carretas[N.puerto];pon('p'+N.puerto,CR.x+2.2,CR.z+4);return 0}",B)
+    PU=next((int(a[7:]) for a in A if a.startswith("puerto=")),-1);e(f"window.PU={PU}");e("B=>{window.N=M.naves.get(B);const j=J();j.viajes=9;corre(()=>N.encargo?.pes&&N.encargo.a===N.puerto&&(PU<0||N.puerto===PU)&&['atraca','arrima'].includes(N.fase)&&M.carretas[N.puerto].n===N&&N.encargo.pes.e==='bb');j.nave=N.id;N.cuadrilla.add(j.id);M.cambio(N);window.CR=M.carretas[N.puerto];pon('p'+N.puerto,CR.x+2.2,CR.z+4);return 0}",B)
     print('en',e("[N.nombre,N.puerto,N.atraque,N.fase,N.encargo.pes.e,CR.est,CR.k]"));e("av(3)");espera("K.pes.lista&&K.pueblo.todo");e("av(20)")
     L=e("N.A.lado")
     if B=='f3':e("corre(()=>CR.z>9,90)");e("pon('p'+N.puerto,1.6,CR.z-6)");e("cam(2.6,.35,9);av(30)");foto('entra');e("CERCA(2.4,3,CR.z-7,-.2,2.3,CR.z);0");foto('entra_frente');e("CERCA();0")
