@@ -157,15 +157,18 @@
   <div class="hoja">
     <div class="intro">
       <h2 data-t="q0">Pide sitio a bordo</h2>
-      <p data-t="q1">La beta es cerrada: solo se entra con invitación. Déjanos tus datos y, si hay plaza, te la mandamos por correo.</p>
-      <p data-t="q2">Las invitaciones se envían a mano, así que no hay una fecha fija.</p>
-      <p><a href="jugar/demo/index.html" data-t="q3">Ya tengo invitación: entrar a jugar</a></p>
+      <p data-t="q1">La beta es cerrada. Crea tu cuenta y cuéntanos por qué quieres entrar: si hay plaza, te escribimos y ya puedes jugar con ella.</p>
+      <p data-t="q2">Las solicitudes se miran una a una, así que no hay una fecha fija.</p>
+      <p data-t="q4">Si tenías cuenta en el Kinhold medieval, es la misma: no hace falta pedir nada.</p>
+      <p><a href="jugar/demo/index.html" data-t="q3">Ya tengo cuenta: entrar a jugar</a></p>
     </div>
     <form id="solicitud" novalidate>
-      <div class="campo"><label for="nombre" data-t="c1">Nombre o apodo</label>
-        <input id="nombre" name="nombre" type="text" maxlength="40" autocomplete="nickname" required aria-describedby="m-nombre"><p class="mal" id="m-nombre" hidden></p></div>
+      <div class="campo"><label for="usuario" data-t="c1">Usuario</label>
+        <input id="usuario" name="usuario" type="text" maxlength="16" autocomplete="username" autocapitalize="none" spellcheck="false" required aria-describedby="a-usuario m-usuario"><p class="ayuda" id="a-usuario" data-t="c1a">Será tu nombre en el juego.</p><p class="mal" id="m-usuario" hidden></p></div>
       <div class="campo"><label for="correo" data-t="c2">Correo</label>
         <input id="correo" name="correo" type="email" maxlength="120" autocomplete="email" inputmode="email" required aria-describedby="m-correo"><p class="mal" id="m-correo" hidden></p></div>
+      <div class="campo"><label for="clave" data-t="c8">Contraseña</label>
+        <div class="clave"><input id="clave" name="clave" type="password" maxlength="128" autocomplete="new-password" required aria-describedby="a-clave m-clave"><button type="button" id="verclave" data-t="ver" aria-pressed="false">Ver</button></div><p class="ayuda" id="a-clave" data-t="c8a">Diez caracteres o más.</p><p class="mal" id="m-clave" hidden></p></div>
       <fieldset class="campo" id="c-donde" aria-describedby="m-donde"><legend data-t="c3">¿Dónde vas a jugar?</legend><div class="ops">
         <label><input type="radio" name="donde" value="ordenador"><span data-t="c3a">Ordenador</span></label>
         <label><input type="radio" name="donde" value="movil"><span data-t="c3b">Móvil</span></label>
@@ -173,12 +176,25 @@
       <fieldset class="campo" id="c-con" aria-describedby="m-con"><legend data-t="c4">¿Con quién?</legend><div class="ops">
         <label><input type="radio" name="con" value="solo"><span data-t="c4a">Por mi cuenta</span></label>
         <label><input type="radio" name="con" value="acompanado"><span data-t="c4b">Con alguien</span></label></div><p class="mal" id="m-con" hidden></p></fieldset>
-      <div class="campo"><label for="nota" data-t="c5">Algo que quieras contarnos (opcional)</label>
-        <textarea id="nota" name="nota" rows="3" maxlength="500"></textarea></div>
+      <div class="campo"><label for="nota" data-t="c5">¿Por qué quieres entrar en la beta?</label>
+        <textarea id="nota" name="nota" rows="3" maxlength="500" required aria-describedby="m-nota"></textarea><p class="mal" id="m-nota" hidden></p></div>
+      <div class="campo"><label for="de" data-t="c9">¿De dónde has conocido el juego?</label>
+        <input id="de" name="de" type="text" maxlength="120" autocomplete="off" required aria-describedby="m-de"><p class="mal" id="m-de" hidden></p></div>
       <div class="trampa" aria-hidden="true"><label>Web <input name="web" type="text" tabindex="-1" autocomplete="off"></label></div>
-      <div class="campo"><label class="casilla"><input type="checkbox" id="acepta" name="acepta" aria-describedby="m-acepta"><span><span data-t="c6">Acepto que se guarden estos datos para gestionar la beta.</span> <a href="privacidad.html" data-t="c7">Qué se guarda y cómo se borra</a></span></label><p class="mal" id="m-acepta" hidden></p></div>
+      <div class="campo"><label class="casilla"><input type="checkbox" id="acepta" name="acepta" aria-describedby="m-acepta"><span><span data-t="c6">Acepto que se guarden estos datos para mi cuenta y para gestionar la beta.</span> <a href="privacidad.html" data-t="c7">Qué se guarda y cómo se borra</a></span></label><p class="mal" id="m-acepta" hidden></p></div>
       <button class="boton grande" type="submit" id="enviar" data-t="pedir2">Pedir acceso a la beta</button>
       <p class="aviso" id="aviso" role="alert"></p>
+    </form>
+    <form id="confirma" novalidate hidden>
+      <h3 data-t="k1">Mira tu correo</h3>
+      <p class="aviso2" id="k-t"></p>
+      <div class="campo"><label for="codigo" data-t="k2">Código de seis cifras</label>
+        <input id="codigo" name="codigo" type="text" inputmode="numeric" maxlength="7" autocomplete="one-time-code" aria-describedby="m-codigo"><p class="mal" id="m-codigo" role="alert"></p></div>
+      <button class="boton grande" type="submit" id="bcodigo" data-t="k3">Confirmar</button>
+      <p class="otras"><button type="button" id="otro" data-t="k4">Mandar otro código</button><button type="button" id="malcorreo" data-t="k5">Corregir el correo</button></p>
+      <p id="k-dice" role="status"></p>
+      <div class="campo" id="k-correo" hidden><label for="correo2" data-t="c2">Correo</label>
+        <input id="correo2" type="email" maxlength="120" autocomplete="email" inputmode="email"><button class="otroboton" type="button" id="guardacorreo" data-t="k6">Mandar el código aquí</button></div>
     </form>
     <div class="hecho" id="cerrado" hidden>
       <h3 data-t="z1">El formulario todavía no está abierto</h3>
@@ -186,7 +202,7 @@
       <p><a class="boton grande" href="https://discord.gg/frKTaM5NNY" data-t="z3">Pedirlo en el Discord</a></p>
     </div>
     <div class="hecho" id="hecho" tabindex="-1" hidden>
-      <h3 data-t="h1">Solicitud enviada</h3>
+      <h3 id="hecho-h">Solicitud enviada</h3>
       <p id="hecho-t"></p>
       <p><a href="https://discord.gg/frKTaM5NNY" data-t="h2">Entrar en el Discord mientras tanto</a></p>
     </div>
