@@ -26,7 +26,7 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - Publicar: `node herramientas/construir.mjs web <N>` con el siguiente número, commit y push a `main`. El servidor se pone al día solo en unos minutos (se reinicia: los barcos y el dinero se guardan). Las versiones y los recursos publicados no se sobrescriben.
 - Antes: `npm run pruebas`, `python3 pruebas/pareja.py` (viaje entero entre dos navegadores con red lenta) y mirar las capturas.
 - Después: subir una rama `servidor-pedido/<algo>`; dice si la web y el servidor contestan.
-- Invitaciones: `servidor/invitaciones.json` guarda solo la huella sha256 del código en mayúsculas. El código nunca se escribe en el repositorio.
+- Invitaciones: `servidor/invitaciones.json` guarda solo la huella sha256 del código en mayúsculas. El código nunca se escribe en el repositorio. Hay además un código corto de cuatro números, que solo está en la carpeta del servidor y se cambia con `herramientas/codigo_corto.mjs` (ni él ni su huella van al repositorio: cuatro números se adivinan con la huella).
 - Textos del jugador: en español en el código; su inglés, en `src/juego/idioma.js`.
 
 ## Reglas de valravnx
