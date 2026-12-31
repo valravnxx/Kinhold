@@ -3,7 +3,7 @@
 import { BARCOS } from '../logica/barcos.js'; import { crearAparejo as aparejoCuter } from './aparejo.js'; import { crearAparejo as aparejoBalandra } from './aparejo_balandra.js';
 const C = BARCOS.cuter, B = BARCOS.balandra, CM = C.M, BM = B.M, FAR = Object.keys(BM.faroles), L = BM.timon.punta - BM.timon.pie, U = [0, 1, 0], ej = [0, Math.cos(BM.timon.in_), -Math.sin(BM.timon.in_)];
 export const VISTA = {
-  cuter: { proa: 7.9, popa: -8.1, medio: 2.35, casco: CM, fila: 0, modelos: ['cuter', 'cuter_medio', 'cuter_ligero', 'cuter_lejos'], aparejo: aparejoCuter, faroles: ['farolA', 'farolB', 'farolC'], piezas: [], CORN: { popa: CM.amarras[0], proa: CM.amarras[1] },
+  cuter: { F: C, proa: 7.9, popa: -8.1, medio: 2.35, casco: CM, modelos: ['cuter', 'cuter_medio', 'cuter_ligero', 'cuter_lejos'], aparejo: aparejoCuter, faroles: ['farolA', 'farolB', 'farolC'], piezas: [], CORN: { popa: CM.amarras[0], proa: CM.amarras[1] },
     // cómo flota: dónde se miden las olas y cuánto tarda en responder
     olas: [-7, -3.5, 0, 3.5, 7], oq: 122.5, bq: [2.3, 1.5, 4, 9.2], tau: [.75, .95, 1.25], bota: .80,
     // el pico: alto del eje, lo que sube y lo que sale, y a qué altura de la botavara se recoge
@@ -18,7 +18,7 @@ export const VISTA = {
     camPalo: [2.0, 3.0, -1.7, 3.35, 1.0, 1.5], camCobra: .85, camAncla: [-2.05, 1.85, 5.9], camBomba: [[-1.5, -.35, 1.75], [-1.35, -.3, 1.6]], camCana: 2.6, vela: 1.55, sombra: 19,
     farolPopa: [-1.42, 3.2, -8.5], bitacora: [0, 2.45, -5.25], lumbre: [[0, .72, -4.30, 1.15], [1.50, .66, .68, 1.05], [-.72, -.10, 3.32, 1.25, 1]], suelo: 0,
     pisa: v => (x, z) => Math.abs(x) < .6 ? C.peldano(z) : v, enPeldanos: p => p.nivel === 'escala', sueloDebajo: () => C.YP, za: -99 },
-  balandra: { proa: 10.3, popa: -10.7, medio: 2.95, casco: BM, fila: 1, modelos: ['balandra', 'balandra_medio', 'balandra_ligero', 'balandra_lejos'], aparejo: aparejoBalandra, faroles: FAR, piezas: [0, 1, 2, 3, 4, 5].map(i => 'canon' + i), CORN: { popa: BM.amarras[0], proa: BM.amarras[1] },
+  balandra: { F: B, proa: 10.3, popa: -10.7, medio: 2.95, casco: BM, modelos: ['balandra', 'balandra_medio', 'balandra_ligero', 'balandra_lejos'], aparejo: aparejoBalandra, faroles: FAR, piezas: [0, 1, 2, 3, 4, 5].map(i => 'canon' + i), CORN: { popa: BM.amarras[0], proa: BM.amarras[1] },
     olas: [-9, -4.5, 0, 4.5, 9], oq: 202.5, bq: [3, 2, 5, 12], tau: [.9, 1.15, 1.5], bota: .55, pico: { ty: 12.55, y: 4.45, z: 8.05, a: .76, yb: 4.30, b: .56 },
     cana: { eje: ej, L: L - .12, mano: L - .22, y: BM.timon.alto - .09, pie: BM.timon.pie }, atada: (tx, tz, sg, A = BM.atadura) => [[tx - .05 * sg, 3.92, tz + .03], [tx + .07 * sg, 3.82, tz], [tx + .02 * sg, 3.95, tz - .05], [tx + .10 * sg, 3.86, tz + .01], [sg * 1.7, 3.62, tz - .02], [sg * (A[0] - .07), A[1] - .06, A[2] - .07], [sg * A[0], A[1] + .02, A[2]]],
     huecoX: .52, huecos: [[-3.95, -1.85], [4.9, 5.9], [-6.7, -5.35]], bajadoCam: p => B.bajado(p) > .42,

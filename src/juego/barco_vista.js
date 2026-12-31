@@ -21,7 +21,7 @@ const interiorMio = pinta(sinTecho(base()), { obra: 1, alto: 1 }), cascoMio = pi
 export { mata as MATA, obra as OBRA };
 const muelle = (s, k, obj, tau, dt) => { const w = 2 / tau, d = s[k] - obj, v = s['v' + k] ?? 0, a = (v + w * d) * dt, e = Math.exp(-w * dt); s['v' + k] = (v - w * a) * e; s[k] = obj + (d + a) * e; };
 export function crearBarcoVista({ cerca, medio, ligero, lejos }, mio = false, tinte = null, V = VISTA.cuter) {
-  const M = mio ? cerca : medio, g = new THREE.Group(), p = [], niv = [], cascos = []; g.rotation.order = 'YXZ';
+  const M = mio ? cerca : medio, g = new THREE.Group(), p = [], niv = [], cascos = []; g.rotation.order = 'YXZ'; g.userData.V = V;
   const mete = (mod, i) => { const o = mod.clone(true), q = {}; g.add(o); o.traverse(h => { if (!h.isMesh) return; const n = h.parent.name && h.name.startsWith(h.parent.name) ? h.parent.name : h.name; if (NUNCA.includes(n)) { h.visible = false; return; } h.material = mio ? n === 'mayor' || n === 'pico' ? mataMia : n === 'obenques' ? jarcia : n === 'casco' ? cascoMio : DENTRO_.includes(n) ? interiorMio : suelo : obra; if (n === 'casco') { cascos.push([h, h.geometry]); if (tinte) h.geometry = tinte(h.geometry); } h.castShadow = n !== 'lumbre' && n !== 'vidrios'; h.receiveShadow = true; q[n] = h.parent.name === n ? h.parent : h; }); o.visible = false; niv[i] = o; p[i] = q; };
   mete(M, 0); mete(ligero, 1); if (lejos) mete(lejos, 2);
   const ap_ = V.aparejo({ lona: mio ? lonaMia : lona, cabo: mio ? jarcia : obra, pieza: mio ? mataMia : obra }, medio, mio); g.add(ap_.grupo); if (!mio) for (const q of p) for (const n of ['interior', 'mecha', ...V.faroles, 'palanca', 'rosa']) if (q?.[n]) q[n].visible = false; if (p[0].interior) p[0].interior.receiveShadow = true;
