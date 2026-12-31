@@ -6,7 +6,7 @@
 import D from './carretas.json' with { type: 'json' }; import { PUERTOS, andaTierra, YM } from './puertos.js'; import { Andante } from './ayuda.js'; import { conCuerpo } from './aspecto.js'; import { Tiro, Vecino, TIRO, MORRO, H as HT } from './tiro.js'; import { CARGAS, CASCOS } from './estiba.js';
 export const PIEZAS = ['pipa', 'cajon', 'bala', 'loza'], NP = ['la pipa', 'la caja', 'la bala de lana', 'las tinajas'], HUECO_C = [.66, -.66];
 // en cada barco: dónde se manejan los cabos, a qué altura de proa a popa queda lo que se estiba y dónde se arruma cada pieza. TARDAN: lo que se demoran ellos sobre quien lo borda
-export const APAREJO = { urca: { puestos: [[-1.18, -2.12], [1.18, -2.12]], z: .88, sitio: [[1.52, .88], [.45, .88]] }, bergantin: { puestos: [[-1.1, -4.0], [1.1, -4.0]], z: 1.9, sitio: [[1.02, 2.22], [-.05, 2.22]] } }, TARDAN = 1.6;
+export const APAREJO = { urca: { puestos: [[-1.18, -2.12], [1.18, -2.12]], z: 2.85, sitio: [[1.52, 2.85], [.45, 2.85]] }, bergantin: { puestos: [[-1.1, -4.0], [1.1, -4.0]], z: 1.9, sitio: [[1.02, 2.22], [-.05, 2.22]] } }, TARDAN = 1.6;
 const TIC = .05, P_ = .25, lim = (x, a, b) => Math.max(a, Math.min(b, x)), girar = a => Math.atan2(Math.sin(a), Math.cos(a)), red = v => Math.round(v * 1000) / 1000, num = Number.isFinite, NV = 5;
 export const pesadas = l => l && l.length ? { t: l.map(k => PIEZAS.indexOf(k)), e: 'a'.repeat(l.length), g: l.map(() => 0) } : null;
 export const pon = (e, i, c) => { const q = e.pes; q.e = q.e.slice(0, i) + c + q.e.slice(i + 1); }, cuantas = (e, c) => e?.pes ? [...e.pes.e].filter(q => q === c).length : 0, todas = (e, c) => !e?.pes || cuantas(e, c) === e.pes.t.length;
