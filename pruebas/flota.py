@@ -34,6 +34,9 @@ if __name__=='__main__':
             foto('monton',.6);print(e("SIGUE(1,0,.6,.2,3.2)"));foto('coge',.5);foto('lleva',7);e("window.CAM=null;0")
         if quiere('muelle'):
             e("VE('p0',.3,36,.35,.2,9)");espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).pz!==null&&QUIEN(1,1).z>38");foto('muelle',.3)
+        if 'garza' in q:   # Cala Garza: llegan, se cargan desde el almacén y salen
+            e("VE('p1',.3,33,.2,.25,13)");espera("[0,1,2,3].some(i=>F_(i).fase==='atraca'&&F_(i).puerto===1)",3000);espera("MUN.flota.filter(n=>n.puerto===1&&n.fase==='amarrado'&&n.amarras.proa&&n.amarras.popa).length>0",2000);foto('garza_muelle')
+            e("VE('p1',28,-11,.4,.7,7)");foto('garza_almacen');I=e("MUN.flota.findIndex(n=>n.puerto===1&&n.fase==='amarrado')");e("VE('p1',12,-4,-1.2,.25,9)");espera(f"[0,1,2,3].some(k=>QUIEN({I},k).marco==='p1'&&QUIEN({I},k).carga!==null&&QUIEN({I},k).x>9&&QUIEN({I},k).z>-6)",1500);foto('garza_lleva',.3);e("VE('p1',.3,20,.1,.3,12)");espera(f"F_({I}).fase!=='amarrado'",2500);foto('garza_sale',9)
         if 'bergantin' in q:
             espera("F_(2).fase==='amarrado'&&F_(2).puerto===0&&F_(2).amarras.proa&&F_(2).amarras.popa",4000);e("VE('p0',.3,30,.1,.16,12)");foto('berg_muelle');espera("[0,1,2,3].some(k=>QUIEN(2,k).marco==='p0'&&QUIEN(2,k).pz!==null&&QUIEN(2,k).z>30)");e("VE('p0',-.6,38,.5,.2,8)");foto('berg_carga',.3);e("MIO(2);VE('f2',F_(2).F.DENTRO.x,F_(2).F.DENTRO.z,.6,.3,7)");foto('berg_abordo');espera("F_(2).fase==='mar'");foto('berg_sale',20)
         if 'carga' in q:
