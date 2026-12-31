@@ -1,6 +1,9 @@
 // Kinhold 2 — la ficha de cada barco (lógica pura): su suelo, sus medidas, sus puestos y cómo atraca. Una nave lleva la suya en n.F, y nadie
 // más guarda un sitio de un barco concreto: para un barco nuevo, su suelo (como barco.js o balandra.js) y una ficha aquí.
 import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' };
+// la clase de cada barco, para decirla siempre junto a su nombre: «el cúter La Golondrina»
+const CLASE = { cuter: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'] }, alta = t => t[0].toUpperCase() + t.slice(1);
+export const claseDeBarco = tipo => alta(CLASE[tipo][1]), conClase = (tipo, nombre) => `${CLASE[tipo].join(' ')} ${nombre}`, ConClase = (tipo, nombre) => alta(conClase(tipo, nombre));
 const urca = suelos(URCA), UP = URCA.puestos;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 // los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
