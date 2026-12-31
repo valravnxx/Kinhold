@@ -19,7 +19,7 @@ if __name__=='__main__':
         def foto(x,s=1.5):
             pasa(s);g.wait_for_timeout(150)
             for _ in range(40):
-                if not e("K.pueblo.EDI.some(e=>e.est===1&&e.d<21)"):break
+                if not e(f"K.pueblo.EDI.some(e=>e.est===1&&e.d<{12 if mo else 21})"):break
                 g.wait_for_timeout(300);pasa(.1)
             pasa(.3);g.screenshot(path=f'capt/fl_{n}_{x}.jpg',quality=88,type='jpeg');print(x,round(t[0]),e("document.querySelector('#meta').textContent"),flush=True)
         quiere=lambda x:not q or x in q
