@@ -35,7 +35,7 @@ export const PLAN = {
   d: { que: 'Pañuelos', genero: { panuelo_lunares: T, panuelo_cabeza: [1, 3] } },
   e: { que: 'Abrigo de mar fría', genero: { chaqueta_pano: [5], gorro_lana: [2, 3, 5] } },
   f: { que: 'Ropa de marinero inglés', genero: { calzon_ancho: [1, 3], camisa_lino: [2], gorro_lana: [1, 3] } },
-  g: { puerto: 'Los Hornos', que: 'Ropa para la cal y el humo', genero: { panuelo_boca: T, panuelo_cabeza: [3, 5], calzon_ancho: [0, 4], raida: [1, 2] } },
+  g: { puerto: 'Los Hornos', que: 'Ropa para la cal', genero: { panuelo_boca: T, panuelo_cabeza: [3, 5], calzon_ancho: [0, 4], raida: [1, 2] } },
   h: { que: 'Ropa usada', genero: { raida: [1, 2, 3, 4, 5], raido_largo: [1, 2, 3, 4, 5] } },
   i: { que: 'Ropa de pescador', genero: { largo: [0, 1], calzon_ancho: [0, 1], panuelo_cabeza: [3, 5] } },
   j: { que: 'Azul de añil', genero: { camisa_lino: [4], largo: [2], calzon_ancho: [3], panuelo_lunares: [2], gorro_lana: [1] } },
@@ -45,7 +45,7 @@ export const PLAN = {
   n: { que: 'Ropa de náufrago', genero: { raida: [2, 4], raido_largo: [1, 5], panuelo_cabeza: [2] } },
   o: { que: 'Paño y calzones', genero: { calzon: [0, 1, 2, 3], chaqueta_pano: [2] } } };
 // las tiendas abiertas, una por puerto del juego: su sitio en el plan, la casa, quién atiende y dónde se pone uno para comprar (medidas de la casa). Un puerto nuevo solo tiene que añadirse aquí
-export const TIENDAS = [{ id: 'A', plan: 1, casa: 'sastreria', nombre: 'Sastrería', ante: [-1.4, -3.05] }, { id: 'D', plan: 2, casa: 'g_abaceria', nombre: 'Abacería', ante: [-1.2, -1.65] }].map(t => {
+export const TIENDAS = [{ id: 'A', plan: 1, casa: 'sastreria', nombre: 'Sastrería', ante: [-1.4, -3.05] }, { id: 'D', plan: 2, casa: 'g_abaceria', nombre: 'Abacería', ante: [-1.2, -1.65] }, { id: 'G', plan: 'g', casa: 'h_pulperia', nombre: 'Pulpería', ante: [2.45, -2.75] }].map(t => {
   const puerto = PUERTOS.findIndex(p => p.id === t.id), c = PUERTOS[puerto].pueblo.CASAS.find(c => c.c === t.casa), [a, b] = t.ante; return { ...t, puerto, x: c.x + a * c.co + b * c.si, z: c.z - a * c.si + b * c.co, y: c.y, giro: c.ry }; });
 export const LEJOS = 2.1, tiendaDe = p => TIENDAS.find(t => t.puerto === p) || null;
 // lo de más de un puerto que todavía no existe lo trae mientras tanto la sastrería de Puerto Aldaba: así ninguna prenda del juego se queda sin vendedor

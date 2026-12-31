@@ -13,7 +13,7 @@ b=open(D+'terreno_%s.bin'%ID,'rb').read();nv,nt=map(int,np.frombuffer(b,np.uint3
 P=np.frombuffer(b,np.float32,nv*3,o).reshape(-1,3);o+=nv*12;N=np.frombuffer(b,np.int8,nv*3,o).reshape(-1,3);o+=nv*3;C=np.frombuffer(b,np.uint8,nv*3,o).reshape(-1,3);o+=nv*3;PE=np.frombuffer(b,np.uint8,nv*4,o).reshape(-1,4);o+=nv*4;o+=-o&3;I=np.frombuffer(b,np.uint32,nt*3,o).reshape(-1,3)
 ss=lambda x,a,b:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 # hasta dónde manda el suelo del pueblo [X0, X1, Z0, Z1], en cuántos metros se funde con el de la isla por cada lado, y la rejilla por la que se anda
-(X0,X1,Z0,Z1),FU,(BX0,BX,BZ0,BZ1)={'A':((-106,106,-106,42),(29,29,31,24),(-86,86,-82,20)),'D':((-159,99,-117,66),(16,12,18,20),(-152,92,-106,20))}[ID]
+(X0,X1,Z0,Z1),FU,(BX0,BX,BZ0,BZ1)={'A':((-106,106,-106,42),(29,29,31,24),(-86,86,-82,20)),'D':((-159,99,-117,66),(16,12,18,20),(-152,92,-106,20)),'G':((-128,128,-166,128),(16,16,20,14),(-112,88,-88,20))}[ID]
 xs=np.arange(X0,X1+1.);zs=np.arange(Z0,Z1+1.);X,Z=np.meshgrid(xs,zs);xz=np.c_[X.ravel(),Z.ravel()]
 def rej(M,x,z,q=Q):u=(x-RX)/q;v=(z-RZ)/q;i=np.clip(u.astype(int),0,M.shape[1]-2);j=np.clip(v.astype(int),0,M.shape[0]-2);a=u-i;c=v-j;a,c=(a[...,None],c[...,None]) if M.ndim>2 else (a,c);return (M[j,i]*(1-a)+M[j,i+1]*a)*(1-c)+(M[j+1,i]*(1-a)+M[j+1,i+1]*a)*c
 L=LinearNDInterpolator(P[:,[0,2]],np.c_[P[:,1],C,PE]);V=L(xz).reshape(X.shape+(8,));viejo=V[...,0]
@@ -64,7 +64,7 @@ out+=b'\0'*(-len(out)&3)+I4.tobytes()+np.clip(np.round(M4*255),0,255).astype(np.
 jx=(xs>=BX0)&(xs<=BX);jz=(zs>=BZ0)&(zs<=BZ1);h=np.round((Y[np.ix_(jz,jx)]-YM)*500).astype(np.int16)
 def fuera_(c):
     x,z=c[0],c[1]
-    if ID=='D':return abs(abs(x)-1.86)<.05 and z in(46.,56.)
+    if ID!='A':return abs(abs(x)-1.86)<.05 and z in(46.,56.)
     if abs(abs(x)-1.86)<.05 and z in(47.,56.):return True
     return (.7<x<1.85 and 60.3<z<62.7) or (abs(x+1.45)<.5 and abs(z-51)<.5)
 ch=[]
@@ -72,6 +72,7 @@ for c in PU['choques']:
     if fuera_(c):continue
     c=list(c)
     if abs(abs(c[0])-1.86)<.05 and c[1] in(38.,64.,65.):c[1]=36. if c[1]==38 else 60.2
+    if ID=='G' and abs(c[0]+1.05)<.02 and abs(c[1]-58)<.02:c[0]=1.05   # la grúa, al otro lado (parte.mjs)
     ch.append(c)
 E=[];V_={}
 for q in PU['casas']:
@@ -82,7 +83,7 @@ for q in PU['casas']:
     V_[q['clave']]={k:d[k] for k in('planta','pisos','libre','balcon','huellas','nombre','nombres','puertas','luces','caja','alto','huecos','redonda') if k in d}|dict(salas=d['salas'],gente=d.get('gente'),campo=d.get('campo'))
 rd=lambda v:[round(float(x),3) for x in v]
 json.dump(dict(red=[BX0,BZ0,1,int(jx.sum()),int(jz.sum())],alturas=base64.b64encode(h.tobytes()).decode(),llano=PU['llano'],rampas=PU['rampas'],**{k:PU[k] for k in('placas','rampasx','lugares') if k in PU},casas=E,choques=[rd(c) for c in ch]),open('src/logica/pueblo_%s.json'%ID,'w'),separators=(',',':'),ensure_ascii=False)
-json.dump(dict(casas=V_,luces=PU['luces'],botes=PU['botes']),open('rec/pueblo_casas%s.json'%('' if ID=='A' else '_'+ID),'w'),separators=(',',':'),ensure_ascii=False)
+json.dump(dict(casas=V_,luces=PU['luces'],botes=PU['botes'],**({'humos':PU['humos'],'polvo':[PU['red'][0],PU['red'][1],(PU['red'][3]-1)*PU['red'][2],(PU['red'][4]-1)*PU['red'][2],PU['polvo']]} if 'polvo' in PU else {})),open('rec/pueblo_casas%s.json'%('' if ID=='A' else '_'+ID),'w'),separators=(',',':'),ensure_ascii=False)
 # ---------------- el puerto: norays y faroles del muelle nuevo, y fuera las plantas que pisaban el pueblo
 p=J(D+'puerto_%s.json'%ID);p['cajas']=[];p['circ']=[[-1.75,33.4,.45]] if ID=='A' else [];p['norays']=[[s*1.86,2.08,z] for s in(1,-1) for z in(36.,60.2)];p['faroles']=[[l[0],l[1]+YM,l[2]] for l in PU['luces'][:4]]
 al=lambda x,z:float(rej(Y,np.array([(x-xs[0])/1.+0.]),np.array([(z-zs[0])/1.+0.]),1.)[0]) if 0 else None
@@ -93,7 +94,7 @@ for k,l in p['veg'].items():
     for v in l:
         x,z=v[0],v[2]
         if X0+3<x<X1-3 and Z0+3<z<Z1:
-            if (abs(x)<84 and z>-80) if ID=='A' else (-150<x<92 and z>-104):continue
+            if (abs(x)<84 and z>-80) if ID=='A' else (-150<x<92 and z>-104) if ID=='D' else (-104<x<100 and z>-92):continue
             v=[x,round(altura(x,z),2),z]+v[3:]
         r.append(v)
     print(k,len(l),'->',len(r));p['veg'][k]=r

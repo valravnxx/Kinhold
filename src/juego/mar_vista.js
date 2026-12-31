@@ -38,7 +38,7 @@ diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 n
 #if NUM_DIR_LIGHTS>0
 {float w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=clamp(reflectedLight.directDiffuse.r/max(w*directionalLights[0].color.r*.3183,1e-5),0.,1.);sol*=nube(vW);}
 #endif
- vec2 cq=(vW.xz-uCo.xy)*uCo.zw;float ct=(cq.x<0.||cq.y<0.||cq.x>1.||cq.y>1.)?450.:texture2D(tC,cq).r*510.-60.;ct+=(vn(vW.xz/26.)-.5)*22.+(vn(vW.xz/8.)-.5)*7.;
+ vec2 cq=(vW.xz-uCo.xy)*uCo.zw;float ct=(cq.x<0.||cq.y<0.||cq.x>1.||cq.y>1.)?450.:texture2D(tC,cq).r*510.-60.;ct+=(vn(vW.xz/26.)-.5)*22.+(vn(vW.xz/8.)-.5)*7.;ct=max(ct,-4.5+2.*vn(vW.xz/5.));   // el mapa de la costa es basto: si aquí se ve agua, es agua
  // la pincelada del agua: trazos tumbados a tres tamaños, que inclinan la superficie
  vec2 w=mat2(.853,.523,-.523,.853)*vOl+uWo,wx=dFdx(w),wy=dFdy(w);w+=1.3*vec2(vn(vW.xz*.21+uT*.07),vn(vW.zx*.19-uT*.06));float cer=1.-smoothstep(14.,70.,D),med=smoothstep(8.,40.,D)*(1.-smoothstep(150.,420.,D)),lej=smoothstep(110.,360.,D)*(1.-smoothstep(1600.,4200.,D));
  vec4 t1=textureGrad(uTex,vec3(w*vec2(.30,.13)+vec2(0.,uT*.011),10.),wx*vec2(.30,.13),wy*vec2(.30,.13)),t2=textureGrad(uTex,vec3(w*vec2(.105,.040)+vec2(uT*.004,uT*.006),10.),wx*vec2(.105,.040),wy*vec2(.105,.040)),t3=textureGrad(uTex,vec3(w*vec2(.013,.0071)+vec2(0.,uT*.0014),10.),wx*vec2(.013,.0071),wy*vec2(.013,.0071));
@@ -55,7 +55,7 @@ diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 n
  // la luz atraviesa la cresta
  float con=.35+.65*pow(max(dot(-V,normalize(vec3(uSol.x,.15,uSol.z))),0.),2.);c+=cClaro*cSol*clamp(h*.85+cara*1.3+to*.3-.18,0.,1.)*con*.36*sol*(1.-smoothstep(200.,900.,D));
  // arena clara bajo el agua de la orilla
- c=mix(c,vec3(.62,.56,.36)*(.45+.55*sol)*mix(vec3(.55,1.,.92),vec3(1.),smoothstep(20.,-2.,ct))*mix(1.,.25,uNoche),smoothstep(30.,-2.,ct)*.86);
+ c=mix(c,vec3(.62,.56,.36)*(cSol*(.46*max(uSol.y,0.)*(.35+.65*sol))+cCielo*.74)*(.86+.28*vn(vW.xz*1.3+ps*3.))*mix(vec3(.55,1.,.92),vec3(.74,.92,.90),smoothstep(20.,-2.,ct)),smoothstep(30.,-2.,ct)*.86);
  vec3 R=reflect(-V,n);R.y=abs(R.y)+.02;R=normalize(R);float F=(.025+.72*pow(1.-nv,4.2))*(1.-.45*ra);F*=mix(1.,.72,smoothstep(300.,3000.,D))*mix(.30,1.,smoothstep(-6.,30.,ct));vec3 cie=cieloLiso(R);c=mix(c,cie,clamp(F,0.,.80));
  float gl=max(dot(R,uSol),0.);c+=cSol*(min(pow(gl,260.)*2.2,1.3)*smoothstep(.40,.62,t1.a*cer+t2.a*(1.-cer))+pow(gl,38.)*.10)*sol*(1.-uGris);
  // junto al casco: sombra de contacto y un cordón de espuma
@@ -68,7 +68,7 @@ diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 n
  esp*=mix(.62,1.,smoothstep(.25,.65,e2))*mix(1.,.82,cer);float f=smoothstep(.0,.26,esp*1.10-(1.-pat)*1.06),fv=smoothstep(.0,.5,esp*1.05-(1.-pat)*.55);
  vec3 bl=mix(vec3(.80,.86,.84),vec3(1.),.5+.5*pat)*(cSol*.34*mix(.3,1.,sol)*(.6+.6*max(dot(n0,uSol),0.))+cCielo*.55);
  esp=max(esp,0.);c=mix(c,mix(cClaro,bl,.5),fv*.45);c=mix(c,bl,f*.94);
- for(int i=0;i<6;i++){vec3 q=uFar[i].xyz-vW;float d=length(q);c+=vec3(1.,.55,.2)*uFar[i].w*pow(max(dot(R,q/d),0.),60.)*1.2/(1.+d*.05);}
+ for(int i=0;i<6;i++){vec3 q=uFar[i].xyz-vW;float d=length(q);c+=vec3(1.,.55,.2)*uFar[i].w*pow(max(dot(R,q/d),0.),60.)*1.2/(1.+d*.05)*mix(.05,1.,smoothstep(-4.,34.,ct));}
  gl_FragColor=vec4(aire(c,D,-V),1.);}`).replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','').replace('#include <fog_fragment>',''); if (MODO.simple) s.fragmentShader = '#define SIMPLE\n' + s.fragmentShader; };
   const m = new THREE.Mesh(rejilla(malla, 9, .5), mat); m.frustumCulled = false; m.receiveShadow = true; escena.add(m);
   const sube = (t, f) => { const d = t.image.data; if (flota) for (let q = 0; q < N * N; q++) f(d, q * 4, q, v => v); else for (let q = 0; q < N * N; q++) f(d, q * 4, q, H); t.needsUpdate = true; };

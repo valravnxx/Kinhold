@@ -7,6 +7,8 @@ const CICLO = 36, memo = new Map(), cual = k => { const c = Math.floor(k / CICLO
 const rumbo = k => MEDIO + SALTO * (cual(k) - 1), cuando = k => k * CADA + azar(k * 31 + 5) * 80;   // el tramo k empieza en cuando(k)
 const sua = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const tramo = t => { let k = Math.floor(t / CADA); if (t < cuando(k)) k--; return k; };
-export function vientoDir(t) { const k = tramo(t), a = rumbo(k - 1), b = rumbo(k); return a + (b - a) * sua((t - cuando(k)) / TARDA_ROLAR) + .02 * Math.sin(t / 47); }
+// solo para la página de prueba: lo que se le suma al viento
+export const PRUEBA = { d: 0, a: 0 };
+export function vientoDir(t) { const k = tramo(t), a = rumbo(k - 1), b = rumbo(k); return PRUEBA.d + a + (b - a) * sua((t - cuando(k)) / TARDA_ROLAR) + .02 * Math.sin(t / 47); }
 // el cambio que viene: dentro de cuántos segundos y hacia dónde soplará
-export function rolada(t) { const k = tramo(t) + 1; return { en: cuando(k) - t, a: rumbo(k), de: rumbo(k - 1) }; }
+export function rolada(t) { const k = tramo(t) + 1; return { en: cuando(k) - t, a: rumbo(k) + PRUEBA.a, de: rumbo(k - 1) + PRUEBA.a }; }

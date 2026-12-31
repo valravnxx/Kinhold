@@ -4,7 +4,7 @@ import * as THREE from 'three'; import { PU, GLSL } from './pintura.js';
 // por hora: densidad de la bruma, altura a la que cae, fuerza de los haces, tinte, resplandor
 export const AIRES = { alba: { d: .0074, h: 2.6, k: 1.75, am: .20, b: .055, n: .2, g: [1.03, .97, .94, .95, 1.01, 1.08, 1.10, .10] }, dia: { d: .0016, h: 9, k: 1.6, am: .04, b: .035, n: .50, g: [1.09, 1.07, 1.03, .93, 1.0, 1.08, 1.03, .20] },
   tarde: { d: .0031, h: 6, k: 1.25, am: .04, b: .05, n: .35, g: [1.06, .99, .93, .88, .96, 1.10, 1.00, .28] }, noche: { d: .0040, h: 5, k: 1.6, am: .10, b: .08, n: .3, g: [1.05, .98, .90, .86, .97, 1.13, .98, .16] } };   // g: luces cálidas, sombras frías, color y contraste
-export const AJ = { haces: 1, bruma: 1, contacto: 1, resplandor: 1, polvo: 1, nubes: 1, color: 1, fuerza: 1 };
+export const AJ = { haces: 1, bruma: 1, contacto: 1, resplandor: 1, polvo: 1, nubes: 1, color: 1, humo: 1, fuerza: 1 };
 const VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', PF = { type: THREE.HalfFloatType, depthBuffer: false };
 export function crearAire(r, escena, cam, luz, U, { pasos = 20, div = 2, motas = 900 } = {}) {
   const T = (o = {}) => new THREE.WebGLRenderTarget(4, 4, { ...PF, ...o }), a0 = T(), a1 = T(), comp = T(), dn = [0, 1, 2, 3, 4].map(() => T()), up = [0, 1, 2, 3].map(() => T());

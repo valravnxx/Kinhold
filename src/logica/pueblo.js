@@ -1,6 +1,6 @@
 // Kinhold 2 — por dónde se anda en el pueblo (lógica pura): calles, casas con sus pisos y escaleras, y el campo de alrededor.
 // Lo usan el servidor y el navegador. Medidas del puerto; aquí la altura 0 es la plaza. Un pueblo por puerto: `PUEBLOS[id]`; las funciones sueltas son las de Puerto Aldaba.
-import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' };
+import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' }; import DG from './pueblo_G.json' with { type: 'json' };
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), AGUA = -1.655, CEL = 4, RADIO = .20;
 // D: los datos del pueblo; borde: hasta dónde se puede andar [x0, z0, x1, z1]; sitio: cómo se llama cada parte
 function crea(D, borde, sitio) {
@@ -18,7 +18,8 @@ function piso(x, z, y) {
   for (const p of D.placas || []) { const a = x - p[0], b = z - p[1], c = Math.cos(p[4]), d = Math.sin(p[4]); if (Math.abs(a * c - b * d) < p[2] && Math.abs(a * d + b * c) < p[3]) t(p[5]); }   // tarimas y muelles girados
   for (const s of D.rampasx || []) if (x >= s[0] && x <= s[1] && Math.abs(z - s[2]) < s[3] / 2) t(s[4] + (s[5] - s[4]) * (x - s[0]) / (s[1] - s[0]));   // el puente
   for (const s of D.rampas) { const f = (z - s[1]) / (s[3] - s[1]); if (Math.abs(x - s[0]) < s[4] / 2 && f > -.02 && f < 1.05) t(s[5] + (s[6] - s[5]) * lim(f, 0, 1)); }
-  for (const c of CASAS) { if (Math.hypot(x - c.cx, z - c.cz) > c.r + 3) continue; const [a, b] = enCasa(c, x, z); for (const q of c.salas) if (dentro(q, a, b)) t(.02 + c.y);
+  for (const c of CASAS) { if (Math.hypot(x - c.cx, z - c.cz) > c.r + 3) continue; const [a, b] = enCasa(c, x, z); const g = c.y > .1 ? .5 : 0;   // en las que están en alto, el umbral también es suelo
+    for (const q of c.salas) if (a > q[0] - g && b > q[1] - g && a < q[2] + g && b < q[3] + g) t(.02 + c.y);
     for (const p of c.piso) if (a > p[0] - .3 && b > p[1] - .3 && a < p[2] + .3 && b < p[3] + .3 && !(p[5] && a > p[5][0] && a < p[5][1] && b > p[5][2] && b < p[5][3])) t(p[4] + c.y);
     for (const s of c.esc) { const dx = s[2] - s[0], dz = s[3] - s[1], q2 = dx * dx + dz * dz, f = ((a - s[0]) * dx + (b - s[1]) * dz) / q2; if (Math.abs((a - s[0]) * dz - (b - s[1]) * dx) / Math.sqrt(q2) < s[4] / 2 + .06 && f > -.02 && f < 1.03) t(s[5] + (s[6] - s[5]) * lim(f, 0, 1) + c.y); } }
   return h;
@@ -41,5 +42,6 @@ return { D, CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco }
 }
 export const PUEBLOS = {
   A: crea(DA, [-80, -76, 80, 69.4], (x, z) => (z > -1.7 && Math.abs(x) < 2.3 ? 'Muelle' : x > 44 ? 'Batería' : z < -36.4 ? Math.abs(x) < 18.5 ? 'Plazuela de la ermita' : 'Las huertas' : x < -40 ? 'Playa de los pescadores' : z > -14.6 ? x > 28 ? 'Varadero' : 'Plaza del muelle' : z < -24.6 ? 'Calle de atrás' : Math.abs(x) < 4 ? 'Calle de la Ermita' : 'Pueblo')),
-  D: crea(DD, [-148, -100, 86, 69.4], (x, z) => DD.lugares.find(l => x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Cala Garza') };
+  D: crea(DD, [-148, -100, 86, 69.4], (x, z) => DD.lugares.find(l => x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Cala Garza'),
+  G: crea(DG, [-96, -84, 84, 69.4], (x, z) => (z < -3.5 && z > -36 && x > -9 && x < 15 ? 'Plaza' : DG.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Los Hornos')) };
 export const { CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco } = PUEBLOS.A; export { RADIO };

@@ -5,5 +5,5 @@ export function crearBarriles(mat, modelo, carga) {
   // el barril bueno viene con el barco: duelas, tapas, tapón y aros. Lo demás, en carga.glb. El orden es el de CLASES
   const G = [limpia(modelo, 'barrilito'), ...['caja', 'saco', 'fardo'].map(n => limpia(carga, n, true))], uno = (k = 0) => { const m = new THREE.Mesh(G[k], mat); m.castShadow = m.receiveShadow = true; return m; };
   // un bulto que cambia de clase según lo que toque; clase null, no se ve
-  return { uno, bulto() { const m = uno(); m.clase = k => { m.visible = k !== null && k >= 0; if (m.visible && m.geometry !== G[k]) m.geometry = G[k]; return m; }; return m; } };
+  return { uno, bulto() { const m = uno(); m.clase = k => { m.que = k; m.visible = k !== null && k >= 0; if (m.visible && m.geometry !== G[k]) m.geometry = G[k]; return m; }; return m; } };
 }
