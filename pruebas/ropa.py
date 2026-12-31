@@ -1,5 +1,5 @@
 # Las prendas sueltas puestas, de cerca. python3 pruebas/ropa.py <salida> [quien…]  ->  capt/ro_<salida>.jpg   (quien: f0p, f0_0, ay0… o un aspecto en JSON)
-import sys,json;sys.path.insert(0,'pruebas')
+import sys,json,os;ANIM=os.environ.get('ANIM','quieto');N=int(os.environ.get('PASOS','8'));LEJOS=os.environ.get('LEJOS');sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright
 if __name__=='__main__':
@@ -16,6 +16,7 @@ if __name__=='__main__':
         g.wait_for_timeout(2500)
         for v in(['',"GG.forEach(v=>{v.vista.giro+=Math.PI});0"]):
             if v:e(v)
-            for i in range(8):e("GG.forEach(v=>v.cuadro(.05,'quieto',0));0")
+            if LEJOS:e('GG.forEach(v=>{v.siempreCerca=false});window.DI=16;0')
+            for i in range(N):e("a=>{if(a!=='quieto')window.AN=a;GG.forEach(v=>v.cuadro(.05,a,a==='andar'?1.48:a==='correr'?3.9:0));return 0}",ANIM)
             pasa(3);g.screenshot(path=f"capt/ro_{sal}{'_b' if v else ''}.jpg",quality=90,type='jpeg')
         print('errores',g.errores[:3],e("GG.map(v=>v.huesos&&1).length"));b.close()
