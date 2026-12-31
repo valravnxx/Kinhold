@@ -45,6 +45,8 @@ chmod 600 "$TMP"
 mv -f "$TMP" "$COPIAS_DIR/$NOMBRE"
 # las últimas QUEDAN, por nombre (llevan la fecha), y nada más
 ls -1 "$COPIAS_DIR" | grep -E '^kinhold-[0-9]{8}-[0-9]{6}\.tar\.gz$' | sort | head -n "-$QUEDAN" | while read -r v; do rm -f "$COPIAS_DIR/$v"; done
+# las que se hacen antes de cada versión (antes.sh), ninguna de más de 14 días: es lo que dice la página de privacidad
+ANTES_DIR="${KINHOLD_ANTES_DIR:-/var/backups/kinhold-antes}"; if [ -d "$ANTES_DIR" ]; then find "$ANTES_DIR" -maxdepth 1 -name 'kinhold-*.tar.gz' -mtime +13 -delete; fi
 N=$(ls -1 "$COPIAS_DIR" | grep -cE '^kinhold-[0-9]{8}-[0-9]{6}\.tar\.gz$' || true)
 echo "Copia hecha: $COPIAS_DIR/$NOMBRE ($(du -h "$COPIAS_DIR/$NOMBRE" | cut -f1)); en la máquina quedan $N"
 

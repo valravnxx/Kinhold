@@ -15,6 +15,13 @@
 		header Content-Type text/plain
 		file_server
 	}
+	# La hora de la última copia y si están puestas las claves de las cuentas (antes.sh): sin valores
+	handle /estado.txt {
+		root * /var/lib/kinhold-web
+		header Content-Type "text/plain; charset=utf-8"
+		header Cache-Control "no-cache"
+		file_server
+	}
 	# La web y el juego, desde esta misma máquina (encargo A: que nada dependa de que el repositorio sea público).
 	# Solo se sirve la carpeta docs; el código fuente, el servidor y los generadores no salen de aquí.
 	handle {
