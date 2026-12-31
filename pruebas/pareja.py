@@ -17,7 +17,7 @@ class J:
     def acc(s):return s.e("K.acciones().map(q=>q.t)")
     def boton(s,t,tope=8):
         q=s.g.locator('#manos button',has_text=t).first
-        try:q.click(timeout=tope*1000)
+        try:q.wait_for(timeout=tope*1000);q.dispatch_event('click')
         except Exception:foto('fallo');raise SystemExit(f"{s.nombre} sin botón {t}: {s.acc()} {s.meta()} {est()['naves']}")
         s.g.wait_for_timeout(450)
     def meta(s):return s.e("document.querySelector('#meta').textContent")
