@@ -4,7 +4,7 @@
 // aire, maqueta: haces de luz y desenfoque. rel: relieve de las texturas del pueblo. tri: parte de los triángulos que se dejan en casas, barco y puerto.
 // cartel: metros desde la plaza a partir de los que un árbol es una lámina pintada. menudo: metros a los que el pueblo deja de dibujar lo pequeño.
 export const CAL = {
-  minima: { dpr: .85, malla: 40, sombra: 0, cs: 1, olas: [2, 2, 4], ms: 0, veg: .3, tex: 512, ropa: 512, aire: 0, maqueta: 0, rel: 0, tri: .28, cartel: 30, menudo: 45, simple: 1, suelo: .5, gente: 3, cuerpo: 0, puerto: 1600 },
+  minima: { dpr: .85, malla: 40, sombra: 0, cs: 1, olas: [2, 2, 4], ms: 0, veg: .3, tex: 512, ropa: 512, aire: 0, maqueta: 0, rel: 0, tri: .28, cartel: 30, menudo: 45, simple: 1, suelo: .5, gente: 3, cuerpo: 2.6, puerto: 1600 },
   baja: { dpr: 1.1, malla: 56, sombra: 1024, cs: 3, olas: [1, 1, 3], ms: 2, veg: .45, tex: 512, ropa: 1024, aire: 0, maqueta: 0, rel: 1, tri: .55, cartel: 60, menudo: 90, simple: 1, suelo: .6, gente: 4, puerto: 2600 },
   media: { dpr: 1.25, malla: 80, sombra: 2048, cs: 1, olas: [1, 1, 2], ms: 4, veg: .75, tex: 0, aire: 1, maqueta: 1, rel: 1, tri: 1, cartel: 0, menudo: 0, simple: 0, suelo: .6, gente: 7, puerto: 4200 },
   alta: { dpr: 1.75, malla: 96, sombra: 3072, cs: 1, olas: [1, 1, 1], ms: 4, veg: 1, tex: 0, aire: 1, maqueta: 1, rel: 1, tri: 1, cartel: 0, menudo: 0, simple: 0, suelo: .6, gente: 10, puerto: 4200 },
