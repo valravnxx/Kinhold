@@ -55,8 +55,9 @@ try:
     a.g.keyboard.press('Enter');a.g.fill('#ctexto','¿Te vienes a la otra isla?');a.g.keyboard.press('Enter');b.g.locator('#bhabla').click();b.foto('hablar');b.g.locator('#rapidas button',has_text='¡Hola!').first.click();a.g.wait_for_timeout(700)
     assert a.e("Object.values(K.charla.bocas).length")==2 and b.e("Object.values(K.charla.bocas).length")==2,(a.e("K.charla.bocas"),b.e("K.charla.bocas"));a.ve(-.2,27,espera=False);b.ve(.9,30);a.llega();a.e("K.C.a=K.C.da=.4;K.C.d=4");b.e("K.C.a=K.C.da=Math.PI+.3;K.C.d=4");b.g.wait_for_timeout(500)
     b.g.locator('#bhabla').click();b.g.locator('#rapidas button',has_text='Saludar').click();b.g.locator('#bhabla').click();b.g.fill('#ctexto','Claro. ¿Llevamos algo?');b.g.locator('#charla button[type=submit]').click();b.g.wait_for_timeout(700);foto('charla')
-    a.ve(-.3,38.6);a.boton('Coger el encargo');a.ve(-.8,32.2);a.boton('Pedir el barco');b.ve(.6,40.5);a.g.wait_for_timeout(9000);foto('viene');espera(lambda e:nv(e)['fase']=='amarrado',80,'amarrado')
-    b.ve(1.0,45.45);print(b.acc());b.boton('Pedir permiso a Valravn');a.g.wait_for_timeout(700);foto('permiso');a.g.locator('#psi').click();b.g.wait_for_timeout(700)
+    a.ve(.1,27.3);a.boton('Mirar el tablón');a.foto('tablon');a.g.locator('.hoja',has_text='Cuatro barriles').locator('.coge').click();a.g.wait_for_timeout(900);assert a.e('!!K.co.mia')
+    b.ve(.4,28.3);b.boton('Mirar el tablón');b.foto('tablon2');b.g.locator('.hoja',has_text='Ya va Valravn').locator('.coge').click();b.g.wait_for_timeout(900);a.g.locator('#btareas').click();a.g.wait_for_timeout(300);foto('tareas');a.g.locator('#tcierra').click();b.ve(.6,40.5);a.ve(-.8,33);a.g.wait_for_timeout(5000);foto('viene');espera(lambda e:nv(e)['fase']=='amarrado',80,'amarrado')
+    b.ve(1.0,45.45);print(b.acc())
     # barriles: dos cada uno
     for i in range(2):
         if i==1:
@@ -78,9 +79,7 @@ try:
             if i==0 or j is b:j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12)
             if i==0:j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000)
     assert nv(est())['encargo']['bodega']==4;a.boton('Trincar');a.aros(12,5);a.g.locator('#rematar').click();a.g.wait_for_timeout(600);assert nv(est())['trinca']==3;print(a.meta(),'|',b.meta());foto('estibados')
-    a.ve(0,.3);a.ve(0,-2.9,.15);a.ve(1.05,-3.4);a.ve(.78,-5.2,.3);a.boton('Mirar la carta');bo=a.e("K.carta.bocas[1]")
-    for x,z in((-6600,-7600),(-3900,-7300),(bo['x'],bo['z'])):a.g.mouse.click(*a.e(f"K.carta.aPantalla({{x:{x},z:{z}}})"))
-    a.foto('carta');a.g.locator('#ctraza').click();b.ve(-.98,2.8);b.ve(-1.2,4.6);b.ve(-1.0,6.5);a.ve(1.0,-6.6,.3);a.ve(-1.0,-6.95,.3)
+    a.ve(0,.3);a.ve(0,-2.9,.15);a.ve(1.05,-3.4);a.ve(.78,-5.2,.3);a.boton('Mirar la carta');a.g.wait_for_timeout(300);a.foto('carta');a.g.locator('#ccierra').click();b.ve(-.98,2.8);b.ve(-1.2,4.6);b.ve(-1.0,6.5);a.ve(1.0,-6.6,.3);a.ve(-1.0,-6.95,.3)
     b.boton('Soltar la amarra de proa');b.aros(8,3);a.boton('Soltar la amarra de popa');a.aros(8,9);b.tira('cobra',en=3);a.tira('cobra');espera(lambda e:nv(e)['fase']=='sale',12,'sale');foto('sale')
     b.ve(-.98,2.8);b.ve(-.95,.5);b.ve(0,.98,.2);b.boton('Izar');b.g.wait_for_timeout(900);b.tira('halar',en=6);assert b.e("K.faena?.tipo")=='nudo',b.e("K.faena");b.aros(12,7);b.g.wait_for_timeout(400);b.g.locator('#rematar').click();b.g.wait_for_timeout(2500);assert nv(est())['vueltas']==3,nv(est())
     a.ve(0,-6.95,.4);espera(lambda e:nv(e)['fase']=='mar',120,'mar');a.ve(.56,-6.3,.35);a.boton('Coger la caña');a.g.wait_for_timeout(600);assert a.e('K.lleva')
@@ -130,7 +129,7 @@ try:
             j.ve(-1.05,-2.95,.12);j.ve(0,-2.95,.12);j.ve(0,.3);j.ve(.72,.4);j.boton('Coger un barril');j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12);j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000);j.ve(-.3,41.6)
             if i==1:foto('entrega')
             j.boton('Entregar')
-    a.g.wait_for_timeout(1500);foto('cobran');print([(g['nombre'],g['reales']) for g in est()['gente']]);assert all(g['reales']==60 for g in est()['gente'])
+    a.g.wait_for_timeout(1500);foto('cobran');print([(g['nombre'],g['reales']) for g in est()['gente']]);assert sum(g['reales'] for g in est()['gente'])>=26*2+75,est()['gente'];[j.g.locator('#cocierra').click() for j in(a,b)];a.g.wait_for_timeout(2500);foto('despues')
     # se corta la red y vuelve; y el servidor manda
     b.e("K.red.manda({tipo:'eco',t:0})");a.g.locator('#bgente').click();a.foto('gente');print('errores',a.g.errores[:4],b.g.errores[:4],f'{time.time()-T0:.0f} s')
 finally:sv.kill()

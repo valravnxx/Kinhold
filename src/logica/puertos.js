@@ -10,7 +10,7 @@ export const YM = 1.655, YP = 1.62;
 // giro: rumbo respecto al muelle; pas: dónde cae la pasarela; popa y proa: su noray; lado: a qué banda del muelle
 export const ATRAQUES = [{ x: 5.72, z: 48, giro: 0, pas: 45.45, popa: 0, proa: 1, lado: 1 }, { x: -5.72, z: 46, giro: Math.PI, pas: 48.55, popa: 3, proa: 2, lado: -1 }];
 export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
-export const CAMPANA = { x: -1.1, z: 33.4 }, ACOPIO = { x: -1.42, z: 41.4 }, TRATANTE = { x: -1.55, z: 39.7, giro: 1.2 }, LLEGADA = { x: -.6, z: 21 };
+export const CAMPANA = { x: -1.1, z: 33.4 }, ACOPIO = { x: -1.42, z: 41.4 }, TRATANTE = { x: -1.55, z: 39.7, giro: 1.2 }, TABLON = { x: -1.52, z: 27.3, giro: Math.PI / 2 + .22 }, LLEGADA = { x: -.6, z: 21 };
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
 const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
@@ -36,5 +36,7 @@ export const desdeFondeo = (k, x, z) => k === 0 ? recorrido([[x, z], [42, 88], .
 export const desdeMar = (k, x, z) => { const X = k ? -16 : 36, d = Math.hypot(x - X, z - 130), m = []; if (d > 60) m.push([(x + X) / 2, Math.max(150, (z + 175) / 2)]); return recorrido([[x, z], ...m, [X, 122], ...ENTRAR[k]]); };
 export const salir = k => k === 0 ? recorrido([[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]]) : recorrido([[-5.72, 46], [-6.2, 40], [-9.5, 31], [-17, 27], [-25, 33], [-28, 50], [-27, 84], [-22, 122], [-18, 160]]);
 export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
+// el tablón de anuncios, de punta a punta
+for (const p of PUERTOS) for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([TABLON.x + Math.cos(TABLON.giro) * k, TABLON.z - Math.sin(TABLON.giro) * k, .2]);
 // el tratante y los barriles del encargo ocupan sitio en el muelle
 for (const p of PUERTOS) p.circ.push([TRATANTE.x, TRATANTE.z, .28], [ACOPIO.x, ACOPIO.z, .6]);

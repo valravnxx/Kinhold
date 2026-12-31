@@ -24,7 +24,7 @@ class Barco:
         if np.einsum('ij,ij->i',a-V.mean(0),np.cross(b-a,c-a)).sum()<0:F=F[:,::-1];U=U[:,::-1]
         n=abiertas(F)
         if n:s.malas.append((s.g,mat,n))
-        k=(K[col] if isinstance(col,str) else A(col,float))*(1+s.r.uniform(-var,var))*(1+s.r.uniform(-var,var,3)*.3)
+        k=((K[col] if col[0]!='#' else lin(col)) if isinstance(col,str) else A(col,float))*(1+s.r.uniform(-var,var))*(1+s.r.uniform(-var,var,3)*.3)
         if soga:U=np.stack([U[...,0]/(2*PI*soga),U[...,1]/(7*soga)],-1)
         else:U=U/ES[mat]/e+(s.r.uniform(0,1,2) if mat!='ladrillo' else 0)
         s.p.append((s.g,mat,V,F,U,np.clip(k,0,1),s.r.uniform(.05,.95)));return m
