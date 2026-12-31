@@ -9,4 +9,5 @@ La misma máquina que tenía Kinhold 1: Hetzner CX23, Ubuntu 24.04, https://jueg
 - **Ver qué pasa**: `journalctl -u kinhold -f`; las actualizaciones, `journalctl -u kinhold-actualizar`.
 - **Volver a Kinhold 1**: `git -C /opt/kinhold fetch origin archivo/kinhold-1 && git -C /opt/kinhold checkout FETCH_HEAD && (cd /opt/kinhold && npm ci --omit=dev) && systemctl disable --now kinhold-actualizar.timer && systemctl restart kinhold`.
 - Las claves (`/etc/kinhold/*.env`) están solo en la máquina. Nunca en el repositorio.
+- **Cuentas**: en `/var/lib/kinhold/k2/` (`cuentas.jsonl`, `accesos.json`, `sesiones.json`, `ajustes.json`). La primera vez se copian las de Kinhold 1 desde `/var/lib/kinhold/cuentas.jsonl`, que no se toca. La clave de Resend (`RESEND_API_KEY`) va en `/etc/kinhold/correo.env` y el correo de quien administra (`KINHOLD_ADMIN_CORREO`) en `/etc/kinhold/admin.env`, como en Kinhold 1. Si la clave vale, se ve en el panel, con «Mandarme una prueba». Sin clave, los códigos salen en `journalctl -u kinhold`.
 - El manual largo (alta de la máquina, correo de las cuentas, copia fuera de la máquina) está en la rama `archivo/kinhold-1`.
