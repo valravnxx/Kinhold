@@ -6,7 +6,7 @@ mo='movil' in sys.argv;W,H=(390,844) if mo else (1280,800);n='m' if mo else 'p'
 # toma: puerto, casa o (x, z, y), giro, inclinación, distancia, hora
 T=dict(taberna=(0,'taberna',3.0,.8,9,'dia'),taberna_t=(0,'taberna',3.0,.8,9,'tarde'),taberna_n=(0,'taberna',3.0,.8,9,'noche'),herreria=(0,'herreria',3.0,.8,8,'dia'),casa=(0,'casa_a',3.0,.8,8,'alba'),calle_n=(0,(0,-6,0),2.6,.42,11,'noche'),muelle=(0,(0,30,0),3.14,.2,9,'dia'),muelle2=(0,(0,24,0),.4,.10,8,'tarde'),tejados=(0,(0,62,0),3.14,.25,20,'alba'),
  lonja=(1,'lonja',3.0,.8,9,'dia'),gtaberna=(1,'g_taberna',3.0,.8,9,'dia'),iglesia=(1,'g_iglesia',3.0,.8,10,'dia'),gcasa=(1,'g_casa_b',3.0,.8,8,'tarde'),gplaza=(1,(0,-6,0),2.6,.3,12,'dia'),
- cal=(2,'h_cal',3.0,.8,9,'dia'),pulperia=(2,'h_pulperia',3.0,.8,8,'dia'),calero=(2,'h_calero_1',3.0,.8,7,'dia'),hnoche=(2,(17,-7,-.3),3.1,.3,10,'noche'),gnoche=(1,(0,-6,0),2.6,.3,12,'noche'))
+ cal=(2,'h_cal',3.0,.8,9,'dia'),pulperia=(2,'h_pulperia',3.0,.8,8,'dia'),calero=(2,'h_calero_1',3.0,.8,7,'dia'),hnoche=(2,(17,-7,-.28),3.1,.3,10,'noche'),gnoche=(1,(0,-6,0),2.6,.3,12,'noche'))
 B=dict(cuter='f0',balandra='f1',bergantin='f2',urca='f3',fragata='f4')
 if __name__=='__main__':
     q=[a for a in sys.argv[1:] if a!='movil']

@@ -48,7 +48,7 @@ uniform float uSub,uInt;
 uniform vec4 uPe[4];uniform int uPN;
 // sombra blanda de la gente ante un farol: apretada junto a los pies y cada vez más ancha
 float sombraGente(vec3 P,vec3 L){float s=1.;for(int k=0;k<uPN;k++){vec3 C=uPe[k].xyz;vec2 A=P.xz-C.xz,d=L.xz-P.xz;float dd=max(dot(d,d),1e-3),t=clamp(-dot(A,d)/dd,0.,1.),u=length(A+d*t),y=mix(P.y,L.y,t)-C.y,w=t*sqrt(dd),pe=.05+w*.22;
- s*=1.-uPe[k].w*smoothstep(.20+pe,.20-pe*.8,u)*smoothstep(1.78+pe*.6,1.62-pe,y)*smoothstep(-.25,.05,y)*smoothstep(.24,.40,length(A))*(1.-smoothstep(1.6,4.5,w));}return s;}
+ s*=1.-uPe[k].w*smoothstep(.20+pe,.20-pe*.8,u)*smoothstep(1.78+pe*.6,1.62-pe,y)*smoothstep(-.25,.05,y)*max(smoothstep(.24,.40,length(A)),smoothstep(.12,.05,abs(P.y-C.y)))*(1.-smoothstep(1.6,4.5,w));}return s;}
 float pies(vec3 P,vec3 n){float s=1.;for(int k=0;k<uPN;k++){vec2 A=P.xz-uPe[k].xz;s-=.42*uPe[k].w*exp(-dot(A,A)*9.)*smoothstep(.25,.02,abs(P.y-uPe[k].y));}return mix(1.,max(s,.4),smoothstep(.4,.8,n.y));}
 #endif
 vec3 luzPintada(vec3 alb,vec3 n,vec3 v,float sol,float ao,float brillo,float pule,float trans,vec3 P,float den){
@@ -70,7 +70,7 @@ float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35
 #ifndef SIMPLE
 if(uPN>0&&k>.015)k*=mix(1.,sombraGente(P,uFar[i].xyz),.95);
 #endif
-c+=alb*vec3(1.,.52,.18)*k;}
+k/=1.+k*.30;c+=alb*mix(vec3(1.,.52,.18),vec3(1.,.62,.32),min(k*.5,1.))*k;}
 #ifndef SIMPLE
  // lo que entra por los vanos: la mancha de luz, la claridad del hueco y el rebote de la mancha
  for(int i=0;i<uVN;i++){float w=uV0[i].w,ar=uV1[i].w*uV2[i].w*4.;vec3 d=uV3[i].xyz,q=uV0[i].xyz-P,b=uV0[i].xyz+d*(uV2[i].w*1.1+1.1)-P;float m=vano(i,P);c+=alb*cVano*m*(max(dot(n,-d),0.)*1.15+.10);
