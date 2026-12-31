@@ -1,6 +1,6 @@
 node_modules
 __pycache__/
-mundo/
+/mundo/
 Kinhold 2.html
 capt/
 *.pyc

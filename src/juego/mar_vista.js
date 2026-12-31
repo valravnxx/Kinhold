@@ -1,5 +1,5 @@
 // Kinhold 2 — el mar dibujado: una rejilla que se hace más gruesa con la distancia, movida por las olas de src/logica/mar.js.
-import * as THREE from 'three'; import { N } from '../logica/mar.js'; import { PU, GLSL } from './pintura.js'; import { ABRIGO } from '../logica/puertos.js'; import { VISTA } from './vista_barcos.js';
+import * as THREE from 'three'; import { N } from '../logica/mar.js'; import { PU, GLSL } from './pintura.js'; import { MUNDO } from '../logica/costa.js'; import { ABRIGO } from '../logica/puertos.js'; import { VISTA } from './vista_barcos.js';
 const MAXB = 4;
 function rejilla(M, niveles, s0) {
   const pos = [], idx = []; let s = s0;
@@ -7,24 +7,24 @@ function rejilla(M, niveles, s0) {
     for (let j = -h; j < h; j++) for (let i = -h; i < h; i++) { if (l && i >= -hueco && i < hueco && j >= -hueco && j < hueco) continue; const a = v(i, j), b = v(i + 1, j), c = v(i + 1, j + 1), d = v(i, j + 1); if ((i + j) & 1) idx.push(a, d, b, b, d, c); else idx.push(a, d, c, a, c, b); } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pos), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(pos.length).map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e7); return g;
 }
-export function crearMarVista(r, escena, mar, { malla = 96, costa, lado = 26000 } = {}) {
+export function crearMarVista(r, escena, mar, { malla = 96, costa } = {}) {
   const flota = r.extensions.has('OES_texture_float_linear'), T = flota ? THREE.FloatType : THREE.HalfFloatType, Arr = flota ? Float32Array : Uint16Array, H = THREE.DataUtils.toHalfFloat;
   const tx = () => { const t = new THREE.DataTexture(new Arr(N * N * 4), N, N, THREE.RGBAFormat, T); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; return t; };
   const D = mar.c.map(tx), S = mar.c.map(tx), CAS = Object.values(VISTA).map(v => v.casco), NZ = 112, NY = CAS.reduce((s, c) => s + c.ny, 0), mg = new Uint16Array(NZ * NY); { let o = 0; for (const c of CAS) { c.fila = o; c.manga.forEach((f, j) => { for (let i = 0; i < NZ; i++) { const u = i / (NZ - 1) * (c.nz - 1), k = Math.min(c.nz - 2, Math.floor(u)); mg[(o + j) * NZ + i] = H(f[k] + (f[k + 1] - f[k]) * (u - k)); } }); o += c.ny; } } // las mangas de todos los cascos, uno encima de otro
   const tm = new THREE.DataTexture(mg, NZ, NY, THREE.RedFormat, THREE.HalfFloatType); tm.minFilter = tm.magFilter = THREE.LinearFilter; tm.needsUpdate = true;
   // la estela: un cuadro de 200 m alrededor del barco donde la espuma se queda y se borra despacio
   const ES = 200, EP = 512, eo = { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false }; let ea = new THREE.WebGLRenderTarget(EP, EP, eo), eb = new THREE.WebGLRenderTarget(EP, EP, eo); const ec = new THREE.Vector2(1e9, 0);
-  const U = { uD: { value: D }, uS: { value: S }, uL: { value: mar.c.map(c => c.L) }, uC: { value: new THREE.Vector3() }, uHs: { value: 1 }, uM: { value: malla / 2 }, tM: { value: tm }, nB: { value: 0 }, iB: { value: Array.from({ length: MAXB }, () => new THREE.Matrix4()) }, uBa: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uFi: { value: Array.from({ length: MAXB }, () => new THREE.Vector2()) }, tE: { value: ea.texture }, uE: { value: new THREE.Vector3(0, 0, ES) }, tC: { value: costa }, uLado: { value: lado }, uAb: { value: ABRIGO.map(a => new THREE.Vector4(a.x, a.z, a.r0, a.r1)) } };
+  const U = { uD: { value: D }, uS: { value: S }, uL: { value: mar.c.map(c => c.L) }, uC: { value: new THREE.Vector3() }, uHs: { value: 1 }, uM: { value: malla / 2 }, tM: { value: tm }, nB: { value: 0 }, iB: { value: Array.from({ length: MAXB }, () => new THREE.Matrix4()) }, uBa: { value: Array.from({ length: MAXB }, () => new THREE.Vector4()) }, uFi: { value: Array.from({ length: MAXB }, () => new THREE.Vector2()) }, tE: { value: ea.texture }, uE: { value: new THREE.Vector3(0, 0, ES) }, tC: { value: costa }, uCo: { value: new THREE.Vector4(MUNDO.x0, MUNDO.z0, 1 / MUNDO.ancho, 1 / MUNDO.alto) }, uAb: { value: ABRIGO.map(a => new THREE.Vector4(a.x, a.z, a.r0, a.r1)) } };
   const mat = new THREE.MeshLambertMaterial({ color: '#fff' }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, U, PU);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-uniform sampler2D uD[3];uniform float uL[3];uniform vec3 uC;uniform float uM;uniform vec4 uAb[${ABRIGO.length}];uniform sampler2D tC;uniform float uLado,uT,uDir;varying vec2 vQ;varying vec3 vW;varying float vAb;varying vec3 vRo;uniform float uHs;`).replace('#include <begin_vertex>', `float es=position.y;vec2 w=position.xz+floor(uC.xz/(2.*es))*2.*es;vec2 dd=abs(w-uC.xz)/(uM*es);float al=smoothstep(.70,.95,max(dd.x,dd.y));w-=fract(w/(2.*es))*2.*es*al;
+uniform sampler2D uD[3];uniform float uL[3];uniform vec3 uC;uniform float uM;uniform vec4 uAb[${ABRIGO.length}];uniform sampler2D tC;uniform vec4 uCo;uniform float uT,uDir;varying vec2 vQ;varying vec3 vW;varying float vAb;varying vec3 vRo;uniform float uHs;uniform vec2 uOr;varying vec2 vOl;varying vec3 vRe;`).replace('#include <begin_vertex>', `float es=position.y;vec2 w=position.xz+floor(uC.xz/(2.*es))*2.*es;vec2 dd=abs(w-uC.xz)/(uM*es);float al=smoothstep(.70,.95,max(dd.x,dd.y));w-=fract(w/(2.*es))*2.*es*al;
 float dq=distance(w,uC.xz);vec3 dp=textureLod(uD[0],w/uL[0]+.5/64.,0.).xyz*(1.-smoothstep(350.,1100.,dq))+textureLod(uD[1],w/uL[1]+.5/64.,0.).xyz*(1.-smoothstep(70.,200.,dq))+textureLod(uD[2],w/uL[2]+.5/64.,0.).xyz*(1.-smoothstep(12.,34.,dq));
 float ab_=1.;for(int i=0;i<${ABRIGO.length};i++)ab_=min(ab_,mix(.13,1.,smoothstep(uAb[i].z,uAb[i].w,distance(w,uAb[i].xy))));// la costa: el mar de fondo se apaga según baja el fondo, y en su lugar entran olas que avanzan hacia la playa
-vec2 cq=w/uLado+.5,ce=vec2(60./uLado,0.);float ct=textureLod(tC,cq,0.).r*510.-60.;float fo=smoothstep(8.,170.,ct);dp*=mix(.16,1.,fo)*ab_;vAb=ab_;
-float ro=0.;if(ct<105.&&ct>-30.){vec2 gr=vec2(textureLod(tC,cq+ce,0.).r-textureLod(tC,cq-ce,0.).r,textureLod(tC,cq+ce.yx,0.).r-textureLod(tC,cq-ce.yx,0.).r);float ex=.30+.70*smoothstep(-.5,.8,dot(normalize(gr+1e-5),-vec2(sin(uDir),cos(uDir))));float ph=ct/27.+uT/6.2+.35*sin(w.x*.021+w.y*.013)+.2*sin(w.x*.05-w.y*.043),s=.5+.5*sin(ph*6.2832);ro=pow(s,3.5)*smoothstep(105.,45.,ct)*smoothstep(-22.,14.,ct)*ex*ab_;dp.y+=ro*(.42+uHs*.38);}vRo=vec3(ro,ct,0.);
-vec3 transformed=vec3(w.x+dp.x,dp.y,w.y+dp.z);vQ=w;vW=transformed;`);
+vec2 cq=(w-uCo.xy)*uCo.zw;vec3 ce=vec3(60.*uCo.zw,0.);float ct=textureLod(tC,cq,0.).r*510.-60.;float fo=smoothstep(8.,170.,ct);dp*=mix(.16,1.,fo)*ab_;vAb=ab_;
+float ro=0.;if(ct<105.&&ct>-30.){vec2 gr=vec2(textureLod(tC,cq+ce.xz,0.).r-textureLod(tC,cq-ce.xz,0.).r,textureLod(tC,cq+ce.zy,0.).r-textureLod(tC,cq-ce.zy,0.).r);float ex=.30+.70*smoothstep(-.5,.8,dot(normalize(gr+1e-5),-vec2(sin(uDir),cos(uDir))));float ph=ct/27.+uT/6.2+.35*sin(w.x*.021+w.y*.013)+.2*sin(w.x*.05-w.y*.043),s=.5+.5*sin(ph*6.2832);ro=pow(s,3.5)*smoothstep(105.,45.,ct)*smoothstep(-22.,14.,ct)*ex*ab_;dp.y+=ro*(.42+uHs*.38);}vRo=vec3(ro,ct,0.);
+vec3 transformed=vec3(w.x+dp.x,dp.y,w.y+dp.z);vQ=w;vW=transformed;vOl=(w-uOr)+dp.xz;`).replace('#include <project_vertex>', 'vRe=vec3(w.x-cameraPosition.x+dp.x,transformed.y-cameraPosition.y,w.y-cameraPosition.z+dp.z);vec4 mvPosition=vec4(mat3(viewMatrix)*vRe,1.);gl_Position=projectionMatrix*mvPosition;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-uniform sampler2D uD[3],uS[3],tM,tE;uniform float uL[3],uHs;uniform vec3 uC,uE;uniform int nB;uniform mat4 iB[${MAXB}];uniform vec4 uBa[${MAXB}];uniform vec2 uFi[${MAXB}];varying vec2 vQ;varying vec3 vW;varying float vAb;varying vec3 vRo;uniform sampler2D tC;uniform float uLado;uniform vec3 cHondo,cMedio,cClaro;
+uniform sampler2D uD[3],uS[3],tM,tE;uniform float uL[3],uHs;uniform vec3 uC,uE;uniform int nB;uniform mat4 iB[${MAXB}];uniform vec4 uBa[${MAXB}];uniform vec2 uFi[${MAXB}];varying vec2 vQ;varying vec3 vW;varying float vAb;varying vec3 vRo;varying vec2 vOl;varying vec3 vRe;uniform sampler2D tC;uniform vec4 uCo;uniform vec3 cHondo,cMedio,cClaro;
 ${GLSL}`).replace('#include <color_fragment>', `
 float casco=9.;for(int i=0;i<${MAXB};i++){if(i>=nB)break;vec3 l=(iB[i]*vec4(vW,1.)).xyz;vec2 q=vec2((l.z-uBa[i].x)*uBa[i].y,(l.y-uBa[i].z)*uBa[i].w);if(q.x>0.&&q.x<1.&&q.y<1.&&q.x*q.x>=0.){float mg=texture2D(tM,vec2(q.x,(uFi[i].x+clamp(q.y*uFi[i].y,.5,uFi[i].y-.5))/${NY.toFixed(1)})).r;if(abs(l.x)<mg-.05)discard;casco=min(casco,abs(l.x)-mg);}}
 float dq=distance(vQ,uC.xz);vec3 f=vec3(1.-smoothstep(1800.,5000.,dq),1.-smoothstep(220.,900.,dq),1.-smoothstep(40.,150.,dq));
@@ -33,14 +33,14 @@ vec2 pe=s0.xy*f.x+s1.xy*f.y+s2.xy*f.z;float alt=s0.w*f.x+s1.w*f.y+s2.w*f.z;
 float esp=(s0.z+s1.z*mix(1.,f.y,.6)+s2.z*mix(1.,f.z,.6));esp=smoothstep(.29,.88,esp)*smoothstep(.3,.9,vAb);{float fo=mix(.16,1.,smoothstep(8.,170.,vRo.y));pe*=fo;alt*=fo;esp*=fo;}pe*=mix(vAb,1.,.25);alt*=vAb;
 vec2 qe=(vW.xz-uE.xy)/uE.z+.5;if(qe.x>0.&&qe.y>0.&&qe.x<1.&&qe.y<1.)esp=max(esp,texture2D(tE,qe).r*smoothstep(0.,.08,min(min(qe.x,qe.y),min(1.-qe.x,1.-qe.y))));
 diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(normalize(vec3(-pe.x,1.,-pe.y)),0.)).xyz);vec3 nonPerturbedNormal=normal;').replace('#include <opaque_fragment>', `
-{vec3 V=normalize(cameraPosition-vW);float D=distance(cameraPosition,vW),sol=1.;vec3 n0=normalize(vec3(-pe.x,1.,-pe.y));
+{vec3 V=normalize(-vRe);float D=length(vRe),sol=1.;vec3 n0=normalize(vec3(-pe.x,1.,-pe.y));
 #if NUM_DIR_LIGHTS>0
 {float w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=clamp(reflectedLight.directDiffuse.r/max(w*directionalLights[0].color.r*.3183,1e-5),0.,1.);sol*=nube(vW);}
 #endif
- vec2 cq=vW.xz/uLado+.5;float ct=(cq.x<0.||cq.y<0.||cq.x>1.||cq.y>1.)?450.:texture2D(tC,cq).r*510.-60.;ct+=(vn(vW.xz/26.)-.5)*22.+(vn(vW.xz/8.)-.5)*7.;
+ vec2 cq=(vW.xz-uCo.xy)*uCo.zw;float ct=(cq.x<0.||cq.y<0.||cq.x>1.||cq.y>1.)?450.:texture2D(tC,cq).r*510.-60.;ct+=(vn(vW.xz/26.)-.5)*22.+(vn(vW.xz/8.)-.5)*7.;
  // la pincelada del agua: trazos tumbados a tres tamaños, que inclinan la superficie
- vec2 w=mat2(.853,.523,-.523,.853)*vW.xz;w+=1.3*vec2(vn(vW.xz*.21+uT*.07),vn(vW.zx*.19-uT*.06));float cer=1.-smoothstep(14.,70.,D),med=smoothstep(8.,40.,D)*(1.-smoothstep(150.,420.,D)),lej=smoothstep(110.,360.,D)*(1.-smoothstep(1600.,4200.,D));
- vec4 t1=texture(uTex,vec3(w*vec2(.30,.13)+vec2(0.,uT*.011),10.)),t2=texture(uTex,vec3(w*vec2(.105,.040)+vec2(uT*.004,uT*.006),10.)),t3=texture(uTex,vec3(w*vec2(.013,.0071)+vec2(0.,uT*.0014),10.));
+ vec2 w=mat2(.853,.523,-.523,.853)*vOl+uWo,wx=dFdx(w),wy=dFdy(w);w+=1.3*vec2(vn(vW.xz*.21+uT*.07),vn(vW.zx*.19-uT*.06));float cer=1.-smoothstep(14.,70.,D),med=smoothstep(8.,40.,D)*(1.-smoothstep(150.,420.,D)),lej=smoothstep(110.,360.,D)*(1.-smoothstep(1600.,4200.,D));
+ vec4 t1=textureGrad(uTex,vec3(w*vec2(.30,.13)+vec2(0.,uT*.011),10.),wx*vec2(.30,.13),wy*vec2(.30,.13)),t2=textureGrad(uTex,vec3(w*vec2(.105,.040)+vec2(uT*.004,uT*.006),10.),wx*vec2(.105,.040),wy*vec2(.105,.040)),t3=textureGrad(uTex,vec3(w*vec2(.013,.0071)+vec2(0.,uT*.0014),10.),wx*vec2(.013,.0071),wy*vec2(.013,.0071));
  vec2 ps=(t1.rg-.5)*cer*.34+(t2.rg-.5)*(.16+med*.42)+(t3.rg-.5)*lej*.55;ps=mat2(.853,-.523,.523,.853)*ps*uTrazo;
  float to=(t1.a-.5)*cer*.9+(t2.a-.5)*(.35+med*.7)+(t3.a-.5)*lej*1.;
  // la racha riza el agua y la oscurece
@@ -60,7 +60,7 @@ diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 n
  // junto al casco: sombra de contacto y un cordón de espuma
  c*=mix(.42,1.,smoothstep(-.05,1.5,casco));esp=max(esp,smoothstep(.34,.05,casco+(vn(vW.xz*2.3+uT*.5)-.5)*.28)*.92);
  // espuma: encaje de burbujas que se deshace por los bordes
- float e1=texture(uTex,vec3(vW.xz*.16+ps*.1,11.)).r,e2=texture(uTex,vec3(vW.xz*.047+7.,11.)).a,e3=texture(uTex,vec3(vW.xz*.55,11.)).r;float pat=mix(e2*.62+e1*.38,e1*.55+e3*.45,cer);
+ float e1=texture(uTex,vec3(vOl*.16+ps*.1,11.)).r,e2=texture(uTex,vec3(vOl*.047+7.,11.)).a,e3=texture(uTex,vec3(vOl*.55,11.)).r;float pat=mix(e2*.62+e1*.38,e1*.55+e3*.45,cer);
  // rompiente: la cresta se vuelve blanca al llegar y deja encaje detrás
  esp=max(esp,smoothstep(.45,.95,vRo.x)*smoothstep(62.,30.,vRo.y));esp=max(esp,.55*smoothstep(46.,6.,vRo.y)*smoothstep(-20.,0.,vRo.y)*(.45+.55*vAb)*smoothstep(.35,.7,e2+vRo.x*.4));
  float or=smoothstep(6.5,1.5,abs(ct-3.-3.2*sin(uT*.45+vn(vW.xz/22.)*5.)))*.95;esp=max(esp,or*(1.-smoothstep(900.,2600.,D)));
