@@ -34,6 +34,8 @@ if __name__=='__main__':
             foto('monton',.6);print(e("SIGUE(1,0,.6,.2,3.2)"));foto('coge',.5);foto('lleva',7);e("window.CAM=null;0")
         if quiere('muelle'):
             e("VE('p0',.3,36,.35,.2,9)");espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).pz!==null&&QUIEN(1,1).z>38");foto('muelle',.3)
+        if 'bergantin' in q:
+            espera("F_(2).fase==='amarrado'&&F_(2).puerto===0&&F_(2).amarras.proa&&F_(2).amarras.popa",4000);e("VE('p0',.3,30,.1,.16,12)");foto('berg_muelle');espera("[0,1,2,3].some(k=>QUIEN(2,k).marco==='p0'&&QUIEN(2,k).pz!==null&&QUIEN(2,k).z>30)");e("VE('p0',-.6,38,.5,.2,8)");foto('berg_carga',.3);e("MIO(2);VE('f2',F_(2).F.DENTRO.x,F_(2).F.DENTRO.z,.6,.3,7)");foto('berg_abordo');espera("F_(2).fase==='mar'");foto('berg_sale',20)
         if 'carga' in q:
             espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).carga!==null&&QUIEN(1,1).anim==='andar'&&QUIEN(1,1).z>20")
             for i,an in enumerate((1.57,1.57,1.57,.5,2.6)):e(f"SIGUE(1,1,{an},.12,3.1,1.0)");foto(f'carga{i}',.05)
