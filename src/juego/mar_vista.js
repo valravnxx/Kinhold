@@ -1,5 +1,5 @@
 // Kinhold 2 — el mar dibujado: una rejilla que se hace más gruesa con la distancia, movida por las olas de src/logica/mar.js.
-import * as THREE from 'three'; import { N } from '../logica/mar.js'; import { PU, GLSL } from './pintura.js'; import { MUNDO } from '../logica/costa.js'; import { ABRIGO } from '../logica/puertos.js'; import { VISTA } from './vista_barcos.js';
+import * as THREE from 'three'; import { N } from '../logica/mar.js'; import { PU, GLSL, MODO } from './pintura.js'; import { MUNDO } from '../logica/costa.js'; import { ABRIGO } from '../logica/puertos.js'; import { VISTA } from './vista_barcos.js';
 const MAXB = 4;
 function rejilla(M, niveles, s0) {
   const pos = [], idx = []; let s = s0;
@@ -68,7 +68,7 @@ diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 n
  vec3 bl=mix(vec3(.80,.86,.84),vec3(1.),.5+.5*pat)*(cSol*.34*mix(.3,1.,sol)*(.6+.6*max(dot(n0,uSol),0.))+cCielo*.55);
  esp=max(esp,0.);c=mix(c,mix(cClaro,bl,.5),fv*.45);c=mix(c,bl,f*.94);
  for(int i=0;i<6;i++){vec3 q=uFar[i].xyz-vW;float d=length(q);c+=vec3(1.,.55,.2)*uFar[i].w*pow(max(dot(R,q/d),0.),60.)*1.2/(1.+d*.05);}
- gl_FragColor=vec4(aire(c,D,-V),1.);}`).replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','').replace('#include <fog_fragment>',''); };
+ gl_FragColor=vec4(aire(c,D,-V),1.);}`).replace('#include <tonemapping_fragment>','').replace('#include <colorspace_fragment>','').replace('#include <fog_fragment>',''); if (MODO.simple) s.fragmentShader = '#define SIMPLE\n' + s.fragmentShader; };
   const m = new THREE.Mesh(rejilla(malla, 9, .5), mat); m.frustumCulled = false; m.receiveShadow = true; escena.add(m);
   const sube = (t, f) => { const d = t.image.data; if (flota) for (let q = 0; q < N * N; q++) f(d, q * 4, q, v => v); else for (let q = 0; q < N * N; q++) f(d, q * 4, q, H); t.needsUpdate = true; };
   // gotas de espuma que van a la estela: nacen en la proa y en la popa, se abren hacia los lados

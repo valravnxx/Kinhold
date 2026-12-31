@@ -4,7 +4,7 @@ const lee = () => { try { return localStorage.getItem('idioma'); } catch { retur
 export const LENGUA = g === 'en' || g === 'es' ? g : /^(es|ca|gl|eu)/i.test(navigator.language || '') ? 'es' : 'en';
 export const cambia = () => { const l = LENGUA === 'es' ? 'en' : 'es'; try { localStorage.setItem('idioma', l); } catch {} const u = new URL(location.href); if (u.searchParams.has('idioma')) u.searchParams.set('idioma', l); location.replace(u.href); };
 const T = {
-  'Ese punto queda fuera de la carta.': 'That point is off the chart.', 'Acercar la carta': 'Zoom in', 'Alejar la carta': 'Zoom out',
+  'Ese punto queda fuera de la carta.': 'That point is off the chart.', 'Mínima': 'Lowest', 'El juego va justo en este aparato. En los ajustes puedes bajar la calidad.': 'The game is struggling on this device. You can lower the quality in the settings.', 'Acercar la carta': 'Zoom in', 'Alejar la carta': 'Zoom out',
   'Hay carga en el suelo: recógela': 'There\'s cargo on the ground: pick it up', 'Queda carga en el suelo, en tierra': 'There\'s cargo on the ground, ashore',
   'Queda un bulto en tierra': 'One piece left ashore',
   'Queda un bulto en la bodega': 'One piece left in the hold',

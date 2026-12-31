@@ -13,7 +13,7 @@ const orla = n => { const l = []; for (let k = 0; k < n; k++) l.push(k); for (le
 const I8 = rejilla(65, 1), I16 = rejilla(65, 2), I32 = rejilla(F, 1), I64 = rejilla(F, 2), O65 = orla(65), O17 = orla(F);
 export function crearTierra({ mapa, pide, plantas, puertos, cal }) {
   const u = new Uint8Array(mapa), n = new Uint32Array(mapa.slice(0, 4))[0], tes = [], por = new Map(), g = new THREE.Group(), H = suma(u, n, F, 4 + 2 * n), D = u.subarray(4 + 2 * n + n * F * F * 2);
-  const A = { baja: { fina: 750, media: 1500, lejos: 11000, flora: 420, cuanto: .5 }, media: { fina: 1100, media: 2200, lejos: 14000, flora: 700, cuanto: .75 }, alta: { fina: 1400, media: 2800, lejos: 16500, flora: 950, cuanto: 1 }, ultra: { fina: 1900, media: 3600, lejos: 16500, flora: 1200, cuanto: 1 } }[cal];
+  const A = { minima: { fina: 350, media: 1000, lejos: 9000, flora: 420, cuanto: .45 }, baja: { fina: 600, media: 1400, lejos: 11000, flora: 650, cuanto: .7 }, media: { fina: 1100, media: 2200, lejos: 14000, flora: 700, cuanto: .75 }, alta: { fina: 1400, media: 2800, lejos: 16500, flora: 950, cuanto: 1 }, ultra: { fina: 1900, media: 3600, lejos: 16500, flora: 1200, cuanto: 1 } }[cal];
   for (let t = 0; t < n; t++) { const i = u[4 + 2 * t], j = u[5 + 2 * t], q = { t, i, j, x: MUNDO.x0 + i * T, z: MUNDO.z0 + j * T, est: 0 }; tes.push(q); por.set(j * 256 + i, q); }
   const mat = pinta(new THREE.MeshLambertMaterial(), { tierra: 1 }), hojas = new Map();
   // en los puertos manda su propio terreno: aquí se hunde lo que tapa
