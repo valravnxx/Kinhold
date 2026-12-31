@@ -3,14 +3,28 @@
 import * as THREE from 'three'; import { RACHA_GLSL } from '../logica/rachas.js';
 // la penumbra de three va punteada; aquí se quiere lisa
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', '.21');
+const V4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const PU = {   // lo que comparten todos los materiales
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
-  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCasaI: { value: new THREE.Matrix4() }, uCasaC: { value: new THREE.Vector4() }, uCasaD: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
+  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCasaI: { value: new THREE.Matrix4() }, uCasaC: { value: new THREE.Vector4() }, uCasaD: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) },
+  // los vanos: puertas, ventanas y escotillas por las que entra (o sale) la luz. uV0 centro y fuerza, uV1 ancho, uV2 alto, uV3 hacia dónde va y si es ventana con travesaños
+  uV0: { value: V4(6) }, uV1: { value: V4(6) }, uV2: { value: V4(6) }, uV3: { value: V4(6) }, uVN: { value: 0 }, cVano: { value: new THREE.Color() }, uInt: { value: 0 }, uPe: { value: V4(4) }, uPN: { value: 0 }, uTel: { value: 1 } };
+export const VANO = `
+uniform vec4 uV0[6],uV1[6],uV2[6],uV3[6];uniform int uVN;uniform vec3 cVano;
+// cuánta luz del vano i llega a p: se sigue la luz hacia atrás hasta el hueco. El borde nace nítido y se ablanda con la distancia
+float vano(int i,vec3 p){vec3 q=p-uV0[i].xyz,d=uV3[i].xyz,nr=cross(uV1[i].xyz,uV2[i].xyz);float dn=dot(d,nr),t=dot(q,nr)/dn;if(t<0.)return 0.;vec3 h=q-d*t;float a=dot(h,uV1[i].xyz),b=dot(h,uV2[i].xyz),s=.035+t*.075;
+ float m=smoothstep(uV1[i].w+s,uV1[i].w-s,abs(a))*smoothstep(uV2[i].w+s,uV2[i].w-s,abs(b));
+ if(m>0.&&uV3[i].w>.5){float g=.022+t*.03,k=clamp(.022/g*1.35,0.,1.);vec2 e=abs(vec2(a,mod(b/uV2[i].w*1.5+3.,1.)-.5));e.y=(.5-e.y)*uV2[i].w/1.5;m*=1.-k*.85*max(1.-smoothstep(.012,.012+g,e.x),1.-smoothstep(.010,.010+g,e.y));}
+ return m*uV0[i].w*exp(-t*.13);}
+`;
 // las calidades bajas: el ruido sale de una textura en vez de calcularse, no hay sombra de nubes y el bucle de luces es corto
 export const MODO = { simple: false }; const SIMPLE = f => MODO.simple ? '#define SIMPLE\n' + f : f;
 const RUIDO = (() => { let h = 9; const d = new Uint8Array(65536).map(() => (h = Math.imul(h ^ h >>> 15, 1 | h) + 0x6D2B79F5 | 0, (h ^ h >>> 13) & 255)), t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(); PU.uRu = { value: RUIDO };
 export const GLSL = `uniform sampler2D uRu;
 uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
+#ifndef SIMPLE
+${VANO}
+#endif
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 #ifdef SIMPLE
 float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(uRu,(i+f+.5)/256.).r;}
@@ -29,18 +43,39 @@ vec3 cieloLiso(vec3 d){float e=max(d.y,0.);vec3 c=mix(cBajo,cAlto,pow(smoothstep
 `;
 // tipos: 0 madera, 1 pintada, 2 hierro, 3 cabo, 4 lona, 5 cal, 6 teja, 7 piedra, 8 arena, 9 hoja, 10 bronce, 11 vidrio, 12 luz, 13 liso
 const LUZ = `
-uniform float uSub;
+uniform float uSub,uInt;
+#ifndef SIMPLE
+uniform vec4 uPe[4];uniform int uPN;
+// sombra blanda de la gente ante un farol: apretada junto a los pies y cada vez más ancha
+float sombraGente(vec3 P,vec3 L){float s=1.;for(int k=0;k<uPN;k++){vec3 C=uPe[k].xyz;vec2 A=P.xz-C.xz,d=L.xz-P.xz;float dd=max(dot(d,d),1e-3),t=clamp(-dot(A,d)/dd,0.,1.),u=length(A+d*t),y=mix(P.y,L.y,t)-C.y,w=t*sqrt(dd),pe=.05+w*.22;
+ s*=1.-uPe[k].w*smoothstep(.20+pe,.20-pe*.8,u)*smoothstep(1.78+pe*.6,1.62-pe,y)*smoothstep(-.25,.05,y)*smoothstep(.24,.40,length(A))*(1.-smoothstep(1.6,4.5,w));}return s;}
+float pies(vec3 P,vec3 n){float s=1.;for(int k=0;k<uPN;k++){vec2 A=P.xz-uPe[k].xz;s-=.42*uPe[k].w*exp(-dot(A,A)*9.)*smoothstep(.25,.02,abs(P.y-uPe[k].y));}return mix(1.,max(s,.4),smoothstep(.4,.8,n.y));}
+#endif
 vec3 luzPintada(vec3 alb,vec3 n,vec3 v,float sol,float ao,float brillo,float pule,float trans,vec3 P,float den){
- sol*=nube(P);float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35);
+ sol*=nube(P);
+#ifndef SIMPLE
+if(uPN>0)ao*=pies(P,n);
+#endif
+float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35);
  // el hueco no se va a negro: se carga de color, como una veladura
  vec3 hondo=pow(max(alb,vec3(1e-4)),vec3(1.+.55*(1.-ao)));
  vec3 amb=mix(cRebote,cCielo,smoothstep(-.7,.8,n.y));amb*=mix(vec3(.30,.22,.20),vec3(1.),pow(ao,1.25));
  amb*=mix(vec3(1.),vec3(.95,.80,.66),den); // bajo cubierta el cielo entra solo por las escotillas
+ amb*=mix(vec3(1.),vec3(.66,.62,.64),uInt);
  vec3 c=alb*cSol*l*sol+hondo*amb;
  c+=alb*cSol*trans*max(-nl,0.)*sol*vec3(1.05,.86,.60)+alb*cSol*trans*.16*sol;
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
  float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
- for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q);c+=alb*vec3(1.,.52,.18)*uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);}
+ for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q),k=uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);
+#ifndef SIMPLE
+if(uPN>0&&k>.015)k*=mix(1.,sombraGente(P,uFar[i].xyz),.95);
+#endif
+c+=alb*vec3(1.,.52,.18)*k;}
+#ifndef SIMPLE
+ // lo que entra por los vanos: la mancha de luz, la claridad del hueco y el rebote de la mancha
+ for(int i=0;i<uVN;i++){float w=uV0[i].w,ar=uV1[i].w*uV2[i].w*4.;vec3 d=uV3[i].xyz,q=uV0[i].xyz-P,b=uV0[i].xyz+d*(uV2[i].w*1.1+1.1)-P;float m=vano(i,P);c+=alb*cVano*m*(max(dot(n,-d),0.)*1.15+.10);
+  float dq=dot(q,q),db=dot(b,b);c+=alb*cVano*w*ar*ao*(.17*max(dot(n,q/sqrt(dq))*.75+.25,0.)*smoothstep(-.2,.5,-dot(q,d))/(.5+dq*.42)+.050*vec3(1.05,.92,.74)*max(dot(n,b/sqrt(db))*.6+.4,0.)/(.6+db*.5));}
+#endif
  return c;}
 `;
 // Convierte un material Lambert en pintura. que: { trazos: usa uv+uv1 de las piezas, terreno, mapa, clase propia… }
