@@ -152,8 +152,8 @@ export function crearCielo() {
   const m = new THREE.ShaderMaterial({ uniforms: PU, defines: MODO.simple ? { SIMPLE: 1 } : {}, side: THREE.BackSide, depthWrite: false, depthTest: true, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: `varying vec3 d;${GLSL}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.;a*=.5;}return s/.97;}
 float den(vec2 p){float b=vn(p*vec2(.55,.9)+3.),c=fb(p*1.5);float cel=0.;return smoothstep(.0,1.,(b*.62+c*.62-mix(.60,.36,uGris))*2.7);}
-// nubes de cúmulo: base plana y bultos, con la luz de un lado
-vec2 cumulo(vec2 q,float s){float w=floor(q.x),m=0.,l=0.;for(int k=-1;k<=1;k++){float c=w+float(k),a=h21(vec2(mod(c,s),s));if(a<mix(.30,.0,uGris))continue;float cx=c+.25+.5*h21(vec2(mod(c,s),s+1.)),g=.38+.75*h21(vec2(mod(c,s),s+2.)),by=.10+.35*h21(vec2(mod(c,s),s+3.));for(int i=0;i<9;i++){float f=float(i),u=(f/8.-.5)*2.;vec2 b=vec2(cx+u*g*.62+(h21(vec2(f,c))-.5)*.08,by+(1.-u*u)*g*(.10+.44*h21(vec2(f*3.1,c+s))));float r=g*(.10+.20*(1.-u*u)*(.5+.7*h21(vec2(c,f))));vec2 e=(q-b)/r;float d=length(e)+(fb(q*9.+f)-.5)*.75;float v=smoothstep(1.,.72,d)*smoothstep(by-.035,by+.045,q.y+(fb(q*5.)-.5)*.10);if(v>.002){vec3 no=normalize(vec3(e,sqrt(max(.05,1.-dot(e,e)))));float li=clamp(dot(no,normalize(vec3(-.55,.62,.45)))*.62+.42+(fb(q*14.+f*3.)-.5)*.34,0.,1.)*mix(.62,1.,smoothstep(by,by+g*.42,q.y));l=mix(l,li,v);m=max(m,v);}}}return vec2(m,l);}
+// nubes de cúmulo: base plana y bultos, con la luz de un lado. Todo lo que se sortea sale de cm, el número de nube dando la vuelta: si no, el cielo se cose a la vista donde se cierra el giro
+vec2 cumulo(vec2 q,float s){float w=floor(q.x),m=0.,l=0.;for(int k=-1;k<=1;k++){float c=w+float(k),cm=mod(c,s),a=h21(vec2(cm,s));vec2 Q=vec2(q.x-c+cm,q.y);if(a<mix(.30,.0,uGris))continue;float cx=c+.25+.5*h21(vec2(cm,s+1.)),g=.38+.75*h21(vec2(cm,s+2.)),by=.10+.35*h21(vec2(cm,s+3.));for(int i=0;i<9;i++){float f=float(i),u=(f/8.-.5)*2.;vec2 b=vec2(cx+u*g*.62+(h21(vec2(f,cm))-.5)*.08,by+(1.-u*u)*g*(.10+.44*h21(vec2(f*3.1,cm+s))));float r=g*(.10+.20*(1.-u*u)*(.5+.7*h21(vec2(cm,f))));vec2 e=(q-b)/r;float d=length(e)+(fb(Q*9.+f)-.5)*.75;float v=smoothstep(1.,.72,d)*smoothstep(by-.035,by+.045,q.y+(fb(Q*5.)-.5)*.10);if(v>.002){vec3 no=normalize(vec3(e,sqrt(max(.05,1.-dot(e,e)))));float li=clamp(dot(no,normalize(vec3(-.55,.62,.45)))*.62+.42+(fb(Q*14.+f*3.)-.5)*.34,0.,1.)*mix(.62,1.,smoothstep(by,by+g*.42,q.y));l=mix(l,li,v);m=max(m,v);}}}return vec2(m,l);}
 void main(){vec3 n=normalize(d);float e=n.y,az=atan(n.x,-n.z);vec3 c=cieloLiso(n);
  // pinceladas del azul
  vec4 t=texture(uTex,vec3(az*1.11408+e*.5,e*2.3,10.));c*=mix(1.,.91+.18*t.a,uTrazo*smoothstep(.02,.2,e));
@@ -162,7 +162,7 @@ void main(){vec3 n=normalize(d);float e=n.y,az=atan(n.x,-n.z);vec3 c=cieloLiso(n
  vec3 sA=mix(cPanza,cNube,smoothstep(.12,.92,a.y)),sB=mix(cPanza,cNube,smoothstep(.15,.85,b.y));float br=(.80+.40*texture(uTex,vec3(az*2.5465-e,e*4.6,10.)).a);sA=mix(sA,cBajo,.34);sB*=mix(1.,br,.7*uTrazo);sB+=cSol*.05*pow(b.y,3.);
  c=mix(c,sA,a.x*.9);c=mix(c,sB,b.x*.97);
  float ds=dot(n,uSol);c+=cSol*smoothstep(.99955,.99985,ds)*3.*(1.-b.x)*(1.-uGris);
- if(uNoche>.4){vec2 g=vec2(az*70.,e*70.),i=floor(g);c+=step(.972,h21(i))*smoothstep(.13,.04,length(fract(g)-.5))*.9*smoothstep(.03,.25,e)*(1.-b.x)*(1.-a.x);}
+ if(uNoche>.4){vec2 g=vec2(az*70.0282,e*70.),i=floor(g);i.x=mod(i.x,440.);c+=step(.972,h21(i))*smoothstep(.13,.04,length(fract(g)-.5))*.9*smoothstep(.03,.25,e)*(1.-b.x)*(1.-a.x);}
  c=mix(c,cAire*mix(.8,1.,smoothstep(.0,.5,e)),uLluvia*mix(.92,.45,smoothstep(.0,.55,e)));if(e<0.)c=mix(cBajo,cAire,.7);gl_FragColor=vec4(c,1.);}` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), m); o.frustumCulled = false; o.renderOrder = 5; return o;
 }

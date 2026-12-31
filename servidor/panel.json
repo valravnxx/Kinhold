@@ -1,0 +1,4 @@
+{
+ "nota": "Huella sha256 de la clave del panel de solicitudes. La clave nunca se escribe aquí: se crea en docs/panel/ y solo la tiene valravnx. Vacía, el panel está cerrado.",
+ "huella": ""
+}
