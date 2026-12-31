@@ -7,7 +7,7 @@ const lee = k => { try { return localStorage.getItem(k); } catch { return null; 
 // ---- idioma: el español está en la página; aquí, el inglés
 const EN = {
   salto: 'Skip to the access request', cerrada: 'Closed beta', n1: 'The voyage', n2: 'The ships', n3: 'The town', n4: 'What’s in', pedir: 'Request access', secciones: 'Sections', pie: 'Footer', flota: 'The ships',
-  sub: 'Open sea', que: 'An online sailing game set around 1710, played in your browser. Sign on, do your share of the work and get paid when you make port.', cerrada2: 'We’re in closed beta.', soloinv: 'You need an invitation to get in.', pedir2: 'Request beta access', tengo: 'I have an invitation',
+  sub: 'Open sea', que: 'An online sailing game set around 1710, played in your browser. Sign on, do your share of the work and get paid when you make port.', cerrada2: 'We’re in closed beta.', soloinv: 'You need an invitation to get in.', pedir2: 'Request beta access', jugar: 'Play',
   legenda: 'Change the hour', alba: 'Dawn', dia: 'Day', tarde: 'Dusk', noche: 'Night',
   i1: 'The ship is really sailing, and you’re walking its deck.', i2: 'You climb down from the deck to the hold with no loading screens, and the ship never stops moving. The sails you see in the distance are ships bound for somewhere, and everyone at sea sees the same wave at the same moment.',
   at: 'The sloop crossing a storm',
