@@ -3,7 +3,7 @@ import re,os,tempfile;src=open('pruebas/pareja.py').read();exec(src[:src.index("
 JS=[]
 try:
   with sync_playwright() as p:
-    a=J(p,'Valravn',False);JS.append(a);b=J(p,'Yara',False);JS.append(b);[(j.ve(.1,27.3),j.boton('Mirar el tablón'),j.g.locator('.hoja .coge').first.click(),j.g.wait_for_timeout(700)) for j in(a,b)]
+    a=J(p,'Valravn',False);JS.append(a);b=J(p,'Yara',False);JS.append(b);[([j.ve(*q,.5) for q in((.1,-1),(-3.4,-8.4),(-4.3,-10))],j.boton('Mirar el tablón'),j.g.locator('.hoja .coge').first.click(),j.g.wait_for_timeout(700)) for j in(a,b)]
     fase=lambda e,i:next(x for x in e['naves'] if x['id']==i)['fase'];espera(lambda e:fase(e,'n1')=='amarrado' and fase(e,'n2')=='amarrado',150,'dos amarrados')
     a.ve(-.2,36);b.ve(.6,37.5);a.e("K.C.a=K.C.da=Math.PI+.5;K.C.d=4");b.e("K.C.a=K.C.da=Math.PI-.2;K.C.d=4");a.e("window.CAM=(P,O,up,k)=>{k.local(k.pv[0],3,15,78,P);k.local(k.pv[0],0,2,44,O)};0");b.e("window.CAM=(P,O,up,k)=>{k.local(k.pv[0],1.2,3.6,42.5,P);k.local(k.pv[0],-4,2.2,50,O)};0");a.g.wait_for_timeout(400);foto('dosbarcos')
     a.e("window.CAM=(P,O,up,k)=>{k.local(k.pv[0],-.6,3.4,32.8,P);k.local(k.pv[0],.3,2.9,37.5,O)};0");b.e("window.CAM=(P,O,up,k)=>{k.local(k.pv[0],.4,3.3,44.2,P);k.local(k.pv[0],-1.4,2.2,40.5,O)};0");a.g.wait_for_timeout(300);foto('camisas');b.e("window.CAM=null")

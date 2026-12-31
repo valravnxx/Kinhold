@@ -1,6 +1,6 @@
 // Kinhold 2 — un barril suelto (lógica pura): se lanza, bota, rueda con el barco, se cae al agua y tumba a quien no lo ve venir.
 // Cada barril va en las medidas del suelo en que está (p0, p1 o el barco), como la gente. Lo lleva el servidor.
-import { anda, cubiertaY, cubiertaAncho, sueloY, YP, NIVELES } from './barco.js'; import { andaTierra, sueloTierra, PUERTOS, YM } from './puertos.js';
+import { anda, cubiertaY, cubiertaAncho, sueloY, YP, NIVELES } from './barco.js'; import { andaTierra, sueloTierra, PUERTOS, YM } from './puertos.js'; import { empuja } from './pueblo.js';
 export const RB = .19, MANO = 1.05, HUNDE = .04, G = 9.8, BORDA = .86, ESPERA = 11;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), HUECO = (x, z) => Math.abs(x) < .60 && z > -2.2 && z < -.1;
 // lo que sale de las manos según la fuerza (0 a 1) y a cuánto cae en llano
@@ -28,7 +28,7 @@ export class Barril {
       this.vy -= G * dt; this.y += this.vy * dt; let x = this.x + this.vx * dt, z = this.z + this.vz * dt;
       if (tierra) { this.x = x; this.z = z; const muelle = z > -1.75 ? Math.abs(x) < 2.14 && z < 69.5 : true;
         if (!muelle && at) { const [u, w] = deNave(n.A, x, z), W = cubiertaAncho(w); if (Math.abs(w) < 7.4 && Math.abs(u) < W + .12) { const y = this.y + HUNDE; if (y > cubiertaY(u, w) + BORDA || Math.abs(w + 2.55) < .55 || Math.abs(u) < W - .5) this.alBarco(n); else { this.x -= this.vx * dt; this.vx *= -.2; this.vz *= .5; } } }
-        if (this.s[0] === 'p') { if (muelle && this.y <= YM) return this.bota(YM); if (this.y < 0) { this.agua(h); return 'agua'; } return null; } x = this.x; z = this.z; }
+        if (this.s[0] === 'p') { const P = PUERTOS[+this.s.slice(1)]; let su = YM; /* en el pueblo hay cuestas, pisos y paredes */ if (P.pueblo && z < -1.75) { const q = { x, z, y: this.y - YM }; empuja(q); if (Math.hypot(q.x - x, q.z - z) > 1e-4) { this.choca(q.x, q.z, 0, .25); } su = sueloTierra({ x: this.x, z: this.z, y: this.y }, P); } if (muelle && su > .1 && this.y <= su) return this.bota(su); if (this.y < 0) { this.agua(h); return 'agua'; } return null; } x = this.x; z = this.z; }
       if (this.nivel === 'cubierta') { const W = cubiertaAncho(z); if (Math.abs(x) > W || Math.abs(z) > 7.6) { if (this.y > cubiertaY(this.x, this.z) + BORDA || Math.abs(x) > W + .3 || Math.abs(z) > 7.8) { this.x = x; this.z = z; if (n.fase === 'amarrado' || n.fase === 'arrima') this.alPuerto(n); else if (this.y < .4) { this.agua(h); return 'agua'; } return null; } this.vx *= -.35; this.vz *= .8; x = this.x; z = this.z; }
         this.x = x; this.z = z; const y = cubiertaY(x, z); if (HUECO(x, z) && this.y < y + .1) { this.nivel = 'escala'; this.x = lim(x, -.28, .28); this.z = Math.max(-2.1, z); this.e = 'rueda'; this.vx *= .2; this.vz = Math.max(1.2, this.vz); return null; } if (this.y <= y) return this.bota(y); return null; }
       const q = anda({ x: this.x, z: this.z, nivel: this.nivel }, x - this.x, z - this.z); this.choca(q.x, q.z, dt); this.nivel = q.nivel; this.y = Math.min(this.y, YP + 1.5); const y = this.piso(); return this.y <= y ? this.bota(y) : null; }

@@ -50,34 +50,27 @@ try:
     b.e("K.C.a=K.C.da=.2");a.g.wait_for_timeout(700);foto('juntos')
     # el aspecto: cada uno ve al otro como se ha vestido, y si se cambia, también
     b.e("K.vest.abre();0");b.g.wait_for_timeout(400);b.g.locator('#vhuecos button',has_text='Pelo').click();b.g.locator('#vprendas button',has_text='Trenza').click();b.g.wait_for_timeout(1500);b.foto('vestidor');b.g.locator('#vhuecos button',has_text='Camisa').click();b.g.locator('#vprendas button',has_text='por fuera').click();b.g.locator('#vcolores button').nth(2).click();b.g.wait_for_timeout(1200);b.foto('camisa');b.g.locator('#vlisto').click();b.g.wait_for_timeout(1500)
-    lo=b.e("K.yoV.aspecto.join()");ve=a.e("(p=>p.v.aspecto.join()+'|'+p.v.peinado)([...K.co.gente.values()].find(p=>p.id!==K.co.yo))");assert ve==lo+'|trenza' and lo.startswith('7,') and ',1,2,' in lo,(lo,ve);print('aspecto',lo,'visto por el otro',ve)
+    lo=b.e("K.yoV.aspecto.join()");ve=a.e("(p=>p.v.aspecto.join()+'|'+p.v.peinado)([...K.co.gente.values()].find(p=>p.id!==K.co.yo&&p.id[0]==='j'))");assert ve==lo+'|trenza' and lo.startswith('7,') and ',1,2,' in lo,(lo,ve);print('aspecto',lo,'visto por el otro',ve)
     # hablar
     a.g.keyboard.press('Enter');a.g.fill('#ctexto','¿Te vienes a la otra isla?');a.g.keyboard.press('Enter');b.g.locator('#bhabla').click();b.foto('hablar');b.g.locator('#rapidas button',has_text='¡Hola!').first.click();a.g.wait_for_timeout(700)
     assert a.e("Object.values(K.charla.bocas).length")==2 and b.e("Object.values(K.charla.bocas).length")==2,(a.e("K.charla.bocas"),b.e("K.charla.bocas"));a.ve(-.2,27,espera=False);b.ve(.9,30);a.llega();a.e("K.C.a=K.C.da=.4;K.C.d=4");b.e("K.C.a=K.C.da=Math.PI+.3;K.C.d=4");b.g.wait_for_timeout(500)
     b.g.locator('#bhabla').click();b.g.locator('#rapidas button',has_text='Saludar').click();b.g.locator('#bhabla').click();b.g.fill('#ctexto','Claro. ¿Llevamos algo?');b.g.locator('#charla button[type=submit]').click();b.g.wait_for_timeout(700);foto('charla')
-    a.ve(.1,27.3);a.boton('Mirar el tablón');a.foto('tablon');a.g.locator('.hoja',has_text='Cuatro barriles').locator('.coge').click();a.g.wait_for_timeout(900);assert a.e('!!K.co.mia')
-    b.ve(.4,28.3);b.boton('Mirar el tablón');b.foto('tablon2');b.g.locator('.hoja',has_text='Ya va Valravn').locator('.coge').click();b.g.wait_for_timeout(900);a.g.locator('#btareas').click();a.g.wait_for_timeout(300);foto('tareas');a.g.locator('#tcierra').click();b.ve(.6,40.5);a.ve(-.8,33);a.g.wait_for_timeout(5000);foto('viene');espera(lambda e:nv(e)['fase']=='amarrado',80,'amarrado')
-    b.ve(1.0,45.45);print(b.acc())
-    # barriles: dos cada uno
-    for i in range(2):
-        if i==1:
-            # al vuelo: uno lo lanza desde el muelle y el otro, quieto y de cara, lo caza en cubierta
-            a.ve(-.35,41.2);a.boton('Coger un barril');a.ve(1.6,49.2,.12);b.ve(1.0,45.45);b.boton('Subir');b.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);b.ve(-1.05,.2);b.ve(-.75,1.0,.12);b.e("K.girado(-Math.PI/2);0");a.e("K.C.a=K.C.da=Math.PI/2;0");time.sleep(1.2)
-            a.g.keyboard.down('KeyF');a.g.wait_for_function("document.querySelector('#fuerza i').style.width.replace('%','')>=48",timeout=9000);a.foto('apunta');a.g.keyboard.up('KeyF');time.sleep(2.2);foto('al_vuelo');print('lanzado:',b.e('K.cargado'),nv(est())['encargo'],b.e("K.act.sue.length"));assert b.e('K.cargado'),'no lo caza'
-            b.ve(-1.05,.2);b.ve(-1.05,-2.95,.12);b.ve(0,-2.9,.15);b.ve(0,.3);b.ve(.72,.4);b.boton('Estibar');b.ve(0,.3);b.ve(0,-2.9,.15);b.ve(-1.05,-2.95,.12)
-            a.ve(-.35,41.2);a.boton('Coger un barril');a.ve(1.0,45.45);a.boton('Subir');a.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);a.ve(-1.05,-2.95,.12);a.ve(0,-2.9,.15);a.ve(0,.3);a.ve(.72,.4);a.boton('Estibar');break
-        for j in(a,b):j.ve(-.35,41.2 if j is a else 42.2,espera=False)
-        a.llega();a.boton('Coger un barril');b.llega();b.boton('Coger un barril')
-        a.ve(1.0,45.45);a.boton('Subir');b.ve(1.0,45.45);
-        if i==0:b.g.wait_for_timeout(500);foto('carga')
-        b.boton('Subir');a.g.wait_for_timeout(1600)
-        if i==0:foto('pasarela')
-        for j in(a,b):
-            j.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);j.ve(-1.05,-2.95,.12);j.ve(0,-2.9,.15);j.ve(0,.3);j.ve(.72,.4)
-            if i==0 and j is a:foto('bodega')
-            j.boton('Estibar')
-            if i==0 or j is b:j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12)
-            if i==0:j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000)
+    # el tablón está ante la capitanía: hasta allí a pie, y de allí al almacén
+    PLAZA=[(.1,-1),(-3.2,-8.4)];ALM=[(-6,-7),(-14,-10.2),(-28.4,-9.9),(-31.4,-9.8)];VUELTA=[(-31.4,-9.8),(-28.4,-9.9),(-14,-10.2),(-6,-7),(.1,-1),(.2,20),(.2,42)]
+    def van(j,l,tol=.45):
+        for q in l:j.ve(*q,tol,tope=150)
+    van(a,PLAZA);a.ve(-4.2,-10.0);a.boton('Mirar el tablón');a.foto('tablon');a.g.locator('.hoja',has_text='Cuatro bultos').locator('.coge').click();a.g.wait_for_timeout(900);assert a.e('!!K.co.mia')
+    van(b,PLAZA);b.ve(-4.9,-9.9);b.boton('Mirar el tablón');b.foto('tablon2');b.g.locator('.hoja',has_text='Ya va Valravn').locator('.coge').click();b.g.wait_for_timeout(900);a.g.locator('#btareas').click();a.g.wait_for_timeout(300);foto('tareas');a.g.locator('#tcierra').click()
+    van(a,ALM);a.ve(-32.0,-11.1);van(b,ALM);b.ve(-31.2,-11.6,.35);foto('almacen');a.boton('Coger');b.boton('Coger');a.g.wait_for_timeout(500);foto('cogen');assert a.e('K.cargado')and b.e('K.cargado')
+    van(b,VUELTA[:4]);foto('por_la_plaza');van(b,VUELTA[4:]);espera(lambda e:nv(e)['fase']=='amarrado',80,'amarrado');van(a,VUELTA)
+    b.ve(1.0,45.45);b.boton('Subir');b.g.wait_for_timeout(1500);foto('pasarela');b.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);b.ve(-1.05,-2.95,.12);b.ve(0,-2.9,.15);b.ve(0,.3);b.ve(.72,.4);foto('bodega');b.boton('Estibar');b.ve(0,.3);b.ve(0,-2.9,.15);b.ve(-1.05,-2.95,.12)
+    # al vuelo: uno lo lanza desde el muelle y el otro, quieto y de cara, lo caza en cubierta
+    a.ve(1.6,49.2,.12);b.ve(-1.05,.2);b.ve(-.75,1.0,.12);b.e("K.girado(-Math.PI/2);0");a.e("K.C.a=K.C.da=Math.PI/2;0");time.sleep(1.2)
+    a.g.keyboard.down('KeyF');a.g.wait_for_function("document.querySelector('#fuerza i').style.width.replace('%','')>=48",timeout=9000);a.foto('apunta');a.g.keyboard.up('KeyF');time.sleep(2.2);foto('al_vuelo');print('lanzado:',b.e('K.cargado'),nv(est())['encargo'],b.e("K.act.sue.length"));assert b.e('K.cargado'),'no lo caza'
+    b.ve(-1.05,.2);b.ve(-1.05,-2.95,.12);b.ve(0,-2.9,.15);b.ve(0,.3);b.ve(.72,.4);b.boton('Estibar');b.ve(0,.3);b.ve(0,-2.9,.15);b.ve(-1.05,-2.95,.12)
+    a.ve(1.0,45.45);a.boton('Subir');a.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000);a.ve(-1.05,-2.95,.12);a.ve(0,-2.9,.15);a.ve(0,.3);a.ve(.72,.4)
+    # lo demás lo ha llevado Anselmo
+    espera(lambda e:nv(e)['encargo']['bodega']==4,260,'la ayuda');foto('ayuda');print('ayudado:',nv(est())['encargo'])
     assert nv(est())['encargo']['bodega']==4;a.boton('Trincar');a.aros(12,5);a.g.locator('#rematar').click();a.g.wait_for_timeout(600);assert nv(est())['trinca']==3;print(a.meta(),'|',b.meta());foto('estibados')
     a.ve(0,.3);a.ve(0,-2.9,.15);a.ve(1.05,-3.4);a.ve(.78,-5.2,.3);a.boton('Mirar la carta');a.g.wait_for_timeout(300);a.foto('carta');a.g.locator('#ccierra').click();b.ve(-.98,2.8);b.ve(-1.2,4.6);b.ve(-1.0,6.5);a.ve(1.0,-6.6,.3);a.ve(-1.0,-6.95,.3)
     b.boton('Soltar la amarra de proa');b.aros(8,3);a.boton('Soltar la amarra de popa');a.aros(8,9);b.tira('cobra',en=3);a.tira('cobra');espera(lambda e:nv(e)['fase']=='sale',12,'sale');foto('sale')
@@ -86,7 +79,7 @@ try:
     a.e("window.GOB=()=>{const r=K.ruta.rumbo(K.S);let d=r===null?0:r-K.S.rumbo;d=Math.atan2(Math.sin(d),Math.cos(d));K.canaDedo=Math.round(Math.max(-1,Math.min(1,d*2-K.S.w*5))*20)/20}")
     # lo que se ve: el compañero no resbala por cubierta mientras el barco navega
     b.ve(.98,-2.9,.3);b.e("K.C.a=K.C.da=Math.PI-.3;K.C.d=5");b.g.wait_for_timeout(1500);foto('navegan');a.e("window.MU=[]");
-    for j in(a,b):j.e("window.MU=[];const f=K.cuadro;window.GOB2=setInterval(()=>{const o=[...K.co.gente.values()].find(p=>p.id!==K.co.yo),n=K.act;MU.push([K.red.hora(),n.b.x,n.b.z,n.b.rumbo,o.x,o.z,K.propio.e.y])},50)")
+    for j in(a,b):j.e("window.MU=[];const f=K.cuadro;window.GOB2=setInterval(()=>{const o=[...K.co.gente.values()].find(p=>p.id!==K.co.yo&&p.id[0]==='j'),n=K.act;MU.push([K.red.hora(),n.b.x,n.b.z,n.b.rumbo,o.x,o.z,K.propio.e.y])},50)")
     time.sleep(6);ma,mb=[sorted(j.e("(()=>{clearInterval(GOB2);return MU})()")) for j in(a,b)];ds=[];giros=[]
     for q in ma:
         r=min(mb,key=lambda w:abs(w[0]-q[0]))
@@ -123,13 +116,10 @@ try:
         b.g.wait_for_timeout(2300)
     espera(lambda e:nv(e)['fase']=='amarrado',60,'amarrado en D');a.g.wait_for_timeout(1500);foto('llegan');print(a.meta(),'|',b.meta());assert nv(est())['puerto']==1
     b.ve(-1.2,4.6);b.ve(-.98,2.8);a.ve(-.98,.4,.3)
-    for i in range(2):
-        for j in(b,a):
-            if j.e("K.miMarco()")=='p1':j.ve(1.0,45.45);j.boton('Subir');j.g.wait_for_function("K.miMarco()[0]=='n'&&!K.faena",timeout=9000)
-            j.ve(-1.05,-2.95,.12);j.ve(0,-2.95,.12);j.ve(0,.3);j.ve(.72,.4);j.boton('Coger un barril');j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12);j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000);j.ve(-.3,41.6)
-            if i==1:foto('entrega')
-            j.boton('Entregar')
-    a.g.wait_for_timeout(1500);foto('cobran');print([(g['nombre'],g['reales']) for g in est()['gente']]);assert sum(g['reales'] for g in est()['gente'])>=26*2+75,est()['gente'];[j.g.locator('#cocierra').click() for j in(a,b)];a.g.wait_for_timeout(2500);foto('despues')
+    for j in(b,a):
+        j.ve(-1.05,-2.95,.12);j.ve(0,-2.95,.12);j.ve(0,.3);j.ve(.72,.4);j.boton('Coger');j.ve(0,.3);j.ve(0,-2.9,.15);j.ve(-1.05,-2.95,.12);j.ve(-1.6,-2.55);j.boton('Bajar');j.g.wait_for_function("K.miMarco()[0]=='p'&&!K.faena",timeout=9000);van(j,[(.2,42),(.1,20),(.1,-1),(2,-2.9)]);j.ve(9.4 if j is b else 8.6,-4.6);foto('entrega');j.boton('Entregar')
+    espera(lambda e:not any(x['id']=='n1' and x.get('trabajo') for x in e['naves']),200,'la ayuda en Garza')
+    a.g.wait_for_timeout(1500);foto('cobran');print([(g['nombre'],g['reales']) for g in est()['gente']]);assert sum(g['reales'] for g in est()['gente'])>=26*2+60,est()['gente'];[j.g.locator('#cocierra').click() for j in(a,b)];a.g.wait_for_timeout(2500);foto('despues')
     # se corta la red y vuelve; y el servidor manda
     b.e("K.red.manda({tipo:'eco',t:0})");a.g.locator('#bgente').click();a.foto('gente');print('errores',a.g.errores[:4],b.g.errores[:4],f'{time.time()-T0:.0f} s')
 finally:sv.kill()
