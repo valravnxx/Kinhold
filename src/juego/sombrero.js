@@ -42,6 +42,8 @@ export function ata(T, geo, F, pelo, m) {
 export function embozada(T, barba, panuelo, hasta) {
   const NB = 60, A = lee(panuelo.attributes.position), J = panuelo.index.array, y0 = new Float32Array(NB).fill(9), y1 = new Float32Array(NB).fill(-9), b = (x, z) => ((Math.round((Math.atan2(x - CX, z - CZ) + PI2) % PI2 / PI2 * NB) % NB) + NB) % NB;
   for (let t = 0; t < hasta; t++) { const i = J[t] * 3, q = b(A[i], A[i + 2]); for (const k of [q, (q + 1) % NB, (q + NB - 1) % NB]) { y0[k] = Math.min(y0[k], A[i + 1]); y1[k] = Math.max(y1[k], A[i + 1]); } }
-  const P = lee(barba.attributes.position), I = barba.index.array, o = [], tapa = i => { const q = b(P[i * 3], P[i * 3 + 2]), y = P[i * 3 + 1]; return y > y0[q] + .006 && y < y1[q] - .002; };
+  const P = lee(barba.attributes.position), I = barba.index.array, o = [], tapa = i => { const q = b(P[i * 3], P[i * 3 + 2]), y = P[i * 3 + 1]; return y > y0[q] + .024 && y < y1[q] - .002 || (y >= y1[q] - .002 && y < y1[q] + .012); };
   for (let t = 0; t < I.length; t += 3) if (!(tapa(I[t]) || tapa(I[t + 1]) || tapa(I[t + 2]))) o.push(I[t], I[t + 1], I[t + 2]);
-  const r = new T.BufferGeometry(); for (const k in barba.attributes) r.setAttribute(k, barba.attributes[k]); r.setIndex(new T.BufferAttribute(new I.constructor(o), 1)); return r; }
+  // lo que cuelga sale de debajo del pañuelo, no de delante
+  const D = P.slice(); for (let i = 0; i < P.length; i += 3) { const x = P[i] - CX, z = P[i + 2] - CZ, a = y0[b(P[i], P[i + 2])] + .03 - P[i + 1]; if (a <= 0) continue; const l = Math.hypot(x, z), d = Math.min(.028, l * .5) / Math.max(l, 1e-6) * Math.min(1, a / .01); D[i] -= x * d; D[i + 2] -= z * d; }
+  const r = new T.BufferGeometry(); for (const k in barba.attributes) r.setAttribute(k, k === 'position' ? new T.BufferAttribute(D, 3) : barba.attributes[k]); r.setIndex(new T.BufferAttribute(new I.constructor(o), 1)); return r; }
