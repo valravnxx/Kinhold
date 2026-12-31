@@ -6,13 +6,24 @@ THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fra
 export const PU = {   // lo que comparten todos los materiales
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
   cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
-export const GLSL = `
+// las calidades bajas: el ruido sale de una textura en vez de calcularse, no hay sombra de nubes y el bucle de luces es corto
+export const MODO = { simple: false }; const SIMPLE = f => MODO.simple ? '#define SIMPLE\n' + f : f;
+const RUIDO = (() => { let h = 9; const d = new Uint8Array(65536).map(() => (h = Math.imul(h ^ h >>> 15, 1 | h) + 0x6D2B79F5 | 0, (h ^ h >>> 13) & 255)), t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(); PU.uRu = { value: RUIDO };
+export const GLSL = `uniform sampler2D uRu;
 uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+#ifdef SIMPLE
+float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return texture2D(uRu,(i+f+.5)/256.).r;}
+#else
 float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+#endif
 ${RACHA_GLSL}
 // sombra de las nubes, que corre con el viento por tierra, barco y mar
-float nube(vec3 p){if(uNub<.01)return 1.;vec2 q=(p.xz-uSol.xz/max(uSol.y,.2)*p.y-vec2(sin(uDir),cos(uDir))*uT*5.)*.026;float n=vn(q)*.62+vn(q*2.3+4.)*.27+vn(q*5.1)*.11;return 1.-uNub*smoothstep(.56,.72,n);}
+float nube(vec3 p){
+#ifdef SIMPLE
+return 1.;
+#endif
+if(uNub<.01)return 1.;vec2 q=(p.xz-uSol.xz/max(uSol.y,.2)*p.y-vec2(sin(uDir),cos(uDir))*uT*5.)*.026;float n=vn(q)*.62+vn(q*2.3+4.)*.27+vn(q*5.1)*.11;return 1.-uNub*smoothstep(.56,.72,n);}
 vec3 aire(vec3 c,float d,vec3 dir){float k=1.-exp(-max(d-mix(60.,20.,uLluvia),0.)/mix(mix(5200.,2100.,uGris),520.,uLluvia));vec3 a=mix(cAire,cSol*.5,.30*pow(max(dot(dir,uSol),0.),6.));return mix(c,a,k*.94);}
 vec3 cieloLiso(vec3 d){float e=max(d.y,0.);vec3 c=mix(cBajo,cAlto,pow(smoothstep(-.03,.55,e),.62));c+=cSol*(.10*pow(max(dot(d,uSol),0.),8.)+.22*pow(max(dot(d,uSol),0.),90.))*(1.-uGris*.8);return c;}
 `;
@@ -29,12 +40,12 @@ vec3 luzPintada(vec3 alb,vec3 n,vec3 v,float sol,float ao,float brillo,float pul
  c+=alb*cSol*trans*max(-nl,0.)*sol*vec3(1.05,.86,.60)+alb*cSol*trans*.16*sol;
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
  float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
- for(int i=0;i<8;i++){vec3 q=uFar[i].xyz-P;float d=dot(q,q);c+=alb*vec3(1.,.52,.18)*uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);}
+ for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q);c+=alb*vec3(1.,.52,.18)*uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);}
  return c;}
 `;
 // Convierte un material Lambert en pintura. que: { trazos: usa uv+uv1 de las piezas, terreno, mapa, clase propia… }
 export function pinta(mat, que = {}) {
-  const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'p' + JSON.stringify(que); 
+  const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'p' + (MODO.simple ? 's' : '') + (MODO.sinSombra ? 'n' : '') + JSON.stringify(que); 
   mat.onBeforeCompile = (s, r) => { antes?.call(mat, s, r); Object.assign(s.uniforms, PU, { uSub: { value: 0 } }, que.u ? mat.userData.u : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
 varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.tierra ? 'attribute float pesos;varying float vBo;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
@@ -83,7 +94,10 @@ int ti=int(floor(vM.x+.001));float se=fract(vM.x);ao=clamp(vM.y,0.,1.);bool vid=
  vec3 p1=(vec4(-dFdx(vViewPosition),0.)*viewMatrix).xyz,p2=(vec4(-dFdy(vViewPosition),0.)*viewMatrix).xyz;vec2 u1=dFdx(vU),u2=dFdy(vU);vec3 a=cross(p2,n),b=cross(n,p1),T=a*u1.x+b*u2.x,B=a*u1.y+b*u2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec2 r=(q.rg*2.-1.)*(1.-smoothstep(18.,60.,D))*(ti==6?1.35:1.);n=normalize(n*sqrt(max(.05,1.-dot(r,r)))+(T*iv)*r.x+(B*iv)*r.y);}}
 alb*=1.+(se-.5)*(ti==0?.40:ti==1?.34:ti==2?.16:.08);if(ti<2)alb*=mix(vec3(.90,.97,1.06),vec3(1.09,1.,.88),fract(se*7.3));
 // lo que cambia de un palmo a otro: soles, humedades y manos de barniz, para que la baldosa no se repita a la vista
+
+#ifndef SIMPLE
 if(ti<4||ti==7||ti==10){vec2 g=vU*(ti<4?vec2(1.5,1.9):vec2(1.7))+se*57.;float m1=vn(g)*.62+vn(g*3.1+9.)*.38,m2=vn(g*.6+31.);float f=ti==7||ti==10?.5:1.;alb*=mix(1.,.70+.60*m1,f);if(ti<2)alb=mix(alb,vec3(dot(alb,vec3(.34,.50,.16)))*vec3(1.05,1.,.92),smoothstep(.50,.90,m2)*.45);rug=clamp(rug+(m1-.5)*.22,.05,1.);}
+#endif
 
 alb=mix(alb,alb*1.22+.012,smoothstep(.90,1.,ao)*(ti<3?.35:.1));alb*=mix(vec3(.62,.53,.47),vec3(1.),smoothstep(0.,.5,ao));
 bri=mix(.42,.0,smoothstep(.15,.95,rug))*(met>.5?2.2:1.);pul=mix(110.,9.,sqrt(clamp(rug,0.,1.)));if(met<.5)bri*=1.-.7*smoothstep(12.,45.,D);if(ti==7)tra=.30;if(ti==8)bri=0.;
@@ -96,10 +110,20 @@ ${que.terreno ? `ao=vPe.w;{vec2 p=vPw.xz;float pa=1.-abs(n.y);vec3 g=texture(uTe
 ${que.tierra ? `{vec2 p=vPw.xz,pl=p-uOr;vec3 vl=vec3(pl.x,vPw.y,pl.y);float y=vPw.y,q=vn(p/46.)*.5+vn(p/21.+7.)*.3+vn(p/8.3+3.)*.2,ta=sqrt(max(0.,1.-n.y*n.y))/max(n.y,.05),lej=smoothstep(60.,420.,D),muy=smoothstep(500.,2600.,D);
  float rq=vn(vec2(p.x+p.y*.4,y*2.2+p.y*.3)/13.)*.6+vn(vec2(p.y-p.x*.5,y*3.)/4.7)*.4,roca=smoothstep(.72,.84,ta+(q-.5)*.45+(rq-.5)*.55)*smoothstep(1.2,4.5,y),arena=(1.-smoothstep(1.7,3.3,y+(q-.5)*2.6))*(1.-roca),a1=vn(p/7.)*.5+vn(p/2.9+4.)*.5;
  float bo=smoothstep(.22,.29,vBo+.15*smoothstep(20.,120.,y)+(q-.5)*.34+(vn(p/120.+3.)-.5)*.30+(a1-.5)*.14)*smoothstep(2.4,5.,y)*(1.-roca)*smoothstep(.0,.05,vBo);
- vec3 g0=texture(uTex,vec3(pl*.24,9.)).rgb*2.,g1=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,g2=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g3=texture(uTex,vec3(p*.0017+.2,9.)).rgb*2.;
+ 
+#ifdef SIMPLE
+vec3 g1=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,g2=texture(uTex,vec3(p*.0065,9.)).rgb*2.;vec3 hie=mix(g1*mix(vec3(1.),g2,.6),g2,muy);
+#else
+vec3 g0=texture(uTex,vec3(pl*.24,9.)).rgb*2.,g1=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,g2=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g3=texture(uTex,vec3(p*.0017+.2,9.)).rgb*2.;
  vec3 hie=mix(mix(g0*mix(vec3(1.),g1,.55),g1*mix(vec3(1.),g2,.6),lej),g2*mix(vec3(1.),g3,.6),muy);
- vec3 ab=abs(n);float az=ab.z/(ab.x+ab.z+1e-3);vec3 r0=mix(texture(uTex,vec3(vl.zy*.10,7.)).rgb,texture(uTex,vec3(vl.xy*.10,7.)).rgb,az)*2.,r1=mix(texture(uTex,vec3(vPw.zy*.019,7.)).rgb,texture(uTex,vec3(vPw.xy*.019,7.)).rgb,az)*2.;vec3 ro=mix(r0*mix(vec3(1.),r1,.7),r1*r1,lej);
+#endif
+ vec3 ab=abs(n);float az=ab.z/(ab.x+ab.z+1e-3);
+#ifdef SIMPLE
+vec3 ro=texture(uTex,vec3(vec2(vPw.x+vPw.z,vPw.y*1.6)*.019,7.)).rgb*2.;ro*=ro;vec3 ar=texture(uTex,vec3(p*.03,8.)).rgb*2.;
+#else
+vec3 r0=mix(texture(uTex,vec3(vl.zy*.10,7.)).rgb,texture(uTex,vec3(vl.xy*.10,7.)).rgb,az)*2.,r1=mix(texture(uTex,vec3(vPw.zy*.019,7.)).rgb,texture(uTex,vec3(vPw.xy*.019,7.)).rgb,az)*2.;vec3 ro=mix(r0*mix(vec3(1.),r1,.7),r1*r1,lej);
  vec3 ar=mix(texture(uTex,vec3(pl*.21,8.)).rgb,texture(uTex,vec3(p*.03,8.)).rgb,lej)*2.;
+#endif
  vec3 v1=vec3(.085,.135,.034),v2=vec3(.165,.205,.058),v3=vec3(.300,.262,.120),hc=mix(v1,v2,smoothstep(.34,.66,vn(p/170.)*.6+q*.4));hc=mix(hc,v3,smoothstep(.56,.80,vn(p/310.+31.)*.7+q*.3)*.65);
  // la copa del monte: bultos con su luz y su sombra, más chicos cuanto más cerca
  float c1=vn(p/5.2),c2=vn(p/11.+5.),c3=vn(p/38.+8.);float co=mix(c1*.55+c2*.45,c2*.45+c3*.55,muy);vec3 sel=mix(vec3(.016,.040,.014),vec3(.090,.142,.038),smoothstep(.25,.75,co))*mix(vec3(.80,.95,1.05),vec3(1.25,1.08,.72),smoothstep(.3,.7,vn(p/95.+2.)));
@@ -116,15 +140,16 @@ ${que.moja && que.obra ? `// por fuera, el costado chorrea: hierro y tanino bajo
 if(ti<4&&abs(n.y)<.75&&abs(vLo.x)>.9){float c1=vn(vec2(vLo.z*5.3,vLo.y*.35+3.)),c2=vn(vec2(vLo.z*17.,vLo.y*.7)),ch=smoothstep(.56,.92,c1*.6+c2*.4+.10*vn(vLo.zy*vec2(41.,3.)));float fu=smoothstep(.2,.9,abs(n.x)+abs(n.z)*.6);alb*=mix(vec3(1.),vec3(.60,.50,.42),ch*.62*fu*smoothstep(3.4,1.2,vLo.y));float ola=vn(vLo.zz*vec2(1.3,.2))*.16+vn(vLo.zy*vec2(9.,5.))*.10,h=vLo.y-ola;alb=mix(alb,alb*vec3(.50,.58,.42),(1.-smoothstep(.02,.26,h))*.75*fu);alb=mix(alb,vec3(.55,.53,.48)*(.6+.4*c2),smoothstep(.20,.30,h)*(1.-smoothstep(.30,.52,h))*.26*fu*smoothstep(.3,.7,c2));}` : ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
 ${que.medio || ''}
+${MODO.sinSombra && que.pue && que.pue !== 1 ? 'sol*=1.-casa*.85;' : ''}${MODO.sinSombra && que.obra ? 'sol*=1.-uBajo*.92;' : ''}
 ${que.obra ? `vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw,uBajo)+alb*emi*vec3(1.25,.80,.42);
 if(met>.5){vec3 R=reflect(-V,n);c+=alb*mix(cRebote*.5,cieloLiso(R),smoothstep(-.25,.35,R.y))*mix(.75,.12,rug)*ao*(1.-uBajo*.75);}
 if(vid){float f=.06+.94*pow(1.-abs(dot(n,V)),5.);vec3 R=reflect(-V,n);vec3 h=mix(cRebote*.3,cieloLiso(R),smoothstep(-.2,.2,R.y));c=se>.5?mix(mix(cMedio*.8,cieloLiso(-V),smoothstep(-.12,.02,-V.y))*.62,h,f*.4)+alb*.02:mix(vec3(.012,.018,.020)+vec3(1.,.50,.16)*uNoche*.9*(.8+.2*sin(uT*3.)),h,clamp(f*1.3+.10,0.,1.));}` : 'vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw,0.)+alb*emi*vec3(1.25,.82,.42);'}
-c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);${que.tras || ''}}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); };
+c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);${que.tras || ''}}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); s.fragmentShader = SIMPLE(s.fragmentShader); };
   return mat;
 }
 // ---- el cielo: una bóveda con nubes pintadas a brochazos anchos
 export function crearCielo() {
-  const m = new THREE.ShaderMaterial({ uniforms: PU, side: THREE.BackSide, depthWrite: false, depthTest: true, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: `varying vec3 d;${GLSL}
+  const m = new THREE.ShaderMaterial({ uniforms: PU, defines: MODO.simple ? { SIMPLE: 1 } : {}, side: THREE.BackSide, depthWrite: false, depthTest: true, vertexShader: 'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}', fragmentShader: `varying vec3 d;${GLSL}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p+7.;a*=.5;}return s/.97;}
 float den(vec2 p){float b=vn(p*vec2(.55,.9)+3.),c=fb(p*1.5);float cel=0.;return smoothstep(.0,1.,(b*.62+c*.62-mix(.60,.36,uGris))*2.7);}
 // nubes de cúmulo: base plana y bultos, con la luz de un lado
@@ -169,11 +194,11 @@ void main(){vec3 c=texture2D(A,u).rgb;if(uM>.01){vec2 e=px*1.4;vec4 b=(texture2D
  gl_FragColor=vec4(S/W,clamp(de/float(N)*2.6,0.,1.));}` });
   const q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), m), s2 = new THREE.Scene(), c2 = new THREE.Camera(); q.frustumCulled = false; s2.add(q);
   const C = ['cSol', 'cCielo', 'cRebote', 'cAlto', 'cBajo', 'cNube', 'cPanza', 'cAire', 'cHondo', 'cMedio', 'cClaro'], a = new THREE.Color(), b = new THREE.Color(); let H = HORAS.dia;
-  U.D.value = rb[1].texture; return { U, rt, tri: 0, aire: null, conAire: true, menudo() { mC.defines.N = 14; mC.needsUpdate = true; }, muestras(n) { rt.samples = n; rt.dispose(); },
+  U.D.value = rb[1].texture; return { U, rt, tri: 0, aire: null, conAire: true, grado: false, menudo() { mC.defines.N = 14; mC.needsUpdate = true; }, muestras(n) { rt.samples = n; rt.dispose(); },
     poner(h) { H = HORAS[h]; PU.uSol.value.set(...H.sol).normalize(); PU.uNoche.value = H.noche || 0; this.nublar(PU.uGris.value); this.aire?.poner(h); },
     nublar(k) { PU.uGris.value = k; const n = H.noche ? .3 : 1; C.forEach((q, i) => { a.set(H.c[i]); b.set(GRIS.c[i]); const v = PU[q].value.copy(a).lerp(b, k * n * .92); const f = i === 0 ? H.f + (GRIS.f * (H.noche ? .3 : 1) - H.f) * k : i === 1 ? H.a + (GRIS.a - H.a) * k * n : i === 2 ? (H.a + (GRIS.a - H.a) * k * n) * .62 : 1; v.multiplyScalar(f); }); },
-    tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); for (const b of rb) b.setSize(Math.ceil(w * p / 2), Math.ceil(h * p / 2)); this.aire?.tam(rt.width, rt.height); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
-    dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; U.A.value = rt.texture; U.uBr.value = U.uG2.value.w = 0; if (this.aire && this.conAire && this.aire.listo()) { this.aire.dibuja(); U.A.value = this.aire.salida; U.Br.value = this.aire.brillo; U.uBr.value = this.aire.b; if (this.aire.color > 0) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } } if (U.uM.value > .01) { q.material = mB; r.setRenderTarget(rb[0]); r.render(s2, c2); q.material = mC; r.setRenderTarget(rb[1]); r.render(s2, c2); q.material = m; } r.setRenderTarget(null); r.render(s2, c2); } };
+    tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); for (const b of rb) b.setSize(Math.ceil(w * p / 2), Math.ceil(h * p / 2)); if (this.conAire) this.aire?.tam(rt.width, rt.height); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
+    dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; U.A.value = rt.texture; U.uBr.value = U.uG2.value.w = 0; if (this.aire && !this.conAire && this.grado) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } if (this.aire && this.conAire && this.aire.listo()) { this.aire.dibuja(); U.A.value = this.aire.salida; U.Br.value = this.aire.brillo; U.uBr.value = this.aire.b; if (this.aire.color > 0) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } } if (U.uM.value > .01) { q.material = mB; r.setRenderTarget(rb[0]); r.render(s2, c2); q.material = mC; r.setRenderTarget(rb[1]); r.render(s2, c2); q.material = m; } r.setRenderTarget(null); r.render(s2, c2); } };
 }
 // lejos del origen a los float les faltan decimales: el dibujo se calcula desde un punto cercano a la cámara, que salta de kilómetro en kilómetro (las baldosas encajan: no se nota)
 export function origen(x, z) { const a = Math.round(x / 1000) * 1000, b = Math.round(z / 1000) * 1000, m = (v, p) => ((v % p) + p) % p; PU.uOr.value.set(a, b); PU.uWo.value.set(m(.853 * a - .523 * b, 2000), m(.523 * a + .853 * b, 10000)); }
