@@ -1,8 +1,8 @@
 // Subir a la verga y aferrar la mayor: solo, entre dos, dejándolo a medias y con lo que no se puede hacer. node pruebas/prueba_aferrar.mjs
 import assert from 'assert'; import { Mundo, TIC } from '../src/logica/mundo.js'; import { BARCOS } from '../src/logica/barcos.js'; import { abordo } from '../src/logica/prueba.js'; import { Tomador, TOMADORES } from '../src/logica/arriba.js'; import { navega, nuevoAparejo } from '../src/logica/viaje.js';
-let h = 5000, bien = 0; const si = (c, t) => { assert(c, t); bien++; }, P = BARCOS.bergantin, NAVE = P.NAVE || P, R = P.ARRIBA;
+let h = 5000, bien = 0; const si = (c, t) => { assert(c, t); bien++; }, B_ = process.argv[2] || 'bergantin', P = BARCOS[B_], NAVE = P.NAVE || P, R = P.ARRIBA;
 const M = new Mundo({ costaEn: () => 900, hora: h, gracia: 60 }), entra = (nombre, clave) => { const c = { m: [] }; c.j = M.entra({ nombre, clave, envia: m => c.m.push(JSON.parse(JSON.stringify(m))) }); c.p = m => M.mensaje(c.j, m); return c; }, corre = (s, f) => { for (let i = 0; i < s / TIC; i++) { h += TIC; M.tic(h); f?.(); } };
-const a = entra('Ana', 'a'), b = entra('Berto', 'b'), n = abordo(M, a.j, 'bergantin', 'mar'); n.cuadrilla.add(b.j.id); b.j.nave = n.id; n.ap.tom = 63;
+const a = entra('Ana', 'a'), b = entra('Berto', 'b'), n = abordo(M, a.j, B_, 'mar'); n.cuadrilla.add(b.j.id); b.j.nave = n.id; n.ap.tom = 63;
 const pon = (c, q) => Object.assign(c.j, { marco: n.id, x: q.x, z: q.z, nivel: 'cubierta', pasa: 0 }); pon(a, P.OBENQUE); pon(b, P.OBENQUE2); si(n.ap.tom === 63, 'en puerto va aferrada');
 n.ap.mayor = 1; n.ap.tom = 0; a.p({ tipo: 'faena', f: 'aferrar' }); si(!a.j.fa, 'con la vela arriba no se sube'); n.ap.mayor = 0;
 // solo: sube, pasa los seis y baja

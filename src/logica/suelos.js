@@ -3,7 +3,7 @@
 // comprobar por dónde va cada uno. Las medidas y los estorbos de cada barco salen de su ficha, que la saca el mismo modelo.
 // Arriba hay cubierta, subidas y alcázar; abajo, zonas seguidas de popa a proa (cámara, bodega, rancho), cada una con su
 // altura. Las escalas unen lo de arriba con lo de abajo, y unos peldaños salvan el escalón entre dos zonas.
-export const ALTO = 1.8, RADIO = .24, NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
+export const ALTO = 1.8, RADIO = .24, NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa', 'bateria', 'entrepuente'];
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), sg = e => Math.sign(e.b - e.a);
 function empuja(p, cajas, circ) {
   for (const [x0, z0, x1, z1] of cajas) { const a = x0 - RADIO, b = z0 - RADIO, c = x1 + RADIO, d = z1 + RADIO; if (p.x > a && p.x < c && p.z > b && p.z < d) { const e = [p.x - a, c - p.x, p.z - b, d - p.z], m = Math.min(...e); if (m === e[0]) p.x = a; else if (m === e[1]) p.x = c; else if (m === e[2]) p.z = b; else p.z = d; } }
@@ -66,7 +66,8 @@ function paso(p, dx, dz) {
       if (p.z < ZA + RADIO + .02 && dz < 0 && entra({ ...p, z: Math.max(p.z, ZA + RADIO) }, { ...q, z: Math.min(q.z, ZA + RADIO - .001) }, dx, dz, ESC.camara, ZA + RADIO, -1) && Math.abs(q.x) < .5) { q.nivel = 'escala'; q.x = lim(q.x, -ESC.camara.hx, ESC.camara.hx); q.z = ZA - .001; return q; }
       if (entra(p, q, dx, dz, sub, SUB.a, -1)) { q.x = s * lim(s * q.x, SUB.x - SUB.hx, SUB.x + SUB.hx); q.z = Math.min(q.z, SUB.a - .001); return q; }
       empuja(q, ARR, []); empuja(q, K.cub, K.cubc); q.z = lim(q.z, Math.abs(q.x) < .34 ? ZA + .001 : ZA + RADIO, NAVE.finProa); }
-    const w = Math.max(0, cubiertaAncho(q.z) - .02); q.x = lim(q.x, -w, w); return q;
+    const w = Math.max(0, cubiertaAncho(q.z) - (NAVE.borda ?? .29));   // el hombro no entra en la borda
+    q.x = lim(q.x, -w, w); return q;
   }
   if (enPel(p.x, p.z)) { q.x = lim(q.x, PEL.x - PEL.hx, PEL.x + PEL.hx); if ((q.z - PEL.lim) * sP <= 0) q.z = tras(q.z, PEL.lim, -sP); return q; }
   const Z = zona(p.z), L = LLEGAN.get(Z);
@@ -75,7 +76,7 @@ function paso(p, dx, dz) {
   if (Z === BAJA) { const b = PEL.lim - sP * RADIO; if ((p.z - b) * sP > -.02 && dz * sP > 0 && Math.abs(q.x - PEL.x) < .5 && dz * sP > Math.abs(dx) * .35) { q.x = lim(q.x, PEL.x - PEL.hx, PEL.x + PEL.hx); q.z = tras(q.z, PEL.lim, sP); return q; } }
   empuja(q, CAJAS.get(Z), []); empuja(q, K[Z.k], K[Z.k + 'c']); { const ab = Z === BAJA && Math.abs(q.x - PEL.x) < .34; q.z = lim(q.z, Z.z0 + (ab && sP < 0 ? .001 : RADIO), Z.z1 - (ab && sP > 0 ? .001 : RADIO)); } const w = Math.max(.2, lee(NAVE.bajo, q.z) - RADIO); q.x = lim(q.x, -w, w); return q;
 }
-function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !NIVELES.includes(b.nivel)) return false; if (b.nivel === 'escala') { const e = cual(b.z), a = Math.min(e.a, e.b), c = Math.max(e.a, e.b); return Math.abs(b.x) < e.hx + .12 && b.z > a - .2 && b.z < c + .2; } const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return Math.hypot(q.x - b.x, q.z - b.z) < .12; }
+function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !NIVELES.includes(b.nivel) || NIVELES.indexOf(b.nivel) > 4) return false; if (b.nivel === 'escala') { const e = cual(b.z), a = Math.min(e.a, e.b), c = Math.max(e.a, e.b); return Math.abs(b.x) < e.hx + .12 && b.z > a - .2 && b.z < c + .2; } const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return Math.hypot(q.x - b.x, q.z - b.z) < .12; }
 const camino = crearCamino(anda);
 const C = NAVE.carga, BODEGA = { x: NAVE.puestos.ESTIBADOR.x, z: NAVE.puestos.ESTIBADOR.z }, ESTIBA = C.estiba;
 return { NAVE, YP: NAVE.piso, YC: NAVE.pisoCamara, ZA, cubiertaY, cubiertaAncho, enHueco, pisada, bajado, pendiente, enPeldanos, sueloDebajo, bajoY, sueloY, anda, valido, camino, zona, BODEGA, CARGA: { x: C.x, z: C.z }, ESTIBA, ENTRADA: { ...NAVE.puestos.ENTRADA, nivel: 'cubierta' } };

@@ -1,10 +1,10 @@
 // Kinhold 2 — la ficha de cada barco (lógica pura): su suelo, sus medidas, sus puestos y cómo atraca. Una nave lleva la suya en n.F, y nadie
 // más guarda un sitio de un barco concreto: para un barco nuevo, su suelo (como barco.js o balandra.js) y una ficha aquí.
-import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' }; import BERGANTIN from './bergantin.json' with { type: 'json' }; import { crearJarcia } from './jarcia.js'; import { crearArriba } from './arriba.js';
+import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' }; import BERGANTIN from './bergantin.json' with { type: 'json' }; import { plantas } from './plantas.js'; import FRAGATA from './fragata.json' with { type: 'json' }; import { crearJarcia } from './jarcia.js'; import { crearArriba } from './arriba.js';
 // la clase de cada barco, para decirla siempre junto a su nombre: «el cúter La Golondrina»
-const CLASE = { cuter: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'] }, alta = t => t[0].toUpperCase() + t.slice(1);
+const CLASE = { cuter: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'], fragata: ['la', 'fragata'] }, alta = t => t[0].toUpperCase() + t.slice(1);
 export const claseDeBarco = tipo => alta(CLASE[tipo][1]), conClase = (tipo, nombre) => `${CLASE[tipo].join(' ')} ${nombre}`, ConClase = (tipo, nombre) => alta(conClase(tipo, nombre));
-const urca = suelos(URCA), UP = URCA.puestos, bergantin = suelos(BERGANTIN), GP = BERGANTIN.puestos, GZ = BERGANTIN.carga.z;
+const urca = suelos(URCA), UP = URCA.puestos, bergantin = suelos(BERGANTIN), GP = BERGANTIN.puestos, GZ = BERGANTIN.carga.z, fragata = plantas(FRAGATA), FP = FRAGATA.puestos, FZ = FRAGATA.carga.z;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 // los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
 // giro: rumbo respecto al muelle; pas: dónde cae la pasarela; popa y proa: su noray; lado: a qué banda del muelle
@@ -43,7 +43,13 @@ export const BARCOS = {
     TIMON: GP.TIMON, BITACORA: GP.BITACORA, DRIZA: GP.DRIZA, POPA: GP.POPA, PROA: GP.PROA, PORTALON: GP.PORTALON, BOMBA: GP.BOMBA, BOMBA2: GP.BOMBA2, MOLINETE: GP.MOLINETE, MOLINETE2: GP.MOLINETE2, OBENQUE: crearJarcia('bergantin').abajo(-1), OBENQUE2: crearJarcia('bergantin').abajo(1),
     DENTRO: GP.DENTRO, ESPERA: GP.ESPERA_MATEO, FOQUES: GP.FOQUES, MANO_PROA: GP.MANO_PROA, RESPIRO: GP.RESPIRO, ANCLA: [BERGANTIN.ancla[0], BERGANTIN.ancla[2]],
     ESTIBA: [[-.94, GZ - .25], [-.94, GZ + .23], [-.48, GZ - .23], [-.48, GZ + .25], [-.92, GZ - .23], [-.92, GZ + .22], [-.49, GZ - .22], [-.49, GZ + .23]], APOYO: [[4, 0, 0], [5, 1, 1], [6, 2, 2], [7, 3, 3]], A_BODEGA: null, ARGOLLAS: { a: [-1.15, GZ - .55], b: [-1.15, GZ + .55], c: [-.27, GZ - .55], d: [-.27, GZ + .55] }, PUNTA: [-1.40, GZ + .03], LIMP: [-1.6, -.1, GZ - .87, GZ + .83], SUELTA: [-1.42, GZ - .01, -1.2],
-    enHuecoB: (x, z) => !!bergantin.enHueco(x, z), baja: z => bergantin.pendiente(z), LARGO: 12.7, enPortal: w => Math.abs(w - GP.PORTALON.z) < .46, BORDE: GP.DENTRO.x - .12, SC: .075 }) };
+    enHuecoB: (x, z) => !!bergantin.enHueco(x, z), baja: z => bergantin.pendiente(z), LARGO: 12.7, enPortal: w => Math.abs(w - GP.PORTALON.z) < .46, BORDE: GP.DENTRO.x - .12, SC: .075 }) ,
+  // la fragata: tres palos y cuatro cubiertas (plantas.js). La batería entera, el cirujano, la carpintería y la santabárbara son sitios suyos
+  fragata: ficha('fragata', fragata, { M: FRAGATA, ARRIBA: crearArriba(FRAGATA, crearJarcia('fragata')), nombre: 'fragata', un: 'una fragata', separa: 7.75, medio: 2.9, via: viaDe(fragata),
+    TIMON: FP.TIMON, BITACORA: FP.BITACORA, DRIZA: FP.DRIZA, POPA: FP.POPA, PROA: FP.PROA, PORTALON: FP.PORTALON, BOMBA: FP.BOMBA, BOMBA2: FP.BOMBA2, MOLINETE: FP.MOLINETE, MOLINETE2: FP.MOLINETE2, OBENQUE: crearJarcia('fragata').abajo(-1), OBENQUE2: crearJarcia('fragata').abajo(1),
+    DENTRO: FP.DENTRO, ESPERA: FP.ESPERA_MATEO, FOQUES: FP.FOQUES, MANO_PROA: FP.MANO_PROA, RESPIRO: FP.RESPIRO, ANCLA: [FRAGATA.ancla[0], FRAGATA.ancla[2]],
+    ESTIBA: [[-.94, FZ - .25], [-.94, FZ + .23], [-.48, FZ - .23], [-.48, FZ + .25], [-.92, FZ - .23], [-.92, FZ + .22], [-.49, FZ - .22], [-.49, FZ + .23]], APOYO: [[4, 0, 0], [5, 1, 1], [6, 2, 2], [7, 3, 3]], A_BODEGA: null, ARGOLLAS: { a: [-1.15, FZ - .55], b: [-1.15, FZ + .55], c: [-.27, FZ - .55], d: [-.27, FZ + .55] }, PUNTA: [-1.40, FZ + .03], LIMP: [-1.6, -.1, FZ - .87, FZ + .83], SUELTA: [-1.42, FZ - .01, -1.2],
+    enHuecoB: (x, z) => !!fragata.enHueco(x, z), baja: z => fragata.pendiente(z), LARGO: 15.6, enPortal: w => Math.abs(w - FP.PORTALON.z) < .46, BORDE: FP.DENTRO.x - .12, SC: .075 })  };
 // el camino a la bodega de la balandra y de la urca se busca una vez
-for (const k of ['balandra', 'urca', 'bergantin']) { const B = BARCOS[k], l = B.camino({ ...B.DENTRO, nivel: 'cubierta' }, { ...B.BODEGA, nivel: 'sollado' }); if (!l) throw Error('no hay camino a la bodega: ' + k); BARCOS[k] = Object.freeze({ ...B, A_BODEGA: l.map(q => [q.x, q.z]) }); }
+for (const k of ['balandra', 'urca', 'bergantin', 'fragata']) { const B = BARCOS[k], l = B.camino({ ...B.DENTRO, nivel: 'cubierta' }, { ...B.BODEGA, nivel: 'sollado' }); if (!l) throw Error('no hay camino a la bodega: ' + k); BARCOS[k] = Object.freeze({ ...B, A_BODEGA: l.map(q => [q.x, q.z]) }); }
 export const fichaDe = t => BARCOS[t] || BARCOS.cuter;

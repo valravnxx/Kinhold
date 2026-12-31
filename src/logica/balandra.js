@@ -52,7 +52,7 @@ function paso(p, dx, dz) {
       if (p.z < ZA + RADIO + .02 && dz < 0 && entra({ ...p, z: Math.max(p.z, ZA + RADIO) }, { ...q, z: Math.min(q.z, ZA + RADIO - .001) }, dx, dz, ESC.camara, ZA + RADIO, -1) && Math.abs(q.x) < .5) { q.nivel = 'escala'; q.x = lim(q.x, -ESC.camara.hx, ESC.camara.hx); q.z = ZA - .001; return q; }
       if (entra(p, q, dx, dz, sub, SUB.a, -1)) { q.x = s * lim(s * q.x, SUB.x - SUB.hx, SUB.x + SUB.hx); q.z = Math.min(q.z, SUB.a - .001); return q; }
       empuja(q, ARR, []); empuja(q, K.cub, K.cubc); q.z = lim(q.z, Math.abs(q.x) < .34 ? ZA + .001 : ZA + RADIO, 9.9); }
-    const w = Math.max(0, cubiertaAncho(q.z) - .02); q.x = lim(q.x, -w, w); return q;
+    const w = Math.max(0, cubiertaAncho(q.z) - .26); q.x = lim(q.x, -w, w); return q;
   }
   if (enPel(p.x, p.z)) { q.x = lim(q.x, PEL.x - PEL.hx, PEL.x + PEL.hx); if (q.z >= PEL.b) q.z = Math.max(q.z, ZA + .001); return q; }
   if (p.z < ZA) { // cámara
