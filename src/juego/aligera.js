@@ -1,7 +1,7 @@
 // Kinhold 2 — aligerar modelos al abrirlos, para las calidades bajas: menos triángulos y, con ellos, menos vértices en memoria. Parte de los modelos
 // de siempre, así que un modelo nuevo se aligera solo, sin preparar otro archivo.
 import * as THREE from 'three'; import { MeshoptSimplifier as S } from 'three/examples/jsm/libs/meshopt_simplifier.module.js';
-const PESO = 40, hechas = new WeakMap(); let listo = null;
+const PESO = 110, hechas = new WeakMap(); let listo = null;
 export const preparado = () => listo ??= S.ready.then(() => { S.useExperimentalFeatures = true; return true; });
 // k: parte de los triángulos que se quiere dejar; err: cuánto puede moverse la forma, en metros; esc: cuánto mide en el mundo una unidad del modelo
 export function ligera(g, k, err = .04, esc = 1, peso = PESO) {
@@ -13,7 +13,8 @@ export function ligera(g, k, err = .04, esc = 1, peso = PESO) {
   const [m, u] = S.compactMesh(J); r = new THREE.BufferGeometry(); for (const a in g.attributes) { const o = g.attributes[a], T = (o.isInterleavedBufferAttribute ? o.data.array : o.array).constructor, d = o.itemSize, A = new T(u * d), q = o.isInterleavedBufferAttribute ? o.data.stride : d, b = o.isInterleavedBufferAttribute ? o.offset : 0, W = o.isInterleavedBufferAttribute ? o.data.array : o.array; for (let i = 0; i < n; i++) { const v = m[i]; if (v < u) for (let e = 0; e < d; e++) A[v * d + e] = W[i * q + b + e]; } r.setAttribute(a, new THREE.BufferAttribute(A, d, o.normalized)); }
   r.setIndex(new THREE.BufferAttribute(u < 65536 ? Uint16Array.from(J) : J, 1)); r.name = g.name; r.boundingSphere = g.boundingSphere; if (!r.boundingSphere) r.computeBoundingSphere(); r.userData = g.userData; hechas.set(g, r); return r;
 }
-export const aligera = (raiz, k, err) => { if (k < 1) { const e = new THREE.Vector3(); raiz.updateWorldMatrix(true, true); raiz.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) { let s = o; while (s && !/^pavimento/.test(s.name)) s = s.parent; o.geometry = ligera(o.geometry, k, err, o.getWorldScale(e).x, s ? 260 : PESO); } }); } return raiz; };
+// el suelo que se pisa (empedrado y cubiertas) son tablas y losas pegadas: apenas se toca, o se abren huecos negros entre ellas
+export const aligera = (raiz, k, err) => { if (k < 1) { const e = new THREE.Vector3(); raiz.updateWorldMatrix(true, true); raiz.traverse(o => { if (o.isMesh && !o.isSkinnedMesh) { let s = o; while (s && !/^(pavimento|cubierta)/.test(s.name)) s = s.parent; const cu = s?.name[0] === 'c'; o.geometry = ligera(o.geometry, k, cu ? .003 : err, o.getWorldScale(e).x, cu ? 900 : s ? 260 : PESO); } }); } return raiz; };
 // ---- un árbol, en dos láminas cruzadas con su foto: de 500 o de 16.000 triángulos, a cuatro
 export function cartel(r, geo, w, mapa, lado = 256) {
   const g = geo.clone(); g.applyMatrix4(w); g.computeBoundingBox(); const B = g.boundingBox, R = Math.max(-B.min.x, B.max.x, -B.min.z, B.max.z), y0 = B.min.y, H = B.max.y - y0, e = new THREE.Scene(), mat = new THREE.MeshBasicMaterial({ map: mapa || null, vertexColors: !!g.attributes.color, side: THREE.DoubleSide, alphaTest: mapa ? .4 : 0, toneMapped: false, fog: false }), m = new THREE.Mesh(g, mat); m.frustumCulled = false; e.add(m);
