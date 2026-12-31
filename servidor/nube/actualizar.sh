@@ -5,12 +5,15 @@
 set -euo pipefail
 DIR=/opt/kinhold
 [ "$(id -u)" -eq 0 ] || { echo "Hay que lanzarlo como root (sudo)." >&2; exit 1; }
-git -C "$DIR" pull --ff-only
+source "$DIR/servidor/nube/traer.sh"
+traer "$DIR" && git -C "$DIR" merge -q --ff-only FETCH_HEAD
+clave_lectura || true
 (cd "$DIR" && npm ci --omit=dev --no-audit --no-fund)
 # por si han cambiado las plantillas
 KINHOLD_DOMINIO="$(cat /etc/kinhold-dominio 2>/dev/null || true)" bash "$DIR/servidor/nube/instalar.sh" --solo-archivos /tmp/kinhold-nube >/dev/null
 cp /tmp/kinhold-nube/kinhold.service /etc/systemd/system/kinhold.service
-cp /tmp/kinhold-nube/Caddyfile /etc/caddy/Caddyfile
+# si el Caddyfile nuevo tuviera un fallo, se queda el que hay: la web y el juego siguen
+if caddy validate --adapter caddyfile --config /tmp/kinhold-nube/Caddyfile >/dev/null 2>&1; then cp /tmp/kinhold-nube/Caddyfile /etc/caddy/Caddyfile; else echo 'El Caddyfile nuevo no vale: se deja el que había.' >&2; fi
 # y el que lo pone al día solo con cada versión nueva de la demo (si aún no estaba, entra con esta actualización)
 cp /tmp/kinhold-nube/kinhold-actualizar.service /etc/systemd/system/kinhold-actualizar.service
 cp "$DIR/servidor/nube/kinhold-actualizar.timer" /etc/systemd/system/kinhold-actualizar.timer

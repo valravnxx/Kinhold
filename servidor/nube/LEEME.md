@@ -3,6 +3,7 @@
 La misma máquina que tenía Kinhold 1: Hetzner CX23, Ubuntu 24.04, https://juego.playkinhold.com. Caddy pone el HTTPS y pasa la conexión al servidor (Node 22).
 
 - **Se pone al día solo**: cada 5 minutos mira si en `main` hay una versión nueva de `docs/jugar/demo/vN.html` y, si la hay, trae `main` y reinicia. A mano, como root: `bash /opt/kinhold/servidor/nube/actualizar.sh`.
+- **La web y el juego** también salen de esta máquina: Caddy sirve la carpeta `docs` (nada más: el código, el servidor y los generadores no se ven). Falta apuntar `playkinhold.com` aquí y cerrar el repositorio.
 - **Lo que guarda** Kinhold 2 va en `/var/lib/kinhold/k2/`. Lo de Kinhold 1 (mundo, cuentas) sigue en `/var/lib/kinhold/`, sin tocar.
 - **Copia diaria** de toda la carpeta (`copia.sh`), las últimas 14. Para volver a una: `restaurar.sh --ultima`.
 - **Ver qué pasa**: `journalctl -u kinhold -f`; las actualizaciones, `journalctl -u kinhold-actualizar`.

@@ -15,7 +15,8 @@ ACTUALIZAR="${KINHOLD_ACTUALIZAR:-bash $DIR/servidor/nube/actualizar.sh}"
 ultima() {   # la versión de la demo más alta en un árbol de git (v61 → 61)
   git -C "$DIR" ls-tree --name-only "$1" docs/jugar/demo/ | sed -n 's|.*/v\([0-9]\{1,\}\)\.html$|\1|p' | sort -n | tail -1
 }
-git -C "$DIR" fetch -q origin main   # (sin --depth: la copia es corta y actualizar.sh hace «git pull --ff-only»)
+source "$(dirname "${BASH_SOURCE[0]}")/traer.sh"
+traer "$DIR"   # (sin --depth: la copia es corta y actualizar.sh hace «git pull --ff-only»)
 nueva="$(ultima FETCH_HEAD)"
 [ -n "$nueva" ] || { echo "En main no hay ninguna versión de la demo (¿ha cambiado la carpeta?)."; exit 1; }
 mkdir -p "$(dirname "$ESTADO")"

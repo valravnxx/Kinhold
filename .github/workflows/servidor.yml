@@ -19,6 +19,13 @@ jobs:
           for i in $(seq 40); do curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" >/dev/null 2>&1 && break; sleep 15; done
           curl -fsS https://playkinhold.com/ | grep -q 'Kinhold 2.0'; curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" | head -8
           for r in docs/recursos/k2/*; do curl -fsS "https://playkinhold.com/recursos/k2/$(basename $r)" | cmp - "$r" || exit 1; done; echo "recursos iguales"; curl -sSI "https://playkinhold.com/recursos/k2/$(ls docs/recursos/k2 | head -1)" | grep -i content
+      - name: La misma web, servida por la máquina
+        if: always()
+        run: |
+          V=$(ls docs/jugar/demo | grep -oE '^v[0-9]+' | sort -V | tail -1); H=https://juego.playkinhold.com
+          for i in $(seq 40); do curl -fsSI "$H/jugar/demo/$V.html" >/dev/null 2>&1 && break; sleep 15; done
+          curl -fsS --compressed "$H/jugar/demo/$V.html" | cmp - "docs/jugar/demo/$V.html"; for r in docs/recursos/k2/*; do curl -fsS "$H/recursos/k2/$(basename $r)" | cmp - "$r" || exit 1; done; echo "recursos iguales"
+          for q in src/juego/main.js servidor/servidor.mjs servidor/invitaciones.json .git/config package.json; do c=$(curl -s -o /dev/null -w '%{http_code}' "$H/$q"); echo "$q $c"; [ "$c" = 404 ] || exit 1; done
       - name: El servidor es el de esta versión
         if: always()
         run: export CODIGO="$(grep -v "^cifrado:" pedido.txt 2>/dev/null || true)"; for i in $(seq 40); do node herramientas/comprobar_servidor.mjs && exit 0; sleep 15; done; exit 1

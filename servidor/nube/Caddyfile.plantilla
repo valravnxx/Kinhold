@@ -9,8 +9,25 @@
 	handle @juego {
 		reverse_proxy 127.0.0.1:@@PUERTO@@
 	}
-	# Quien abre la dirección en el navegador va a la demo con este servidor ya puesto.
+	# La clave PÚBLICA con la que esta máquina podrá leer el repositorio cuando sea privado (la privada no sale de /root)
+	handle /clave-lectura.pub {
+		root * /var/lib/kinhold-web
+		header Content-Type text/plain
+		file_server
+	}
+	# La web y el juego, desde esta misma máquina (encargo A: que nada dependa de que el repositorio sea público).
+	# Solo se sirve la carpeta docs; el código fuente, el servidor y los generadores no salen de aquí.
 	handle {
-		redir "@@JUEGO@@?servidor=wss://@@DOMINIO@@" 302
+		root * @@DIR@@/docs
+		redir / /jugar/demo/ 302
+		# los recursos llevan su huella en el nombre: no cambian nunca. Las páginas se miran cada vez
+		@fijo path /recursos/*
+		header @fijo Cache-Control "public, max-age=31536000, immutable"
+		@pagina not path /recursos/*
+		header @pagina Cache-Control "no-cache"
+		header X-Content-Type-Options nosniff
+		header -Server
+		encode gzip
+		file_server
 	}
 }
