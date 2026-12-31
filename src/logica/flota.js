@@ -2,6 +2,7 @@
 // haya o no jugadores: atracan, descargan, cargan, zarpan y navegan ellos solos. Quien quiere trabajar se apunta en el tablón a una salida y
 // sube cuando el barco llega; lo que no hace nadie lo hace su tripulación.
 import { PUERTOS, bocaDe, alMundo } from './puertos.js'; import { fichaDe, conClase, ConClase } from './barcos.js'; import { conCuerpo } from './aspecto.js'; import { Andante } from './ayuda.js'; import { TIPOS, cargasDe, nuevoEncargo, mete, saca, rutaEntre, PLAZAS } from './trabajos.js'; import { lanza } from './faenas.js'; import { Nave } from './nave.js'; import { APAREJO, todas, pon } from './pesada.js';
+import { puestoB, tiran, AFLOJA, COMPAS } from './brazas.js';
 // CADA: de un puerto sale un barco cada diez minutos. La vuelta tiene seis turnos: cinco barcos y uno libre para el que falta; VUELTA: lo que tarda uno en volver a salir del mismo; ORIGEN: para que caigan en punto (y diez, y veinte…)
 export const CADA = 600, TRAMO = 1800, VUELTA = 3600, ORIGEN = 200, TARDA = 900;
 // los viajes largos: a qué puerto, cuánto hay de una salida a la siguiente y cuánto se tarda a la ida y a la vuelta, que es contra el viento
@@ -53,6 +54,7 @@ export class Tripulante extends Andante {
     else if (n.fase === 'amarrado') { const c = n.amarras.proa ? 'proa' : 'popa'; if (this.abordo && !n.fa.has(c) && !gente && coge(c)) return this.suelta(c); }
     else if (n.fase === 'arrima') { if (!n.amarras.proa && !n.fa.has('proa') && n.tArrima > (gente ? 22 : 2.5) && coge('lanza')) return this.lanza(); }
     if (this.abordo && (n.fase === 'sale' || n.fase === 'mar')) { const t = n.enMar; if (n.ap.mayor < .97 && n.anc.estado === 'arriba' && !n.fa.has('driza') && !n.enVerga && this.m.hora - (n.arriada ?? -999) > 180 && t > (gente ? 45 : 6) && !(n.lejos && n.cercaPuerto().d < 600 && !gente) && coge('driza')) return this.iza();
+      if (n.fase === 'mar' && n.bz && this.pz === null) { const i = this.brazaLibre(gente); if (i >= 0 && coge(puestoB(i))) return this.braza(i); }
       if (n.fase === 'mar') { if (n.sueltos.some(b => b.s === n.id && b.e === 'rueda') && this.pz === null && coge('suelto')) return this.recoge(); if (e?.bodega && n.trinca < 3 && !n.sueltos.length && !n.fa.has('bodega') && t > (gente ? 100 : 20) && coge('trinca')) return this.trinca(); if (n.agua > (gente ? n.trabajo?.tipo === 'agua' ? .6 : .45 : .24) && !n.fa.has('bomba') && coge('bomba')) return this.bomba(gente ? .3 : .06); } }
     return null; }
   // nada que hacer: a su rincón, a mirar la mar, a charlar un poco
@@ -71,6 +73,9 @@ export class Tripulante extends Andante {
   sigue(q) { const n = this.n; if ((q.f === 'halar' || q.f === 'nudo') && n.fase === 'atraca') n.acaba(q); const v = [...n.fa.values()].includes(q); if (!v) this.fa = null; return v; }
   *suelta(c) { const n = this.n, F = n.F, q = yield* this.faena('suelta', c, F[c.toUpperCase()], -Math.PI / 2); if (!q) return; while (this.sigue(q) && q.f === 'suelta') { yield* this.para(.42); n.nodo(q); } while (this.sigue(q)) { q.tiro = Math.min(1.2, q.tiro + TIC * 1.6); yield; } }
   *iza() { const n = this.n, q = yield* this.faena('halar', null, n.F.DRIZA, 0); if (!q) return; while (this.sigue(q) && q.f === 'halar') { q.tiro = Math.min(1.2, q.tiro + TIC * 1.5); yield; } for (let k = 0; k < 40 && this.sigue(q) && q.q && !q.q.fin; k++) { yield* this.para(.4); if (q.q.siguiente) n.nodo(q); else n.remata(q); } while (this.sigue(q)) yield; }
+  // a las brazas: dos se van a tirar en cuanto se oye la orden; los otros dos sitios se dejan un rato para la cuadrilla
+  brazaLibre(gente) { const z = this.n.bz, h = this.m.hora; if (z.paso === 'firme') return -1; const t = z.paso === 'llama' ? h - z.t : 99; const T = tiran(this.n.F), l = T < 3 ? gente && t < 16 ? [0] : [0, AFLOJA, 1] : gente && t < 16 ? [0, 1] : [0, 1, AFLOJA, 2]; for (const i of l) if (!this.n.fa.has(puestoB(i)) && !this.n.puesto.has(puestoB(i))) return i; return -1; }
+  *braza(i) { const n = this.n, s = n.F.BRAZAS(i, n.bz.lado); this.anim = 'andar'; yield* this.a(s, 'cubierta', 2.1); if (!n.bz || n.bz.paso === 'firme' || n.fa.has(puestoB(i))) return; this.quiere = 0; yield* this.gira(); if (!n.bz || n.fa.has(puestoB(i))) return; const q = this.fa = n.empieza(this.id, 'braza', String(i)); let u = -1; while (this.sigue(q)) { const z = n.bz; if (z?.paso === 'tira' && i !== AFLOJA) { const k = Math.floor((this.m.hora - z.t0) / COMPAS); if (k > u && this.m.hora >= z.t0) { u = k; q.k += 1; } } yield; } }
   *trinca() { const n = this.n, F = n.F, q = yield* this.faena('trinca', null, F.BODEGA, Math.atan2((F.ARGOLLAS.a[0] + F.ARGOLLAS.c[0]) / 2 - F.BODEGA.x, 0), 'sollado'); if (!q) return; for (let k = 0; k < 40 && this.sigue(q); k++) { yield* this.para(.5); if (q.q.siguiente) n.nodo(q); else n.remata(q); } if (this.sigue(q)) { n.acaba(q); this.fa = null; } }
   *bomba(hasta) { const n = this.n, q = yield* this.faena('bomba', null, n.F.BOMBA, 0, 'sollado'); if (!q) return; while (this.sigue(q)) { if (n.agua < hasta && hasta > .1) { n.acaba(q); this.fa = null; break; } q.tiro = Math.min(1.2, q.tiro + TIC * 1.3); yield; } }
   // el cabo al noray: a la segunda, casi siempre
