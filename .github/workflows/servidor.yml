@@ -29,6 +29,10 @@ jobs:
       - name: El servidor es el de esta versión
         if: always()
         run: export CODIGO="$(grep -v "^cifrado:" pedido.txt 2>/dev/null || true)"; for i in $(seq 40); do node herramientas/comprobar_servidor.mjs && exit 0; sleep 15; done; exit 1
+      - name: La copia de seguridad y las claves de las cuentas
+        if: always()
+        run: |
+          curl -fsS https://juego.playkinhold.com/estado.txt; echo; curl -fsS https://playkinhold.com/ | cmp - docs/index.html && curl -fsS https://playkinhold.com/portada/portada.js | cmp - docs/portada/portada.js && echo "web al día"
       - name: El código corto
         run: for i in $(seq 25); do node herramientas/codigo_corto.mjs && exit 0; sleep 10; done; exit 1   # el servidor tarda hasta 5 min en ponerse al día
       - if: always()

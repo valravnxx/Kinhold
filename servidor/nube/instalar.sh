@@ -56,6 +56,9 @@ rellenar() {
 
 if [ "${1:-}" = "--solo-archivos" ]; then
   [ -n "${2:-}" ] || { echo "Uso: instalar.sh --solo-archivos <carpeta>" >&2; exit 1; }
+  # al actualizar (actualizar.sh usa esta carpeta), lo primero es la copia de seguridad. Va aquí porque es lo único nuevo que se
+  # ejecuta antes de reiniciar: el actualizar.sh en marcha es el de la versión de antes
+  if [ "$2" = /tmp/kinhold-nube ] && [ "$(id -u)" -eq 0 ]; then bash "$NUBE/antes.sh"; fi
   DOMINIO="$(dominio)"; DOMINIOS="$(dominios)"; NODE="${KINHOLD_NODE:-/usr/bin/node}"
   mkdir -p "$2"
   rellenar "$NUBE/Caddyfile.plantilla" > "$2/Caddyfile"
