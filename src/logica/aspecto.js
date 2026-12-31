@@ -52,3 +52,9 @@ const PARECE = { raida_fuera: 'fuera', raida_dentro: 'dentro', camisa_lino_fuera
 export function puestas(a) { const l = [], o = puesto(a); for (const h in o) { const [id, c] = o[h], casa = id.replace(/_b$/, ''), m = ORDEN.includes(id) ? id : PARECE[id]; if (m) l.push([m, esSuelta(casa) ? SUELTAS[casaDe(casa)][c % MODELOS].c : PRENDAS[h].tintes[c % PRENDAS[h].tintes.length]]); } return { l, bits: l.reduce((b, [m]) => b | 1 << ORDEN.indexOf(m), 0) }; }
 // las prendas sueltas: qué archivo, sus cinco colores y el dibujo
 export function sueltas(a) { const o = puesto(a), l = []; for (const h in o) { const [id, c] = o[h], casa = id.replace(/_b$/, ''); if (esSuelta(casa)) l.push({ id, ...SUELTAS[casaDe(casa)][c % MODELOS] }); } return l; }
+// ---- el armario de cada jugador: «prenda:modelo». Se empieza solo con la ropa raída (valravnx, 31 dic); el resto habrá que comprarlo, y entonces se añade aquí
+export const ARMARIO = ['raida:0', 'raido_largo:0'];
+export const tiene = (arm, h, op, modelo) => { const id = PRENDAS[h].op[op]?.[0]; return !id || arm.includes(casaDe(id) + ':' + modelo); };
+export const suyas = (arm, h) => PRENDAS[h].op.map(([id], i) => id && !arm.some(q => q.split(':')[0] === casaDe(id)) ? -1 : i).filter(i => i >= 0);
+// quita lo que no es suyo. Sin camisa se puede ir; sin pantalón, no
+export function conArmario(a, arm = ARMARIO) { const b = a.slice(); for (const h in PRENDAS) { const { i, op } = PRENDAS[h]; if (tiene(arm, h, b[i], b[i + 1])) continue; const k = op.findIndex(([id]) => id && arm.some(q => q.split(':')[0] === casaDe(id))); b[i] = Math.max(0, k); b[i + 1] = k < 0 ? 0 : +arm.find(q => q.split(':')[0] === casaDe(op[k][0])).split(':')[1]; } return b; }
