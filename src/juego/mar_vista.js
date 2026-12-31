@@ -35,7 +35,7 @@ vec2 qe=(vW.xz-uE.xy)/uE.z+.5;if(qe.x>0.&&qe.y>0.&&qe.x<1.&&qe.y<1.)esp=max(esp,
 diffuseColor.rgb=vec3(1.);`).replace('#include <normal_fragment_begin>', 'vec3 normal=normalize((viewMatrix*vec4(normalize(vec3(-pe.x,1.,-pe.y)),0.)).xyz);vec3 nonPerturbedNormal=normal;').replace('#include <opaque_fragment>', `
 {vec3 V=normalize(cameraPosition-vW);float D=distance(cameraPosition,vW),sol=1.;vec3 n0=normalize(vec3(-pe.x,1.,-pe.y));
 #if NUM_DIR_LIGHTS>0
-{float w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=clamp(reflectedLight.directDiffuse.r/max(w*directionalLights[0].color.r*.3183,1e-5),0.,1.);}
+{float w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=clamp(reflectedLight.directDiffuse.r/max(w*directionalLights[0].color.r*.3183,1e-5),0.,1.);sol*=nube(vW);}
 #endif
  vec2 cq=vW.xz/uLado+.5;float ct=(cq.x<0.||cq.y<0.||cq.x>1.||cq.y>1.)?450.:texture2D(tC,cq).r*510.-60.;ct+=(vn(vW.xz/26.)-.5)*22.+(vn(vW.xz/8.)-.5)*7.;
  // la pincelada del agua: trazos tumbados a tres tamaños, que inclinan la superficie

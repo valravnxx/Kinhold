@@ -4,7 +4,7 @@
 // Un barco es un suelo propio: de cada persona se guarda en qué suelo está (p0, p1 o el barco) y dónde DENTRO de él.
 import { anda, valido, VEL_MAX, NIVELES, BODEGA, sueloY } from './barco.js'; import { PUERTOS, ATRAQUES, FONDEOS, andaTierra, sueloTierra, YM, alMundo, ACOPIO, TRATANTE, LLEGADA, bocaDe, TABLON } from './puertos.js'; import { Tablon, PLAZAS, BARRILES, PAGA } from './trabajos.js';
 import { Nave, SITIO, puestoDe, DUO, mozo, TIMON, PORTALON, vientoDir } from './nave.js'; import { pesosDe, NOMBRES, ESTADOS, CAMBIO } from './mar.js'; import { limpiaAspecto, deCasa } from './aspecto.js'; import { Barril, tiro, MANO, ESPERA, enAcopio } from './barriles.js'; import { limpiarTexto, validarFrase, LimitadorCharla, FRASES, MOTIVO_VACIO, MOTIVO_DESPACIO } from './charla.js';
-export const PROTOCOLO = 206, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, OYE = 250;
+export const PROTOCOLO = 207, TIC = .05, GRACIA = 60, CABEN = 16, PASA = 3.3, OYE = 250;
 const num = Number.isFinite, red = (v, k = 1000) => Math.round(v * k) / k, lim = (x, a, b) => Math.max(a, Math.min(b, x)), lejos = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), ANIM = /^[a-z_]{1,24}$/, claveDe = j => j.clave || j.id;
 export const GESTOS = ['saludar', 'aplaudir', 'reir', 'bailar', 'si', 'no', 'senalar', 'reverencia', 'hurra', 'ni_idea', 'enfado', 'pena', 'otear'];
 export function limpiaNombre(n) { return typeof n === 'string' ? n.normalize('NFC').replace(/[^\p{L}\p{N} _.'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 16) : ''; }

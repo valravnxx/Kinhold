@@ -25,6 +25,7 @@ export function caida(T, m, cadenas, bulto, esq, modelo) {
   const D = new T.Matrix4(); return {
     // el suelo que se mueve (un barco): el pelo viaja con él, y solo nota lo que se mueve la persona por encima
     lleva(de, a) { D.copy(de).invert().premultiply(a); for (const c of C) for (let i = 0; i < c.x.length; i++) { c.x[i].applyMatrix4(D); c.a[i].applyMatrix4(D); } raiz0.applyMatrix4(D); }, nuevo() { nuevo = true; },
-    paso(dt) { modelo.updateMatrixWorld(true); raiz.setFromMatrixPosition(cab.matrixWorld); if (raiz.distanceTo(raiz0) > .8) nuevo = true; raiz0.copy(raiz); resto = Math.min(resto + dt, .067); let n = 0; while (resto >= 1 / 60) { cuadro(1 / 60, .90); resto -= 1 / 60; n++; } if (!n) { M0.multiplyMatrices(cab.matrixWorld, inv0); M0.decompose(po, qC, es); for (const c of C) c.x[0].copy(c.p[0]).applyMatrix4(M0); } pone(); },
+    paso(dt) { modelo.updateMatrixWorld(true); raiz.setFromMatrixPosition(cab.matrixWorld); if (raiz.distanceTo(raiz0) > .8) nuevo = true; raiz0.copy(raiz); resto = Math.min(resto + dt, .067); if (nuevo) resto = Math.max(resto, 1 / 60 + 1e-6);   // recién puesto o recién movido: se coloca ya, sin esperar al siguiente paso
+      let n = 0; while (resto >= 1 / 60) { cuadro(1 / 60, .90); resto -= 1 / 60; n++; } if (!n) { M0.multiplyMatrices(cab.matrixWorld, inv0); M0.decompose(po, qC, es); for (const c of C) c.x[0].copy(c.p[0]).applyMatrix4(M0); } pone(); },
     asienta() { modelo.updateMatrixWorld(true); nuevo = true; for (let i = 0; i < 90; i++) cuadro(1 / 60, .80); pone(); } };
 }

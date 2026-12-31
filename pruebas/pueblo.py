@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 mo='movil' in sys.argv;W,H=(390,844) if mo else (1280,800);n='m' if mo else 'p'
 # toma: x, z, altura del suelo, giro de la cámara, inclinación, distancia, hora
 T=dict(muelle=(0,30,0,3.14159,.12,7,'dia'),plaza=(0,-6,0,2.6,.42,11,'dia'),calle=(0,-20,0,3.0,.25,7,'dia'),ermita=(0,-35,0,3.14,.2,9,'dia'),playa=(-49,-6,0,2.2,.3,11,'dia'),varadero=(28,-7,0,-2.2,.3,11,'dia'),lejos=(0,62,0,3.14,.25,20,'dia'),
- taberna=('taberna',-1.6,-2.2,0,3.0),arriba=('taberna',-2.7,-3,3.25,3.0),aduana=('aduana',None,None,0,3.0),almacen=('almacen',None,None,0,-1.6),noche=(0,-6,0,2.6,.42,11,'noche'),tarde=(-14,-8,0,2.2,.25,12,'tarde'))
+ taberna=('taberna',-1.6,-2.2,0,3.0),arriba=('taberna',-2.7,-3,3.25,3.0),aduana=('aduana',None,None,0,3.0),almacen=('almacen',None,None,0,-1.6),noche=(0,-6,0,2.6,.42,11,'noche'),tarde=(-14,-8,0,2.2,.25,12,'tarde'),alba=(-14,-8,0,2.2,.25,12,'alba'),capitania=(-9.7,-8.4,0,3.14,.25,9,'dia'))
 if __name__=='__main__':
     with sync_playwright() as p:
         b,g=abre(p,W,H,'entra&calidad='+('baja' if mo else 'media')+('&tactil' if mo else ''),mo);t0=time.time()

@@ -4,7 +4,7 @@ from foto import abre
 from playwright.sync_api import sync_playwright
 mo='movil' in sys.argv;W,H=(390,844) if mo else (1100,760);n='m' if mo else 'p'
 def espera(g,k=8,t0=[500]):
-    for _ in range(k):t0[0]+=.05;g.evaluate('t=>K.cuadro(.05,t)',t0[0])
+    for i in range(k):t0[0]+=.05;g.evaluate('([t,m])=>{window.MUDO=m;K.cuadro(.05,t);return 0}',[t0[0],i<k-2])
     return t0[0]
 def viste(g,a):
     g.evaluate('a=>{K.yoV.viste(a)}',a)

@@ -1,6 +1,7 @@
-// Kinhold 2 — el aspecto de cada persona (lógica pura): veinte números que viajan por la red y se guardan con su ficha.
-// [peinado, color del pelo, lazo, camisa, su color, pantalón, su color, zapatos, su color, guantes, su color, y el cuerpo: sexo (0 él, 1 ella), altura (desde 155 cm), peso, músculo, definición, barriga, hombros, piernas y busto]
+// Kinhold 2 — el aspecto de cada persona (lógica pura): veintidós números que viajan por la red y se guardan con su ficha.
+// [peinado, color del pelo, lazo, camisa, su color, pantalón, su color, zapatos, su color, guantes, su color, y el cuerpo: sexo (0 él, 1 ella), altura (desde 155 cm), peso, músculo, definición, barriga, hombros, piernas y busto; y al final, la barba y el tono de piel]
 export const PEINADOS = [[null, 'Sin pelo'], ['rapado', 'Rapado'], ['corto', 'Corto'], ['revuelto', 'Revuelto'], ['media', 'Media melena'], ['larga', 'Melena larga'], ['coleta', 'Coleta con lazo'], ['trenza', 'Trenza marinera'], ['calva', 'Entradas y melena']];
+export const BARBAS = [[null, 'Afeitado'], ['dias', 'De unos días'], ['bigote', 'Bigote'], ['perilla', 'Bigote y perilla'], ['patillas', 'Patillas'], ['corta', 'Barba corta'], ['cerrada', 'Barba cerrada'], ['larga', 'Barba larga'], ['trenzas', 'Barba con trenzas']], SOMBRA = [0, 1, .12, .12, .12, .9, .9, .9, .9], BARBA = 20, PIEL = 21;
 export const COLOR_PELO = [['#2b2523', 'Negro'], ['#4b3022', 'Castaño oscuro'], ['#7a4d2e', 'Castaño'], ['#a8743f', 'Castaño claro'], ['#d3a659', 'Rubio'], ['#a4472a', 'Pelirrojo'], ['#8f8a84', 'Entrecano'], ['#d8d3c8', 'Blanco']], LAZOS = ['#26242b', '#8c2f2b', '#2f4a6d', '#d9cba6'];
 // por hueco: en qué sitio de la lista van, las opciones (malla que se pone) y los colores (tela y segundo color)
 export const PRENDAS = {
@@ -13,15 +14,15 @@ export const MEDIDAS = [['altura', 'Altura', 12], ['peso', 'Peso', 13], ['muscul
 const cu = (altura, peso, musculo, barriga, hombros, piernas, definicion = 0) => [altura - BAJO, ...[peso, musculo, definicion].map(v => Math.round(v * 100) + 100), Math.round(barriga * 100), ...[hombros, piernas, 0].map(v => Math.round(v * 100) + 100)];
 export const TIPOS = [[['De serie', cu(190, 0, 0, 0, 0, 0)], ['Grumete', cu(161, -.7, -.5, 0, -.5, .2, -.6)], ['Gaviero', cu(170, -.45, .35, 0, .1, .1, .4)], ['Estibador', cu(181, .15, .85, .1, .7, -.1, .25)], ['Cocinero', cu(172, .85, -.45, .55, -.1, -.3, -.5)], ['Contramaestre', cu(177, .3, .3, .6, .3, -.2, -.3)], ['Gigante', cu(200, .7, .9, .25, .8, 0, .3)]],
   [['De serie', cu(178, 0, 0, 0, 0, 0)], ['Grumete', cu(157, -.7, -.5, 0, -.4, .1, -.7)], ['Gaviera', cu(165, -.45, .35, 0, .1, .1, .4)], ['Estibadora', cu(174, .2, .85, .05, .6, -.1, .2)], ['Cocinera', cu(162, .85, -.45, .45, -.1, -.3, -.6)], ['Contramaestre', cu(169, .4, .25, .3, .3, -.2, -.3)], ['Giganta', cu(190, .7, .9, .15, .7, 0, .3)]]];
-export const conCuerpo = (a, sexo = 0, tipo = 0) => [...a.slice(0, ROPA), sexo, ...TIPOS[sexo][tipo][1]];
+export const conCuerpo = (a, sexo = 0, tipo = 0, barba = sexo ? 0 : 1, piel = 0) => [...a.slice(0, ROPA), sexo, ...TIPOS[sexo][tipo][1], barba, piel];
 // lo que entiende cuerpo.js
 export function cuerpoDe(a) { const m = i => (a[i] - 100) / 100; return { altura: BAJO + a[12], peso: m(13), musculo: m(14), definicion: m(15), barriga: a[16] / 100, hombros: m(17), piernas: m(18), busto: a[11] ? m(19) : 0 }; }
 export const deSerie = a => !a[11] && TIPOS[0][0][1].every((v, i) => i === 7 || a[12 + i] === v);
-export const CABE = [PEINADOS.length, COLOR_PELO.length, LAZOS.length, 3, 4, 3, 4, 2, 4, 2, 4, 2, 46, 201, 201, 201, 101, 201, 201, 201], ORDEN = ['fuera', 'dentro', 'largo', 'calzon', 'zapatos', 'guantes'];
-// lo que llega de fuera: veinte enteros en su sitio, o nada; las fichas de antes de los cuerpos (once) se completan con el de serie. La camisa por dentro pide pantalón, y en el muelle se va con pantalón
-export function limpiaAspecto(a) { if (Array.isArray(a) && a.length === ROPA) a = conCuerpo(a); if (!Array.isArray(a) || a.length !== CABE.length || !a.every((v, i) => Number.isInteger(v) && v >= 0 && v < CABE[i])) return null; const b = a.slice(); if (!b[5]) b[5] = 1; return b; }
+export const CABE = [PEINADOS.length, COLOR_PELO.length, LAZOS.length, 3, 4, 3, 4, 2, 4, 2, 4, 2, 46, 201, 201, 201, 101, 201, 201, 201, BARBAS.length, 11], ORDEN = ['fuera', 'dentro', 'largo', 'calzon', 'zapatos', 'guantes'];
+// lo que llega de fuera: veintidós enteros en su sitio, o nada; las fichas de antes (once, sin cuerpo; veinte, sin barba ni tono) se completan. Ella no lleva barba. La camisa por dentro pide pantalón, y en el muelle se va con pantalón
+export function limpiaAspecto(a) { if (Array.isArray(a) && a.length === ROPA) a = conCuerpo(a); if (Array.isArray(a) && a.length === BARBA) a = [...a, a[ROPA] ? 0 : 1, 0]; if (!Array.isArray(a) || a.length !== CABE.length || !a.every((v, i) => Number.isInteger(v) && v >= 0 && v < CABE[i])) return null; const b = a.slice(); if (!b[5]) b[5] = 1; if (b[ROPA]) b[BARBA] = 0; return b; }
 // con qué se sale de casa la primera vez: distinto para cada uno
 export const DE_CASA = [[6, 2, 1, 2, 0, 1, 0, 1, 0, 0, 0], [2, 0, 0, 1, 2, 2, 1, 1, 1, 0, 0], [3, 5, 0, 2, 3, 1, 2, 0, 0, 1, 0], [4, 4, 0, 1, 1, 1, 3, 1, 2, 0, 0], [7, 1, 2, 2, 2, 2, 0, 0, 0, 1, 1], [8, 6, 0, 1, 3, 1, 1, 1, 0, 0, 0], [5, 3, 0, 1, 0, 2, 2, 1, 3, 0, 0], [1, 2, 0, 2, 1, 1, 2, 1, 1, 1, 2]];
-export const deCasa = n => conCuerpo(DE_CASA[((Math.floor(n) || 0) % DE_CASA.length + DE_CASA.length) % DE_CASA.length]);
+export const deCasa = n => { const k = ((Math.floor(n) || 0) % DE_CASA.length + DE_CASA.length) % DE_CASA.length; return conCuerpo(DE_CASA[k], 0, 0, [1, 5, 2, 0, 3, 6, 1, 4][k], [0, 3, 1, 2, 5, 6, 4, 8][k]); };
 // las mallas que lleva puestas y, en bits, lo que tapa la piel
 export function puestas(a) { const l = []; for (const h in PRENDAS) { const m = PRENDAS[h].op[a[PRENDAS[h].i]][0]; if (m) l.push([m, PRENDAS[h].tintes[a[PRENDAS[h].i + 1]]]); } return { l, bits: l.reduce((b, [m]) => b | 1 << ORDEN.indexOf(m), 0) }; }
