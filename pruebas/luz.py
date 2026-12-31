@@ -14,7 +14,9 @@ if __name__=='__main__':
         b,g=abre(p,W,H,'entra&flota&calidad='+('baja' if 'baja' in q else 'media')+('&tactil' if mo else ''),mo);e=g.evaluate;t=[500.];g.wait_for_function('K.pueblo.todo',timeout=300000);e("K.red.mundo.m_paso=()=>{};0")
         def pasa(k):
             for i in range(k):t[0]+=.1;e('([t,m])=>{window.MUDO=m;K.cuadro(.1,t);return 0}',[t[0],i<k-1])
-        def foto(x):pasa(18);g.wait_for_timeout(120);g.screenshot(path=f'capt/lz_{n}_{x}.jpg',quality=88,type='jpeg');print(x,e('[K.E.tri,K.E.lla,K.pueblo.nombre(t=>t)]'),g.errores[:3],flush=True)
+        def foto(x):
+            for _ in range(5):pasa(5);g.wait_for_timeout(700)
+            pasa(8);g.wait_for_timeout(120);g.screenshot(path=f'capt/lz_{n}_{x}.jpg',quality=88,type='jpeg');print(x,e('[K.E.tri,K.E.lla,K.pueblo.nombre(t=>t)]'),g.errores[:3],flush=True)
         for x in [a for a in q if a in T] or ([] if any(a in B for a in q) else T):
             pu,s,a,i,d,h=T[x];e("([p,h])=>{K.luz(h);K.al({tipo:'sitio',marco:'p'+p,x:0,z:20,nivel:'cubierta',y:1.7});return 0}",[pu,h]);pasa(4);g.wait_for_function('p=>K.pueblos[p].todo',arg=pu,timeout=300000)
             e("""([p,s,a,b,d])=>{let x,z,y;if(typeof s==='string'){const E=K.pueblos[p].EDI.find(e=>e.c.c===s),c=E.c,r=E.L.salas[0].r,lx=(r[0]+r[2])/2,lz=(r[1]+r[3])/2;x=c.x+lx*c.co+lz*c.si;z=c.z-lx*c.si+lz*c.co;y=c.y;a+=c.ry}else [x,z,y]=s;for(const q of [2,0])K.al({tipo:'sitio',marco:'p'+p,x:x+q,z,nivel:'cubierta',y:y+1.68});K.C.a=K.C.da=a;K.C.b=K.C.db=b;K.C.d=d;K.girado(a);return 0}""",[pu,s,a,i,d]);pasa(3)
