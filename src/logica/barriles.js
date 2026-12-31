@@ -1,6 +1,6 @@
 // Kinhold 2 — un barril suelto (lógica pura): se lanza, bota, rueda con el barco, se cae al agua y tumba a quien no lo ve venir.
 // Cada barril va en las medidas del suelo en que está (p0, p1 o el barco), como la gente. Lo lleva el servidor.
-import { anda, cubiertaY, cubiertaAncho, sueloY, YP, NIVELES } from './barco.js'; import { andaTierra, sueloTierra, PUERTOS, ATRAQUES, ACOPIO, YM } from './puertos.js';
+import { anda, cubiertaY, cubiertaAncho, sueloY, YP, NIVELES } from './barco.js'; import { andaTierra, sueloTierra, PUERTOS, YM } from './puertos.js';
 export const RB = .19, MANO = 1.05, HUNDE = .04, G = 9.8, BORDA = .86, ESPERA = 11;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), HUECO = (x, z) => Math.abs(x) < .60 && z > -2.2 && z < -.1;
 // lo que sale de las manos según la fuerza (0 a 1) y a cuánto cae en llano
@@ -11,7 +11,8 @@ export function vaiven(id, h, pesos) { const p = (+String(id).slice(1) || 1) * 1
 export function inclina(n, h, pesos) { if (n.fase !== 'mar' && n.fase !== 'sale') return { bal: 0, cab: 0 }; const v = vaiven(n.id, h, pesos), so = Math.sin(n.viento.dir - n.b.rumbo), ve = n.ap.mayor * .72 + n.ap.foques * .28; return { bal: v.bal - so * .165 * Math.min(1.35, n.viento.v / 9) * ve - n.b.w * n.b.v * .035, cab: v.cab }; }
 const deNave = (A, x, z) => { const c = Math.cos(A.giro), s = Math.sin(A.giro), u = x - A.x, v = z - A.z; return [c * u - s * v, s * u + c * v]; }, aPuerto = (A, x, z) => { const c = Math.cos(A.giro), s = Math.sin(A.giro); return [A.x + c * x + s * z, A.z - s * x + c * z]; };
 export class Barril {
-  constructor(id, s, nivel, x, z, y, vx = 0, vz = 0, vy = 0) { Object.assign(this, { id, s, nivel, x, z, y, vx, vz, vy, e: 'rueda', quien: null, t: 0 }); }
+  // i: qué bulto de la carga es; c: su clase. Solo el barril rueda: lo demás arrastra y se para
+  constructor(id, s, nivel, x, z, y, vx = 0, vz = 0, vy = 0, i = 0, c = 0) { Object.assign(this, { id, s, nivel, x, z, y, vx, vz, vy, i, c, e: 'rueda', quien: null, t: 0 }); }
   get v() { return Math.hypot(this.vx, this.vz); }
   piso() { return this.s[0] === 'p' ? sueloTierra(this, PUERTOS[+this.s.slice(1)]) : sueloY(this); }
   alBarco(n) { const A = n.A, [x, z] = deNave(A, this.x, this.z), c = Math.cos(A.giro), s = Math.sin(A.giro), { vx, vz } = this; Object.assign(this, { s: n.id, nivel: 'cubierta', x, z, vx: c * vx - s * vz, vz: s * vx + c * vz, y: this.y + HUNDE }); }
@@ -32,14 +33,14 @@ export class Barril {
         this.x = x; this.z = z; const y = cubiertaY(x, z); if (HUECO(x, z) && this.y < y + .1) { this.nivel = 'escala'; this.x = lim(x, -.28, .28); this.z = Math.max(-2.1, z); this.e = 'rueda'; this.vx *= .2; this.vz = Math.max(1.2, this.vz); return null; } if (this.y <= y) return this.bota(y); return null; }
       const q = anda({ x: this.x, z: this.z, nivel: this.nivel }, x - this.x, z - this.z); this.choca(q.x, q.z, dt); this.nivel = q.nivel; this.y = Math.min(this.y, YP + 1.5); const y = this.piso(); return this.y <= y ? this.bota(y) : null; }
     // rodando: cuesta abajo se acelera solo (algo más que de verdad, para que se note); en llano se va parando
-    if (!tierra) { const ax = -15 * Math.sin(suelo.bal), az = 15 * Math.sin(suelo.cab), a = Math.hypot(ax, az); if (this.v > .05 || a > .22) { this.vx += ax * dt; this.vz += az * dt; } if (this.nivel === 'escala') this.vz += 5 * dt; }
-    const v = this.v; if (v > 0) { const k = Math.max(0, v - (tierra ? .55 : .30) * dt) / v * (v > 5 ? .98 : 1); this.vx *= k; this.vz *= k; } if (v < .02) return null;
+    if (!tierra) { const ax = -15 * Math.sin(suelo.bal), az = 15 * Math.sin(suelo.cab), a = Math.hypot(ax, az); if (this.c ? a > 2.6 : this.v > .05 || a > .22) { this.vx += ax * dt; this.vz += az * dt; } if (this.nivel === 'escala') this.vz += 5 * dt; }
+    const v = this.v; if (v > 0) { const k = Math.max(0, v - (this.c ? 7 : tierra ? .55 : .30) * dt) / v * (v > 5 ? .98 : 1); this.vx *= k; this.vz *= k; } if (v < .02) return null;
     if (tierra) { const x = this.x + this.vx * dt, z = this.z + this.vz * dt, puente = at && n.fase === 'amarrado' && n.amarras.proa && n.amarras.popa && Math.abs(z - n.A.pas) < .46 && x * n.A.lado > 0;
       if (z > -1.75 && (Math.abs(x) > 2.12 || z > 69.4)) { if (puente) { this.x = x; this.z += (n.A.pas - z) * .2 + this.vz * dt; this.y = YM + .06; const [u] = deNave(n.A, this.x, this.z); if (u > -1.75) this.alBarco(n); return null; } this.x = x; this.z = z; this.e = 'aire'; this.vy = 0; return null; }
       const q = andaTierra(PUERTOS[+this.s.slice(1)], this, this.vx * dt, this.vz * dt); this.choca(q.x, q.z, dt); this.y = this.piso(); return null; }
     const q = anda({ x: this.x, z: this.z, nivel: this.nivel }, this.vx * dt, this.vz * dt); this.nivel = q.nivel; const g = this.choca(q.x, q.z, dt); this.y = this.piso(); return g > 1.1 ? 'golpe' : null; }
   bota(y) { this.y = y; if (this.vy < -2.4) { this.vy *= -.28; this.vx *= .8; this.vz *= .8; } else { this.vy = 0; this.e = 'rueda'; this.vx *= .85; this.vz *= .85; } return 'golpe'; }
-  red() { const r = v => Math.round(v * 100) / 100; return [this.id, this.s, NIVELES.indexOf(this.nivel), r(this.x), r(this.z), r(this.y), r(this.vx), r(this.vz), { rueda: 0, aire: 1, agua: 2 }[this.e]]; }
+  red() { const r = v => Math.round(v * 100) / 100; return [this.id, this.s, NIVELES.indexOf(this.nivel), r(this.x), r(this.z), r(this.y), r(this.vx), r(this.vz), { rueda: 0, aire: 1, agua: 2 }[this.e], this.c]; }
 }
 // ---- trincar la carga: se pasa el cabo de cáncamo en cáncamo por encima de los barriles. Cada aspa es una pasada; con tres aguanta un temporal
 export const ARGOLLAS = { a: [1.05, -.03], b: [1.05, .97], c: [1.93, -.03], d: [1.93, .97] }, PASADA = ['a', 'd', 'b', 'c'], AGUANTA = [.012, .035, .075, 9];
@@ -49,4 +50,4 @@ export class Trinca {
   lleva(x, z) { if (this.fin) return null; this.punta = [lim(x, .6, 2.1), lim(z, -.4, 1.3)]; const s = this.siguiente; if (!s) return null; const [a, b] = ARGOLLAS[s]; if (Math.hypot(this.punta[0] - a, this.punta[1] - b) < .13) { this.hechos.push(s); return s; } return null; }
   remata() { if (!this.puedeRematar) return false; return this.fin = true; }
 }
-export const enAcopio = (b, a) => b.s === 'p' + a && Math.hypot(b.x - ACOPIO.x, b.z - ACOPIO.z) < 1.0; void ATRAQUES;
+export const enAcopio = (b, a) => b.s === 'p' + a && Math.hypot(b.x - PUERTOS[a].acopio.x, b.z - PUERTOS[a].acopio.z) < 1.15;
