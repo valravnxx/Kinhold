@@ -1,6 +1,7 @@
 // Kinhold 2 — los puertos que hay (lógica pura): por dónde se anda en tierra, dónde se atraca y cómo entra el barco.
 import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' }; import G from './puerto_G.json' with { type: 'json' }; import { PUEBLOS } from './pueblo.js';
-export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: PUEBLOS.A, ...A }, { id: 'D', nombre: 'Cala Garza', pueblo: PUEBLOS.D, ...D }, { id: 'G', nombre: 'Los Hornos', pueblo: PUEBLOS.G, ...G }];
+export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: PUEBLOS.A, ...A }, { id: 'D', nombre: 'Cala Garza', pueblo: PUEBLOS.D, ...D }, { id: 'G', nombre: 'Los Hornos', chico: true, pueblo: PUEBLOS.G, ...G }];
+// chico: puerto pequeño. Todos los periféricos lo son, siempre (valravnx, 1 ene 2027): los barcos grandes fondean fuera y se va a tierra en bote
 export const ABRIGO = PUERTOS.map(p => ({ x: p.x + Math.sin(p.rumbo) * 60, z: p.z + Math.cos(p.rumbo) * 60, r0: 190, r1: 640 }));
 export function calma(x, z) { let m = 1; for (const a of ABRIGO) { const k = Math.min(1, Math.max(0, (Math.hypot(x - a.x, z - a.z) - a.r0) / (a.r1 - a.r0))), s = k * k * (3 - 2 * k); m = Math.min(m, .13 + .87 * s); } return m; }
 export const alMundo = (p, x, z) => ({ x: p.x + Math.cos(p.rumbo) * x + Math.sin(p.rumbo) * z, z: p.z - Math.sin(p.rumbo) * x + Math.cos(p.rumbo) * z });
