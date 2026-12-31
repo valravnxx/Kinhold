@@ -1,6 +1,6 @@
 // Kinhold 2 — los dos puertos de la prueba (lógica pura): por dónde se anda en tierra, dónde se atraca y cómo entra el barco.
-import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' }; import { andaPueblo, piso } from './pueblo.js';
-export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: true, ...A }, { id: 'D', nombre: 'Cala Garza', ...D }];
+import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' }; import { PUEBLOS } from './pueblo.js';
+export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: PUEBLOS.A, ...A }, { id: 'D', nombre: 'Cala Garza', pueblo: PUEBLOS.D, ...D }];
 export const ABRIGO = PUERTOS.map(p => ({ x: p.x + Math.sin(p.rumbo) * 60, z: p.z + Math.cos(p.rumbo) * 60, r0: 190, r1: 640 }));
 export function calma(x, z) { let m = 1; for (const a of ABRIGO) { const k = Math.min(1, Math.max(0, (Math.hypot(x - a.x, z - a.z) - a.r0) / (a.r1 - a.r0))), s = k * k * (3 - 2 * k); m = Math.min(m, .13 + .87 * s); } return m; }
 export const alMundo = (p, x, z) => ({ x: p.x + Math.cos(p.rumbo) * x + Math.sin(p.rumbo) * z, z: p.z - Math.sin(p.rumbo) * x + Math.cos(p.rumbo) * z });
@@ -8,16 +8,16 @@ export const alPuerto = (p, x, z) => { const a = x - p.x, b = z - p.z, c = Math.
 export const YM = 1.655, YP = 1.62;
 export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
 export const CAMPANA = { x: -1.1, z: 33.4 }, LLEGADA = { x: .6, z: 5 };
-// lo de cada puerto para trabajar: el tablón, los montones de la carga, uno por atraque (en Aldaba, dentro del almacén), quien ayuda, dónde espera (colgado del
+// lo de cada puerto para trabajar: el tablón, los montones de la carga, uno por atraque (dentro del almacén), quien ayuda, dónde espera (colgado del
 // punto «en» de la ruta) y la ruta del montón a la punta del muelle
 const SITIOS = [{ tablon: { x: -4.4, z: -11.3, giro: .12 }, acopio: { x: -32.1, z: -12.1 }, acopios: [{ x: -32.1, z: -12.1, ante: [-32.9, -11.35] }, { x: -35.4, z: -12.1, ante: [-35.1, -11.05] }], ayudante: { nombre: 'Anselmo', x: -7.1, z: -10.3, giro: .5, en: 4 }, ruta: [[-32.9, -11.35], [-31.4, -9.8], [-28.4, -9.9], [-14, -10.2], [-6, -7], [.1, -1], [.1, 20], [.2, 42]] },
-  { tablon: { x: -3.4, z: -4.4, giro: .25 }, acopio: { x: 9.0, z: -5.6 }, acopios: [{ x: 9.0, z: -5.6, ante: [9.5, -4.4] }, { x: 6.6, z: -5.6, ante: [6.9, -4.45] }], ayudante: { nombre: 'Inés', x: -5.6, z: -3.6, giro: .7, en: 1 }, ruta: [[9.5, -4.4], [2, -2.9], [.1, -1], [.1, 20], [.2, 42]] }];
+  { tablon: { x: 4.6, z: -9.2, giro: -.14 }, acopio: { x: 25.42, z: -9.87 }, acopios: [{ x: 25.42, z: -9.87, ante: [26.42, -9.8] }, { x: 25.49, z: -12.27, ante: [26.59, -12.19] }], ayudante: { nombre: 'Inés', x: 7.4, z: -8.4, giro: -.5, en: 4 }, ruta: [[26.42, -9.8], [27.4, -8.6], [27.3, -5.6], [26.6, -3], [2, -3], [.1, -1], [.1, 20], [.2, 42]] }];
 SITIOS.forEach((s, i) => Object.assign(PUERTOS[i], s));
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
-const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
+const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = P.pueblo.piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
 export function andaTierra(P, p, dx, dz) {
-  if (P.pueblo) { const q = andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
+  if (P.pueblo) { const q = P.pueblo.andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let x = p.x, z = p.z;
   for (let k = 0; k < n; k++) { x += dx / n; z += dz / n;
     for (const [a, b, ry, w, d] of P.cajas) { const c = Math.cos(ry), s = Math.sin(ry), u = c * (x - a) - s * (z - b), v = s * (x - a) + c * (z - b), W = w + R, D2 = d + R; if (Math.abs(u) < W && Math.abs(v) < D2) { const e = W - Math.abs(u), f = D2 - Math.abs(v); let q = u, t = v; if (e < f) q = Math.sign(u) * W; else t = Math.sign(v) * D2; x = a + c * q + s * t; z = b - s * q + c * t; } }
