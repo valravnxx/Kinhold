@@ -1,0 +1,9 @@
+# python3 pruebas/tirones.py [calidad] — una vuelta a pie por Puerto Aldaba, sin dibujar: cuánto se para la página (tareas de más de 50 ms).
+# Lo de la tarjeta gráfica no se ve aquí: hay que mirarlo en un PC de verdad (src/juego/caldeo.js)
+import sys;sys.path.insert(0,'pruebas');from foto import abre;from playwright.sync_api import sync_playwright
+R=[[0,-8],[9,-12],[23,-12],[37,-10],[48,-14],[37,-24],[26,-28],[15,-28],[0,-34],[-14,-42],[-22,-29],[-38,-24],[-50,-18],[-34,-5],[-15,-12],[0,-8]]
+with sync_playwright() as p:
+    b,g=abre(p,200,120,'calidad='+(sys.argv[1] if len(sys.argv)>1 else 'baja'),False,False);g.set_default_timeout(400000);g.evaluate("window.MUDO=1;0");g.evaluate("(document.querySelector('#esolo').hidden=false,document.querySelector('#esolo').click())")
+    g.wait_for_function("document.documentElement.classList.contains('juega')&&K.pueblo.todo");g.evaluate("K.r.render=()=>{};window.requestAnimationFrame=()=>0;new Promise(r=>setTimeout(r,2500))")
+    r=g.evaluate("""async R=>{const O=[];const c=new PerformanceObserver(l=>{for(const e of l.getEntries())O.push(Math.round(e.duration))});c.observe({entryTypes:['longtask']});let i=0,u=performance.now(),n=0,s=0;const t0=u;while(i<R.length&&u-t0<150000){const t=performance.now(),dt=Math.min(.05,(t-u)/1000);u=t;const [x,z]=R[i],dx=x-K.pos.x,dz=z-K.pos.z,d=Math.hypot(dx,dz);if(d<.5)i++;else{const q=Math.min(d,3.5*dt);K.pos.x+=dx/d*q;K.pos.z+=dz/d*q;K.red.yo.x=K.pos.x;K.red.yo.z=K.pos.z}K.cuadro(dt);n++;s+=performance.now()-t;await new Promise(r=>setTimeout(r,16))}return {cuadros:n,medio:+(s/n).toFixed(1),paradas:O.length,suma:O.reduce((a,b)=>a+b,0),peores:O.sort((a,b)=>b-a).slice(0,12),vecinos:K.vecinos.L.filter(n=>n.v?.vestido).length,casas:K.pueblo.EDI.filter(e=>e.est===2).length}}""",R)
+    print(r,'errores',[e for e in g.errores if 'ERR_' not in e][:3]);b.close()
