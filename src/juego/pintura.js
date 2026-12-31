@@ -163,7 +163,7 @@ void main(){vec3 n=normalize(d);float e=n.y,az=atan(n.x,-n.z);vec3 c=cieloLiso(n
  c=mix(c,sA,a.x*.9);c=mix(c,sB,b.x*.97);
  float ds=dot(n,uSol);c+=cSol*smoothstep(.99955,.99985,ds)*3.*(1.-b.x)*(1.-uGris);
  if(uNoche>.4){vec2 g=vec2(az*70.0282,e*70.),i=floor(g);i.x=mod(i.x,440.);c+=step(.972,h21(i))*smoothstep(.13,.04,length(fract(g)-.5))*.9*smoothstep(.03,.25,e)*(1.-b.x)*(1.-a.x);}
- c=mix(c,cAire*mix(.8,1.,smoothstep(.0,.5,e)),uLluvia*mix(.92,.45,smoothstep(.0,.55,e)));if(e<0.)c=mix(cBajo,cAire,.7);gl_FragColor=vec4(c,1.);}` });
+ c=mix(c,cAire*mix(.8,1.,smoothstep(.0,.5,e)),uLluvia*mix(.92,.45,smoothstep(.0,.55,e)));if(e<0.)c=mix(mix(cBajo,cAire,.7),vec3(.004,.022,.036)*mix(1.,.25,uNoche),1.-smoothstep(-.30,-.12,e));gl_FragColor=vec4(c,1.);}` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), m); o.frustumCulled = false; o.renderOrder = 5; return o;
 }
 // cada hora, una luz: sol, su color, cielo que ilumina, rebote, cielo alto y bajo, nube y panza, aire, mar hondo, medio y claro

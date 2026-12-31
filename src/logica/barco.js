@@ -11,11 +11,11 @@ const lee = (t, z) => { const [a, b, k] = tabla(t, z); return a + (b - a) * k; }
 export const cubiertaY = (x, z) => { const [a, b, k] = tabla(CUTER.cubierta, z); return a[0] + (b[0] - a[0]) * k + .07 * (1 - (x / 2.7) ** 2); };
 export const cubiertaAncho = z => { const [a, b, k] = tabla(CUTER.cubierta, z); return a[1] + (b[1] - a[1]) * k; };
 // obstáculos de cubierta: cajas [x0, z0, x1, z1] y círculos [x, z, r]
-const CAJAS = [[-.54, 3.1, .54, 4.6], [-.55, -5.2, .55, -4.1], [-.62, 1.35, .62, 2.0], [-.78, 4.98, .78, 6.2]], CIRC = [[0, 1.9, .3], [-1.55, 2.45, .3], [1.4, 2.45, .3]];
+const CAJAS = [[-.54, 3.1, .54, 4.6], [-.55, -5.2, .55, -4.1], [-.62, 1.35, .62, 2.0], [-.78, 4.98, .78, 6.2], [-.28, 6.2, .28, 9], [-.36, -5.80, .42, -5.44]], CIRC = [[0, 1.9, .3], [-1.55, 2.45, .3], [1.4, 2.45, .3]];
 for (const z of [-3.7, 4.1]) for (const s of [1, -1]) { const w = cubiertaAncho(z); CAJAS.push(s > 0 ? [w - .82, z - .42, 9, z + .42] : [-9, z - .42, -w + .82, z + .42]); }
 // bajo cubierta
 export const BODEGA = { x: .74, z: .46 }, ESTIBA = [[1.26, .22], [1.26, .70], [1.72, .24], [1.72, .72], [1.30, .47], [1.70, .47]];   // los dos últimos, encima
-const BAJO = [[1.04, .0, 9, .94], [.4, -3.38, .5, -3.12], [1.32, -3.38, 9, -3.12], [-9, -3.38, .5, -3.12], [-.55, -5.28, .55, -4.42], [-9, -5.75, -1.05, -3.75], [1.12, -5.05, 9, -4.1], [-9, -6.9, 9, -6.2], [-9, .0, -.95, 1.35], [.9, 2.4, 9, 3.15], [-9, 2.75, -.82, 4.3], [.25, 4.4, 9, 9], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 4.9, -.1, 9], [-9, 5.6, 9, 9], [-.23, -4.27, .13, -3.83]], BCIRC = [[0, 1.9, .24]];
+const BAJO = [[1.04, .0, 9, .94], [.4, -3.38, .5, -3.12], [1.32, -3.38, 9, -3.12], [-9, -3.38, .5, -3.12], [-.55, -5.28, .55, -4.42], [-9, -5.75, -1.05, -3.75], [1.12, -5.05, 9, -4.1], [-9, -6.9, 9, -6.2], [-9, .0, -.95, 1.35], [.9, 2.4, 9, 3.15], [-9, 2.75, -.82, 4.3], [.25, 4.4, 9, 9], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 4.9, -.1, 9], [-9, 5.6, 9, 9], [-.23, -4.27, .13, -3.83], [1.24, 1.30, 9, 4.28], [-9, -2.95, -2.12, -.4], [1.48, -3.3, 9, -2.6], [-9, 4.62, -1.1, 9]], BCIRC = [[0, 1.9, .24]];
 // las zancas de la escala, vistas desde el sollado: se pasa por los lados, no por en medio
 const ESC_BAJO = [-.55, -2.2, .55, -.55];
 function empuja(p, cajas, circ) {
@@ -39,18 +39,18 @@ function paso(p, dx, dz) {
     // basta con ir hacia el hueco: si vas un poco de lado, entras centrándote
     if (p.z <= ESCALA.z0 + .02 && q.z > ESCALA.z0 - .05 && dz > 0 && Math.abs(q.x) < .86 && dz > Math.abs(dx) * .35 && q.z < ESCALA.z0 + .3) { q.nivel = 'escala'; q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); return q; }
     empuja(q, [[-HUECO.x, HUECO.z0 + RADIO, HUECO.x, HUECO.z1]], []); empuja(q, CAJAS, CIRC);
-    q.z = Math.max(-7.35, Math.min(7.5, q.z)); const w = Math.max(0, cubiertaAncho(q.z) - .02); q.x = Math.max(-w, Math.min(w, q.x)); return q;
+    q.z = Math.max(-7.35, Math.min(7.5, q.z)); const w = Math.max(0, cubiertaAncho(q.z) - .22); q.x = Math.max(-w, Math.min(w, q.x)); return q;
   }
   if (p.z >= ESCALA.z1 - .02 && q.z < ESCALA.z1 + .05 && dz < 0 && Math.abs(q.x) < .72 && -dz > Math.abs(dx) * .35) { q.nivel = 'escala'; q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); return q; }
   empuja(q, [ESC_BAJO, ...BAJO], BCIRC); q.z = Math.max(-6.2, Math.min(5.8, q.z)); const w = Math.max(.2, lee(CUTER.sollado, q.z)); q.x = Math.max(-w, Math.min(w, q.x)); return q;
 }
-export const NIVELES = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
+export { NIVELES } from './suelos.js'; const MIOS = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
 export const ENTRADA = { x: .9, z: -5.9, nivel: 'cubierta' };
 export const TIMON = { x: .52, z: -6.35, giro: 0 }, ALCANCE = 1.7;     // dónde se pone quien lleva la caña
 export const CABILLERO = { x: 0, z: 1.1 };                              // desde donde se largan y se cargan las velas
 // ¿Puede haber llegado de a a b en dt segundos? (el servidor no se fía de lo que manda cada navegador)
 export const VEL_MAX = 6.8;
-export function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !NIVELES.includes(b.nivel)) return false; const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return b.nivel === 'escala' ? enEscala(b.x, b.z) || Math.abs(b.z - ESCALA.z0) < .2 || Math.abs(b.z - ESCALA.z1) < .2 : Math.hypot(q.x - b.x, q.z - b.z) < .12; }
+export function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !MIOS.includes(b.nivel)) return false; const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return b.nivel === 'escala' ? enEscala(b.x, b.z) || Math.abs(b.z - ESCALA.z0) < .2 || Math.abs(b.z - ESCALA.z1) < .2 : Math.hypot(q.x - b.x, q.z - b.z) < .12; }
 
 // ---- cómo navega el casco (lo lleva el servidor; el navegador lo adelanta entre dato y dato)
 export const VELAS = { cargadas: 0, media: .55, todas: 1 };

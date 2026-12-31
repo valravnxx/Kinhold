@@ -21,7 +21,7 @@ export class Nave {
   mueveMateo(dt) { const { TIMON } = this.F, a = this.ma, c = a.cola[0]; if (a.tr > 0 && (a.tr -= dt) <= 0) a.reposo = null; a.anim = a.reposo || 'quieto'; if (this.timon === 'mateo' && !c) { a.cana = true; a.x += (TIMON.x - a.x) * Math.min(1, dt * 4); a.z += (TIMON.z - a.z) * Math.min(1, dt * 4); a.giro += girar(-a.giro) * Math.min(1, dt * 6); return; } a.cana = false;
     if (c) { if (!c.via) c.via = this.F.via(a, c); if (this.pisa(a, c.via[0].x, c.via[0].z, 1.55, dt)) { c.via.shift(); if (!c.via.length) { a.cola.shift(); a.quiere = c.giro; a.reposo = c.anim; a.tr = 1.4; c.al?.(); } } else { a.anim = 'andar'; a.quiere = null; } }
     else if (a.quiere !== null) a.giro += girar(a.quiere - a.giro) * Math.min(1, dt * 6);
-    if (this.iza && !c) { this.ap.foques = Math.min(1, this.ap.foques + dt * .22); if (this.ap.foques >= 1) { this.iza = false; if (!this.quieta) this.dice(this.F.tipo === 'urca' || this.F.tipo === 'bergantin' ? 'Trinquete arriba.' : 'Foques arriba.'); } } }
+    if (this.iza && !c) { this.ap.foques = Math.min(1, this.ap.foques + dt * .22); if (this.ap.foques >= 1) { this.iza = false; if (!this.quieta) this.dice(['urca', 'bergantin', 'fragata'].includes(this.F.tipo) ? 'Trinquete arriba.' : 'Foques arriba.'); } } }
   llevaMateo() { const { TIMON } = this.F; this.timon = 'mateo'; this.ma.cola = []; this.manda(TIMON.x, TIMON.z, null, 'quieto', 0); this.iza = false; }
   // ---- el trabajo: quien hace una tarea la cobra; cada una se paga las veces que diga el anuncio
   hecha(k, quien) { const t = this.tareas[k], j = this.m.gente.get(quien); if (!t || !j || !this.cuadrilla.has(quien) || t[0] >= t[1]) return; t[0]++; this.m.apuntaPaga(this, j, k); this.m.cambio(this); }
