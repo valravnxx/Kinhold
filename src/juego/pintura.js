@@ -5,9 +5,9 @@ import * as THREE from 'three'; import { RACHA_GLSL } from '../logica/rachas.js'
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', '.21');
 export const PU = {   // lo que comparten todos los materiales
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
-  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 6 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
+  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
 export const GLSL = `
-uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[6];uniform vec4 uLoc;uniform float uLluvia,uDir;
+uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 ${RACHA_GLSL}
@@ -17,16 +17,17 @@ vec3 cieloLiso(vec3 d){float e=max(d.y,0.);vec3 c=mix(cBajo,cAlto,pow(smoothstep
 // tipos: 0 madera, 1 pintada, 2 hierro, 3 cabo, 4 lona, 5 cal, 6 teja, 7 piedra, 8 arena, 9 hoja, 10 bronce, 11 vidrio, 12 luz, 13 liso
 const LUZ = `
 uniform float uSub;
-vec3 luzPintada(vec3 alb,vec3 n,vec3 v,float sol,float ao,float brillo,float pule,float trans,vec3 P){
+vec3 luzPintada(vec3 alb,vec3 n,vec3 v,float sol,float ao,float brillo,float pule,float trans,vec3 P,float den){
  float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35);
  // el hueco no se va a negro: se carga de color, como una veladura
  vec3 hondo=pow(max(alb,vec3(1e-4)),vec3(1.+.55*(1.-ao)));
  vec3 amb=mix(cRebote,cCielo,smoothstep(-.7,.8,n.y));amb*=mix(vec3(.30,.22,.20),vec3(1.),pow(ao,1.25));
+ amb*=mix(vec3(1.),vec3(.95,.80,.66),den); // bajo cubierta el cielo entra solo por las escotillas
  vec3 c=alb*cSol*l*sol+hondo*amb;
  c+=alb*cSol*trans*max(-nl,0.)*sol*vec3(1.05,.86,.60)+alb*cSol*trans*.16*sol;
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
- float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao;
- for(int i=0;i<6;i++){vec3 q=uFar[i].xyz-P;float d=dot(q,q);c+=alb*vec3(1.,.52,.18)*uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);}
+ float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
+ for(int i=0;i<8;i++){vec3 q=uFar[i].xyz-P;float d=dot(q,q);c+=alb*vec3(1.,.52,.18)*uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);}
  return c;}
 `;
 // Convierte un material Lambert en pintura. que: { trazos: usa uv+uv1 de las piezas, terreno, mapa, clase propia… }
@@ -34,9 +35,9 @@ export function pinta(mat, que = {}) {
   const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'p' + JSON.stringify(que); 
   mat.onBeforeCompile = (s, r) => { antes?.call(mat, s, r); Object.assign(s.uniforms, PU, { uSub: { value: 0 } }, que.u ? mat.userData.u : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
+varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-${que.moja ? 'vLo=position;' : ''}${que.trazos ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
+${que.moja ? 'vLo=position;' : ''}${que.trazos || que.obra ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
 #ifdef USE_INSTANCING
 o=instanceMatrix[3].xyz;
 #endif
@@ -51,7 +52,7 @@ q=batchingMatrix*q;
 #endif
 vPw=(modelMatrix*q).xyz;}`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}
+varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}
 ${GLSL}${LUZ}
 const vec2 ES[14]=vec2[14](vec2(.42,.95),vec2(.40,.75),vec2(1.1),vec2(.62,.62),vec2(.45,.45),vec2(.36),vec2(.85),vec2(.60),vec2(.3),vec2(1.1),vec2(1.3),vec2(1.),vec2(1.),vec2(.8));
 const float LA[14]=float[14](0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,2.,5.,5.,5.);
@@ -71,6 +72,16 @@ if(ti==0){alb*=mix(vec3(1.),mix(vec3(.92,.96,1.06),vec3(1.08,.99,.86),fract(se*7
 float ca=smoothstep(.93,1.,ao);if(ti<3||ti==7)alb=mix(alb,alb*1.28+.02,ca*(ti==1?.35:.22));alb*=mix(vec3(.60,.50,.44),vec3(1.),smoothstep(.0,.55,ao));
 if(ti==1){bri=.16;pul=34.;}if(ti==2){bri=.42;pul=26.;}if(ti==10){bri=.9;pul=30.;}if(ti==11){bri=1.;pul=140.;alb*=.55;}if(ti==4){tra=.34;bri=.0;}if(ti==9){tra=.42;bri=.10;}if(ti==12)emi=mix(.55,3.4,uNoche);if(ti==5)alb=mix(alb,alb*vec3(1.05,.93,.78),smoothstep(.62,.45,ao)*.35);
 vec3 dvx=dFdx(vViewPosition),dvy=dFdy(vViewPosition);vec2 dux=dFdx(uu),duy=dFdy(uu);if(D<45.&&ti!=11&&ti!=12)n=relieve(n,dvx,dvy,textureGrad(uTex,vec3(uu+dux,LA[ti]),dux,duy).a-t.a,textureGrad(uTex,vec3(uu+duy,LA[ti]),dux,duy).a-t.a,(ti==3?.030:ti==4?.006:.012)*uTrazo*(1.-smoothstep(12.,45.,D))*smoothstep(.22,1.1,length(fwidth(uu))*512.));` : ''}
+${que.obra ? `// la obra del barco: 0 roble, 1 cubierta, 2 pintada, 3 brea, 4 hierro, 5 bronce, 6 cabo, 7 lona, 8 lana, 9 ladrillo, 10 liso, 11 cobre, 12 vidrio, 13 luz
+int ti=int(floor(vM.x+.001));float se=fract(vM.x);ao=clamp(vM.y,0.,1.);bool vid=ti==12,lz=ti==13;float la=vid||lz?10.:float(ti),rug=.8,met=(ti==4||ti==5||ti==11)?1.:0.;vec3 base=alb;
+{vec4 k=texture(uObC,vec3(vU,la)),q=texture(uObN,vec3(vU,la));vec3 t=k.rgb*k.rgb;if(!vid&&!lz){alb=mix(t,alb*t*2.,smoothstep(.3,.7,q.a));ao*=mix(1.,mix(.62,1.,k.a),1.-smoothstep(8.,40.,D));rug=q.b;
+ // la vuelta de la luz por el grano: el relieve va con la veta de cada pieza
+ vec3 p1=(vec4(-dFdx(vViewPosition),0.)*viewMatrix).xyz,p2=(vec4(-dFdy(vViewPosition),0.)*viewMatrix).xyz;vec2 u1=dFdx(vU),u2=dFdy(vU);vec3 a=cross(p2,n),b=cross(n,p1),T=a*u1.x+b*u2.x,B=a*u1.y+b*u2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec2 r=(q.rg*2.-1.)*(1.-smoothstep(18.,60.,D))*(ti==6?1.35:1.);n=normalize(n*sqrt(max(.05,1.-dot(r,r)))+(T*iv)*r.x+(B*iv)*r.y);}}
+alb*=1.+(se-.5)*(ti==0?.22:ti==1?.16:.06);if(ti<2)alb*=mix(vec3(.95,.98,1.04),vec3(1.05,1.,.92),fract(se*7.3));
+alb=mix(alb,alb*1.22+.012,smoothstep(.90,1.,ao)*(ti<3?.35:.1));alb*=mix(vec3(.62,.53,.47),vec3(1.),smoothstep(0.,.5,ao));
+bri=mix(.42,.0,smoothstep(.15,.95,rug))*(met>.5?2.2:1.);pul=mix(110.,9.,sqrt(clamp(rug,0.,1.)));if(ti==7)tra=.30;if(ti==8)bri=0.;
+${que.vela ? `if(dot(n,V)<0.)n=-n;if(ti==7){float x=vU.x*1.1/.61,f=abs(fract(x)-.5)*2.,lj=1.-smoothstep(6.,55.,D);float co=smoothstep(.90,.93,f),hi=smoothstep(.035,.0,abs(f-.905))+smoothstep(.02,.0,abs(f-.99));float pz=h21(vec2(floor(x),3.));alb*=(1.+(pz-.5)*.10)*mix(1.,.86,co*.8)*(1.-hi*.30*lj);tra*=mix(1.,.55,co);
+ if(se<.98){float r=1e3;for(int i=0;i<3;i++)r=min(r,abs(se-.005-.96*(.172+.138*float(i))));float fa=1.-smoothstep(.010,.012,r);alb*=mix(1.,.88,fa);tra*=mix(1.,.5,fa);}}` : ''}if(lz){emi=mix(1.5,4.2,uNoche)*(.9+.1*sin(uT*9.+se*40.)*sin(uT*5.3));bri=0.;}` : ''}
 ${que.terreno ? `ao=vPe.w;{vec2 p=vPw.xz;float pa=1.-abs(n.y);vec3 g=texture(uTex,vec3(p*.24,9.)).rgb*2.,g2=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,a8=texture(uTex,vec3(p*.21,8.)).rgb*2.,g3=texture(uTex,vec3(p*.0071,9.)).rgb*2.;vec3 ab=abs(n);vec3 r1=texture(uTex,vec3(vPw.zy*.10,7.)).rgb*2.,r2=texture(uTex,vec3(vPw.xy*.10,7.)).rgb*2.;vec3 ro=mix(r1,r2,ab.z/(ab.x+ab.z+1e-3));float lej=smoothstep(30.,220.,D);vec3 gg=mix(g*mix(vec3(1.),g2,.55),g2*mix(vec3(1.),g3,.6),lej);vec3 mu=mix(gg,mix(a8,texture(uTex,vec3(p*.03,8.)).rgb*2.,lej),vPe.y);mu=mix(mu,ro,vPe.x);
  // empedrado de la plaza: losas a hiladas, cada una con su tono y su junta
  if(vPe.z>.02&&D<160.){vec2 q=(vPw.xz-uLoc.xy);q=vec2(uLoc.z*q.x-uLoc.w*q.y,uLoc.w*q.x+uLoc.z*q.y);float f=floor(q.y/.92);q.x+=h21(vec2(f,3.))*5.+(vn(vPw.xz*2.)-.5)*.10;q.y+=(vn(vPw.zx*2.+9.)-.5)*.08;float an=1.15+.5*h21(vec2(f,8.)),c1=floor(q.x/an);vec2 e=vec2(fract(q.x/an)*an,fract(q.y/.92)*.92);float bo=min(min(e.x,an-e.x),min(e.y,.92-e.y)),ju=smoothstep(.012,.05,bo),t0=h21(vec2(c1,f)),fal=step(.88,h21(vec2(c1+5.,f)))*.85;float k=smoothstep(.15,.7,vPe.z+(vn(vPw.xz*.35)-.5)*.7)*(1.-fal)*(1.-smoothstep(70.,160.,D));vec3 lo=vec3(.42,.36,.27)*(.78+.44*t0)*mix(vec3(1.),r2.rgb*0.+texture(uTex,vec3(vPw.xz*.33,7.)).rgb*2.,uTrazo);alb=mix(alb,mix(alb*.55,lo/max(mu,vec3(.2)),ju),k);}alb*=mix(vec3(1.),mu,uTrazo);tra=.0;}` : ''}
@@ -82,7 +93,9 @@ ${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,v
 ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
 ${que.medio || ''}
-vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw)+alb*emi*vec3(1.25,.82,.42);
+${que.obra ? `vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw,uBajo)+alb*emi*vec3(1.25,.80,.42);
+if(met>.5){vec3 R=reflect(-V,n);c+=alb*mix(cRebote*.5,cieloLiso(R),smoothstep(-.25,.35,R.y))*mix(.75,.12,rug)*ao*(1.-uBajo*.75);}
+if(vid){float f=.06+.94*pow(1.-abs(dot(n,V)),5.);vec3 R=reflect(-V,n);vec3 h=mix(cRebote*.3,cieloLiso(R),smoothstep(-.2,.2,R.y));c=se>.5?mix(mix(cMedio*.8,cieloLiso(-V),smoothstep(-.12,.02,-V.y))*.62,h,f*.4)+alb*.02:mix(vec3(.012,.018,.020)+vec3(1.,.50,.16)*uNoche*.9*(.8+.2*sin(uT*3.)),h,clamp(f*1.3+.10,0.,1.));}` : 'vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw,0.)+alb*emi*vec3(1.25,.82,.42);'}
 c=aire(c,D,-V);if(!(c.r>=0.&&c.g>=0.&&c.b>=0.))c=alb*(cSol*.4+cCielo*.6);gl_FragColor=vec4(min(c,vec3(60.)),1.);${que.tras || ''}}`).replace('#include <tonemapping_fragment>', '').replace('#include <colorspace_fragment>', '').replace('#include <fog_fragment>', ''); };
   return mat;
 }
@@ -143,3 +156,10 @@ export async function cargarTrazos(r, rgb, rel, lado = 512, n = 12) {
   const [a, b] = [await lee(rgb), await lee(rel)], d = new Uint8Array(lado * lado * n * 4); for (let i = 0; i < d.length; i += 4) { d[i] = a[i]; d[i + 1] = a[i + 1]; d[i + 2] = a[i + 2]; d[i + 3] = b[i]; }
   const t = new THREE.DataArrayTexture(d, lado, lado, n); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; PU.uTex.value = t; return t;
 }
+// la obra del barco: dos series de doce capas. Color y hueco en una; relieve, rugosidad y pintura en la otra
+export async function cargarObra(r, c, n, m, k = 12) {
+  const lee = async b => { const i = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), q = document.createElement('canvas'); q.width = i.width; q.height = i.height; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height); };
+  const A = await lee(c), B = await lee(n), C = await lee(m), l = A.width; for (let i = 0; i < A.data.length; i += 4) { A.data[i + 3] = C.data[i + 1]; B.data[i + 3] = C.data[i]; }
+  [['uObC', A], ['uObN', B]].forEach(([u, q]) => { const t = new THREE.DataArrayTexture(new Uint8Array(q.data.buffer), l, l, k); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; PU[u].value = t; });
+}
+

@@ -10,4 +10,6 @@ let puertas = 0, pisos = 0; for (const c of CASAS) { const v = V.casas[c.c], L =
 { const c = CASAS[0], [ax, az] = mun(c, 1.6, 1.4), [bx, bz] = mun(c, 1.6, -3), q = ve({ x: ax, z: az, y: 0 }, bx, bz), [, lz] = enCasa(c, q.x, q.z); si(lz > -.1, 'atraviesa la fachada ' + lz.toFixed(2)); }
 // al agua no se entra andando, y del muelle no se cae
 { let q = ve({ x: 0, z: 30, y: .02 }, 9, 30); si(q.x < 2.13, 'se cae del muelle'); q = ve({ x: 0, z: 30, y: .02 }, 0, -10); si(q.z < -9.8 && Math.abs(q.y) < .1, 'del muelle a la plaza'); q = ve({ x: -52, z: -6, y: alt(-52, -6) }, -52, 14); si(q.y > -1.66, 'se mete en el mar'); }
+// los datos del corte por salas no pueden llamarse como los de la luz común: la luz los pisaría y los tejados dejarían de quitarse
+{ const L = f => readFileSync(new URL('../src/juego/' + f, import.meta.url), 'utf8'), pu = L('pintura.js').match(/export const PU = [\s\S]*?export const GLSL/)[0], co = L('pueblo_vista.js').match(/nuevoCorte = [^\n]*/)[0] + L('pueblo_vista.js').match(/VISTA = [^\n]*/)[0], N = t => [...t.matchAll(/\b([uc][A-Z]\w*): (?:\{ value|v4)/g)].map(m => m[1]), a = new Set(N(pu)), rep = N(co).filter(x => a.has(x)); si(a.size > 10 && N(co).length > 10 && !rep.length, 'nombres repetidos: ' + rep); }
 console.log(`pueblo: ${n} comprobaciones bien (${puertas} puertas de calle, ${pisos} escaleras)`);
