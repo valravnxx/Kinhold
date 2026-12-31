@@ -6,9 +6,6 @@ export function calma(x, z) { let m = 1; for (const a of ABRIGO) { const k = Mat
 export const alMundo = (p, x, z) => ({ x: p.x + Math.cos(p.rumbo) * x + Math.sin(p.rumbo) * z, z: p.z - Math.sin(p.rumbo) * x + Math.cos(p.rumbo) * z });
 export const alPuerto = (p, x, z) => { const a = x - p.x, b = z - p.z, c = Math.cos(p.rumbo), s = Math.sin(p.rumbo); return { x: c * a - s * b, z: s * a + c * b }; };
 export const YM = 1.655, YP = 1.62;
-// los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
-// giro: rumbo respecto al muelle; pas: dónde cae la pasarela; popa y proa: su noray; lado: a qué banda del muelle
-export const ATRAQUES = [{ x: 5.72, z: 48, giro: 0, pas: 45.45, popa: 0, proa: 1, lado: 1 }, { x: -5.72, z: 46, giro: Math.PI, pas: 48.55, popa: 3, proa: 2, lado: -1 }];
 export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
 export const CAMPANA = { x: -1.1, z: 33.4 }, LLEGADA = { x: .6, z: 5 };
 // lo de cada puerto para trabajar: el tablón, el montón de la carga (en Aldaba, dentro del almacén), quien ayuda, dónde espera (colgado del
@@ -36,10 +33,12 @@ export function recorrido(pts) {
   const en = s => { s = Math.max(0, Math.min(L, s)); let a = 0, b = S.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= s) a = m; else b = m; } const k = (s - S[a]) / Math.max(1e-6, S[b] - S[a]); return { x: P[a][0] + (P[b][0] - P[a][0]) * k, z: P[a][1] + (P[b][1] - P[a][1]) * k }; };
   return { L, en, rumbo(s) { const a = en(s - 1.5), b = en(s + 1.5); return Math.atan2(b.x - a.x, b.z - a.z); } };
 }
-const ENTRAR = [[[33, 78], [29, 54], [23, 38], [14.5, 32], [7.6, 36], [6.0, 42.5], [5.72, 48]], [[-10, 88], [-6.6, 68], [-5.8, 56], [-5.72, 46]]];
-export const desdeFondeo = (k, x, z) => k === 0 ? recorrido([[x, z], [42, 88], ...ENTRAR[0]]) : recorrido([[x, z], [40, 112], [14, 124], [-8, 110], ...ENTRAR[1]]);
-export const desdeMar = (k, x, z) => { const X = k ? -16 : 36, d = Math.hypot(x - X, z - 130), m = []; if (d > 60) m.push([(x + X) / 2, Math.max(150, (z + 175) / 2)]); return recorrido([[x, z], ...m, [X, 122], ...ENTRAR[k]]); };
-export const salir = k => k === 0 ? recorrido([[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]]) : recorrido([[-5.72, 46], [-6.2, 40], [-9.5, 31], [-17, 27], [-25, 33], [-28, 50], [-27, 84], [-22, 122], [-18, 160]]);
+// F: la ficha del barco; cuanto más ancho, más separado del muelle
+const cerca = (F, l, n, m = 99) => { const e = F.separa - 5.72; return l.map(([x, z], i) => [i >= n && i < m ? x + Math.sign(x) * e : x, z]); };
+const ENTRAR = [[[33, 78], [29, 54], [23, 38], [14.5, 32], [7.6, 36], [6.0, 42.5], [5.72, 48]], [[-10, 88], [-6.6, 68], [-5.8, 56], [-5.72, 46]]], entrar = (F, k) => cerca(F, ENTRAR[k], k ? 0 : 3);
+export const desdeFondeo = (F, k, x, z) => k === 0 ? recorrido([[x, z], [42, 88], ...entrar(F, 0)]) : recorrido([[x, z], [40, 112], [14, 124], [-8, 110], ...entrar(F, 1)]);
+export const desdeMar = (F, k, x, z) => { const X = k ? -16 : 36, d = Math.hypot(x - X, z - 130), m = []; if (d > 60) m.push([(x + X) / 2, Math.max(150, (z + 175) / 2)]); return recorrido([[x, z], ...m, [X, 122], ...entrar(F, k)]); };
+export const salir = (F, k) => k === 0 ? recorrido(cerca(F, [[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]], 0, 2)) : recorrido(cerca(F, [[-5.72, 46], [-6.2, 40], [-9.5, 31], [-17, 27], [-25, 33], [-28, 50], [-27, 84], [-22, 122], [-18, 160]], 0, 4));
 export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
 // el tablón de anuncios, de punta a punta, y el montón de la carga ocupan sitio
 for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); p.circ.push([p.acopio.x, p.acopio.z, .6]); }
