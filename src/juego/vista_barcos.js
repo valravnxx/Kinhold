@@ -15,7 +15,7 @@ export const VISTA = {
     marca: { carga: { x: 1.45, z: .46, y: .7 }, escala: { x: 0, z: -1.9, y: 2.9 }, sube: { x: 0, z: -.5, y: 1.2 }, portalon: { x: -2.1, z: -2.55, y: 3.0 }, proa: { x: -1.6, z: 7.1, y: 3.7 }, popa: { x: -1.95, z: -7.4, y: 3.4 }, cabo: { x: -1.0, z: 6.9, y: 4.0 }, bomba: { x: .62, z: 1.95, y: 1.0 }, palo: { x: 0, z: 1.5, y: 3.2 }, cana: { x: 0, z: -6.2, y: 3.6 } },
     trinca: { plano: [1.5, .08, .47], reposo: [1.15, .5], mano: [1.25, 1.2], cam: [1.47, .47], mira: [1.26, .47] }, tiraX: 2.52, tiraZ: 1.47, foqY: [2.5, 3.35], mol: [-.46, -.33], mol0: [-.02],
     borda: [2.05, 2, .14, 2.06, 2.0, .085], bomba2: { z: 2, x: .1, min: 1.3, pone: 2.94 }, chimenea: [-1.55, 2.28, 2.45], chorro: 1.95, pez: .35, cabo: [.29, 2.835, 8.56],
-    camPalo: [2.0, 3.0, -1.7, 3.35, 1.0, 1.5], camCobra: .85, camAncla: [-2.05, 1.85, 5.9], camBomba: [[-1.5, -.35, 1.75], [-1.35, -.3, 1.6]], camCana: 2.6, vela: 1.55, sombra: 19,
+    camPalo: [2.0, 3.0, -1.7, 3.35, 1.0, 1.5], camCobra: .85, camAncla: [-2.05, 1.85, 5.9], camBomba: [[-1.6, -.45, 1.32], [-1.35, -.3, 1.6]], camCana: 2.6, vela: 1.55, sombra: 19,
     farolPopa: [-1.42, 3.2, -8.5], bitacora: [0, 2.45, -5.25], lumbre: [[0, .72, -4.30, 1.15], [1.50, .66, .68, 1.05], [-.72, -.10, 3.32, 1.25, 1]], suelo: 0,
     pisa: v => (x, z) => Math.abs(x) < .6 ? C.peldano(z) : v, enPeldanos: p => p.nivel === 'escala', sueloDebajo: () => C.YP, za: -99 },
   balandra: { F: B, proa: 10.3, popa: -10.7, medio: 2.95, casco: BM, modelos: ['balandra', 'balandra_medio', 'balandra_ligero', 'balandra_lejos'], aparejo: aparejoBalandra, faroles: FAR, piezas: [0, 1, 2, 3, 4, 5].map(i => 'canon' + i), CORN: { popa: BM.amarras[0], proa: BM.amarras[1] },
@@ -26,6 +26,6 @@ export const VISTA = {
     marca: { carga: { x: -.71, z: .45, y: .6 }, escala: { x: 0, z: -3.6, y: 3.0 }, sube: { x: 0, z: -2.0, y: 1.3 }, portalon: { x: -2.7, z: -1.62, y: 3.1 }, proa: { x: -2.5, z: 7.7, y: 3.8 }, popa: { x: -2.3, z: -9.5, y: 4.4 }, cabo: { x: -2.0, z: 7.3, y: 4.1 }, bomba: { x: .62, z: 2.6, y: 1.0 }, palo: { x: 0, z: 2.7, y: 3.4 }, cana: { x: 0, z: -8.8, y: 4.7 } },
     trinca: { plano: [-.71, .15, .45], reposo: [-1.05, .48], mano: [-.95, -1.0], cam: [-.73, .45], mira: [-.94, .45] }, tiraX: 2.65, tiraZ: 2.67, foqY: [2.9, 3.25], mol: [-.74, -.67],
     borda: [3.28, 3.2, .16, 3.30, 3.2, .115], bomba2: { z: 2.6, x: 1.25, min: 2.6, pone: 3.62 }, chimenea: [BM.chimenea[0], BM.chimenea[1] + .14, BM.chimenea[2]], chorro: BM.palanca[2] + .17, pez: BM.palanca[2] + .1 - B.BOMBA.z, cabo: [.30, 3.06, 10.86],
-    camPalo: [2.1, 3.3, -.7, 3.6, 1.2, 2.7], camCobra: .55, camAncla: [2.3, 3.7, 7.75], camBomba: [[2.45, .55, 2.45], [2.35, .75, 2.3]], camCana: 2.9, vela: 2.35, sombra: 25,
+    camPalo: [2.1, 3.3, -.7, 3.6, 1.2, 2.7], camCobra: .55, camAncla: [2.3, 3.7, 7.75], camAnclaV: [2.3, 2.9, 7.5, -.75], camBomba: [[2.55, .45, 1.95], [2.35, .75, 2.3]], camCana: 2.9, vela: 2.35, sombra: 25,
     farolPopa: BM.popa[1], bitacora: [BM.bitacora[0], BM.bitacora[1] - .1, BM.bitacora[2]], lumbre: [...Object.values(BM.faroles).map(q => [q[0], q[1], q[2], 1.25]), [BM.fogon[0] - .62, .05, BM.fogon[1], 1.35, 1]], suelo: .067,
     pisa: (v, n) => (x, z) => B.pisada(x, z, n), enPeldanos: p => B.enPeldanos(p), sueloDebajo: p => B.sueloDebajo(p), za: BM.za } };

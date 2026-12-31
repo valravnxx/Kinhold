@@ -1,0 +1,310 @@
+"""Cubierta: tablazón calafateada, escotillas, cabillero, molinete, bitácora, artillería y lo que rueda por ahí."""
+from casco import *
+LUC=(-.40,.40,-7.90,-7.05);ym=float(yc(0,ZM));ZMO=7.10;ymz=float(yc(0,ZMO))+.44;ZBI=8.17
+def curva_llave(P,p,a,b,col='costilla',g=.09,l=.34):
+    """curva: refuerzo en L entre dos direcciones"""
+    p=A(p,float);a=nz(a);b=nz(b);q=[p+a*l*(1-t)**1.6+b*l*t**1.6 for t in np.linspace(0,1,9)];n=np.cross(a,b);F=[]
+    for k,c in enumerate(q):
+        w=.045+.05*math.sin(PI*k/8);d=nz(c-p)
+        F.append([c-n*g/2+d*w*.4,c+n*g/2+d*w*.4,p+(c-p)*.12+n*g/2-0*d,p+(c-p)*.12-n*g/2])
+    P(cose(F),'roble',col,.08)
+def tablas(P,zA,zB,semi,HU,baos,sem=3,imb=()):
+    """tablazón de una cubierta: de zA a zB, con media manga semi(z) y los huecos HU"""
+    an=.165;r=np.random.default_rng(sem);cl=[];zs=np.linspace(zA,zB,600);SM=A([semi(z) for z in zs])
+    for c in np.arange(-21,22)*an:
+        ok=SM>abs(c)-an*.2
+        if ok.sum()<20:continue
+        z0,z1=zs[ok][0],zs[ok][-1];tr=[(z0,z1)]
+        for x0,x1,a,b in HU:
+            if c+an/2>x0+.02 and c-an/2<x1-.02:tr=[q for s0,s1 in tr for q in((s0,min(s1,a)),(max(s0,b),s1)) if q[1]-q[0]>.1]
+        for a,b in tr:
+            x=[a]
+            while b-x[-1]>4.8:x.append(x[-1]+r.uniform(2.0,4.0))
+            x.append(b)
+            for s0,s1 in zip(x[:-1],x[1:]):
+                for ju in(1,0):
+                    q=np.linspace(s0+(0 if ju else .0025),s1-(0 if ju else .0025),max(2,int((s1-s0)/.8)+1));h=an/2+(.004 if ju else -.0035);ch=.006;R=[]
+                    for z in q:
+                        lim=semi(z);l=max(min(c-h,lim),-lim);k=max(min(c+h,lim),-lim)
+                        if k-l<.02:m=(l+k)/2;l,k=m-.01,m+.01
+                        if ju:R.append([(l,yc(l,z)-.040,z),(l,yc(l,z)-.0045,z),(k,yc(k,z)-.0045,z),(k,yc(k,z)-.040,z)])
+                        else:e=min(ch,(k-l)*.3);R.append([(l,yc(l,z)-.03,z),(l,yc(l,z)-.004,z),(l+e,yc(l,z),z),(k-e,yc(k,z),z),(k,yc(k,z)-.004,z),(k,yc(k,z)-.03,z)])
+                    P(cose(R),'brea' if ju else 'cubierta','brea' if ju else 'cub',0 if ju else .09)
+                for z in [s0+.05,s1-.05]+[z for z in baos if s0+.15<z<s1-.15]:
+                    if abs(c)<semi(z)-.13:
+                        for d in(-.042,.042):cl.append((c+d,z))
+    for x,z in cl:P(torno([(.0105,-.003),(.0105,.0006),(.004,.0009)],6).en((x,float(yc(x,z)),z),rot(0,x*50,0)),'roble','roble2',.12)
+    zz=np.linspace(zA+.02,zB-.25,60);ambos(P,cose([[(max(semi(z)+.03-o,.02),float(yc(max(semi(z)-.18,0),z))+h,z) for o,h in((0,-.05),(0,.095),(.10,.086),(.17,.050),(.255,.016),(.26,-.05))] for z in zz]),'roble','regala',.05)
+    for z in imb:   # imbornales de plomo
+        x=semi(z)-.05;ambos(P,aro(.045,.014,16,6).en((x,float(yc(x,z))+.066,z),rot(0,0,.42)),'hierro','plomo');ambos(P,torno([(.042,.0),(.0,.003)],16).en((x,float(yc(x,z))+.066,z),rot(0,0,.42)),'liso','negro',0)
+    for z in baos:
+        w=semi(z)-.02;tr=[(-w,w)]
+        for x0,x1,a,b in HU:
+            if a-.08<z<b+.08:tr=[(-w,x0-.06),(x1+.06,w)]
+        for a,b in tr:
+            if b-a>.2:P(barre([[x,float(yc(x,z))-.115,z] for x in np.linspace(a,b,7)],redondo(.14,.14,.014),(0,1,0)),'roble','costilla',.05)
+S1=lambda z:media_d(z)-.12
+S2=lambda z:media(z,float(yr(z)))-.12
+BAO1=np.arange(ZA+.55,9.4,.95);BAO2=np.r_[-10.3,-9.4,-8.45,-6.95,-6.1]
+def brazola(P,h,al=.2,quitar=()):
+    x0,x1,a,b=h
+    for k,(c0,t) in enumerate((((x0-.045,0,(a+b)/2),(.09,al+.2,b-a+.18)),((x1+.045,0,(a+b)/2),(.09,al+.2,b-a+.18)),((0,0,a-.045),(x1-x0,al+.2,.09)),((0,0,b+.045),(x1-x0,al+.2,.09)))):
+        if k in quitar:t=(t[0],.24,t[2]);yy=float(yc(0,c0[2]))-.105
+        else:yy=float(yc(0,c0[2]))+al/2-.1
+        P(caja((c0[0],yy,c0[2]),t,b=.014),'roble','regala',.05)
+        if k not in quitar:
+            for e in(-1,1):
+                if k<2:clavo(P,(c0[0]+(-1 if k==0 else 1)*.045,yy+.05,c0[2]+e*(t[2]/2-.06)),[(-1 if k==0 else 1),0,0],.013,.006)
+    for sx in(x0-.045,x1+.045):   # cantoneras de hierro
+        for z in(a-.045,b+.045):
+            if not(z<a and 2 in quitar):P(caja((sx,float(yc(0,z))+al*.62,z),(.104,.05,.104),b=.006),'hierro','hierro')
+def bala(P,x,y,z,r=.052):P(torno([(r*math.sin(t),-r*math.cos(t)) for t in np.linspace(.03,PI-.03,12)],16).en((x,y,z)),'hierro','negro')
+def enjaretado(P,x0,x1,z0,z1,y,nx,nz_):
+    for x in np.linspace(x0+.05,x1-.05,nx):P(caja((x,y,(z0+z1)/2),(.052,.05,z1-z0-.03),b=.007),'roble','claro',.08)
+    for z in np.linspace(z0+.06,z1-.06,nz_):P(caja(((x0+x1)/2,y+.022,z),(x1-x0-.02,.036,.050),b=.007),'roble','claro',.08)
+def escotillas(P):
+    brazola(P,ESC_,.16,(2,));brazola(P,BOD,.26);brazola(P,PRO,.20,(3,));zb=(BOD[2]+BOD[3])/2;y=float(yc(0,zb))+.235
+    enjaretado(P,BOD[0],BOD[1],BOD[2],BOD[3],y,12,19)
+    # balas en el borde de la escotilla: una tabla con sus huecos por cada banda
+    for s in(1,-1):
+        P(caja((s*.735,y+.030,zb),(.115,.05,2.22),b=.012),'roble','oscura')
+        for z in np.linspace(BOD[2]+.10,BOD[3]-.10,15):
+            if s*1.<0 and int(z*7)%6==2:continue
+            P(aro(.044,.008,16,6).en((s*.735,y+.055,z)),'hierro','hierro');bala(P,s*.735,y+.090,z)
+        for z in(BOD[2]+.35,BOD[3]-.35):P(aro(.036,.008,18,7).en((s*.55,y+.05,z),rot(0,0,PI/2)),'hierro','hierro')
+    z=BOD[3]+.045;P(barre(curva([(-.66,y+.075,z),(-.3,y+.083,z+.005),(.2,y+.078,z),(.66,y+.082,z+.005)],18),[(.055*math.cos(t)*(1+.12*math.sin(5*t)),.043*math.sin(t)*(1+.1*math.cos(3*t))) for t in np.arange(14)*2*PI/14]),'lona','lona2',.03)
+    for x in(-.45,0.,.45):P(aro(.058,.006,18,6).en((x,y+.079,z+.003),rot(0,0,PI/2)),'cabo','cabo2',.05,soga=.006)
+    # barandilla de la escala grande: balaustres torneados, pasamanos y guardamancebos
+    pf=suave([(.045,0),(.050,.02),(.045,.17),(.028,.21),(.026,.25),(.040,.38),(.034,.52),(.022,.62),(.030,.70),(.042,.745),(.030,.78),(.040,.84)],3);a,b=ESC_[2],ESC_[3]
+    for sx in(-.58,.58):
+        for z in np.linspace(a+.05,b+.03,5):P(torno(pf,14).en((sx,float(yc(sx,z))-.02,z)),'roble','regala',.05)
+        P(barre([[sx,float(yc(sx,z))+.85,z] for z in np.linspace(a-.05,b+.09,7)],redondo(.092,.056,.022,2)),'roble','claro',.03);P(torno(suave([(.02,-.05),(.05,-.02),(.058,.02),(.03,.055),(.004,.06)]),14).en((sx,float(yc(sx,a))+.90,a+.01)),'roble','claro')
+    P(barre([[x,float(yc(0,b))+.85,b+.03] for x in np.linspace(-.62,.62,5)],redondo(.092,.056,.022,2)),'roble','claro',.03)
+    for x in(-.2,.2):P(torno(pf,14).en((x,float(yc(x,b))-.02,b+.03)),'roble','regala',.05)
+    # bajada de proa: tapa levantada hacia proa... la boca queda a proa, y a popa el respaldo de la tapa
+    z=PRO[2]-.05;y=float(yc(0,z))
+    for k in range(4):P(caja(((k-1.5)*.245,y+.62,z-.06),(.240,.86,.035),rot(-.10),.008),'roble','claro',.08)
+    for h in(.36,.88):P(caja((0,y+h,z-.095+.026*0),(.94,.07,.028),rot(-.10),.008),'roble','roble2');
+    for s in(1,-1):P(caja((s*.32,y+.30,z-.035),(.05,.26,.010),rot(-.05),.004),'hierro','hierro')
+    for s in(1,-1):
+        pt=[(s*.52,float(yc(.5,PRO[2]))+.86,PRO[2]+.02),(s*.52,float(yc(.5,5.45))+.64,(PRO[2]+PRO[3])/2),(s*.52,float(yc(.5,PRO[3]))+.84,PRO[3]+.02)];soga(P,pt,.013,'cabo',14)
+        for z_ in(PRO[2]+.02,PRO[3]+.02):P(tubo([(s*.52,float(yc(.5,z_))-.02,z_),(s*.52,float(yc(.5,z_))+.88,z_)],.016,10,(0,0,1)),'hierro','hierro');P(torno([(.020,0),(.026,.012),(.020,.03),(.002,.036)],12).en((s*.52,float(yc(.5,z_))+.87,z_)),'bronce','bronce')
+def lumbrera(P):
+    """claraboya de la cámara, encima del alcázar (se llama ya dentro de P.en((0,MESETA,0)))"""
+    brazola(P,LUC,.28);zc=(LUC[2]+LUC[3])/2;l=LUC[3]-LUC[2];y=float(yc(0,zc))+.31
+    for s in(1,-1):
+        R=rot(0,0,-s*.42);c=A([s*.225,y+.10,zc]);P(caja(c,(.44,.016,l),R),'vidrio','negro',0);P.p[-1]=('lumbre',*P.p[-1][1:6],.25)
+        for z in np.linspace(LUC[2],LUC[3],4):P(caja((s*.225,y+.108,z),(.52,.046,.045),R,.010),'roble','regala')
+        for u in(-.230,.230):P(caja(c+R@A([s*u,.008,0]),(.055,.052,l+.08),R,.010),'roble','regala')
+        P(caja(c+R@A([0,.004,0]),(.018,.026,l),R,.005),'roble','regala')
+        for z in np.linspace(LUC[2]+.1,LUC[3]-.1,8):P(tubo([c+R@A([-.20,.040,z-zc]),c+R@A([.20,.040,z-zc])],.006,7),'bronce','bronce')
+    P(tubo([(0,y+.205,LUC[2]-.04),(0,y+.205,LUC[3]+.04)],.030,10),'roble','regala')
+    for z in(LUC[2]+.01,LUC[3]-.01):P(cose([[(-.42,y-.03,z+d),(.42,y-.03,z+d),(.0,y+.17,z+d)] for d in(-.02,.02)]),'roble','regala')
+def cabilla(P,x,y,z):P(torno([(.014,0),(.020,.03),(.020,.17),(.034,.27),(.036,.30),(.030,.34),(.032,.40),(.036,.43),(.026,.47),(.010,.485)],18).en((x,y,z)),'roble','oscura',.05)
+def madeja(P,x,y,z,r=.10,l=.34,n=5,s=1,g=.013,ry=0.):
+    """aduja colgada de su cabilla"""
+    q=[]
+    for k in range(n*18+1):
+        t=k/18*2*PI;d=(k/18-n/2)*g*1.75;w=r*(1+.10*math.sin(k*.35));q.append((w*math.sin(t),-l/2+l/2*math.cos(t)+.02*math.sin(k*.2),d+.004*math.sin(t*2)))
+    P(tubo(A(q),g,6).en((x,y,z),rot(0,ry,0)),'cabo','cabo',.05,soga=g)
+    P(tubo([(-.02,-l*.42,-.05),(0,-l*.40,.07),(.02,-l*.42,-.05)],g,6).en((x,y,z),rot(0,ry,0)),'cabo','cabo',.05,soga=g) if False else None
+def aduja(P,x,z,r=.22,n=4,g=.021,y=None):
+    """cabo adujado en plano, en una sola vuelta continua"""
+    q=[];m=26;y0=float(yc(x,z)) if y is None else y
+    for k in range(n*3*m):
+        t=k/m*2*PI;c=k/m;ca=int(c//3);f=c%3;rr=r-(f if ca%2==0 else 3-f)*g*1.9;q.append((x+rr*math.cos(t),y0+g*.95+ca*g*1.75,z+rr*math.sin(t)))
+    e=q[-1];q+=[(e[0]*.7+x*.3,e[1]+g*.6,e[2]*.7+z*.3)];P(tubo(A(q),g,7),'cabo','cabo',.06,soga=g)
+def motonera(P,c,d,s=1.,g=None,col='roble2'):
+    """motón: quijada, roldana y gaza de cabo. d: hacia dónde cuelga"""
+    d=nz(d);u=nz(np.cross(d,[.31,.0,.95]));R=np.stack([np.cross(d,u),d,u],1)@A([[1,0,0],[0,1,0],[0,0,1]])
+    if np.linalg.det(R)<0:R[:,0]*=-1
+    m=[torno(suave([(.004,-.075),(.034,-.060),(.052,-.02),(.052,.02),(.034,.060),(.004,.075)],3),16,.62)]
+    P(Malla(m[0].V*s,m[0].F,m[0].U).en(c,R),'roble',col,.05);a=aro(.050,.0085,22,6);V=a.V@rot(PI/2,0,0).T;V=V*A([1,1.55,1]);P(Malla(V*s,a.F,a.U).en(c,R),'cabo','alq',.03,soga=.0085)
+    P(torno([(.012,-.040),(.016,-.038),(.016,.038),(.012,.040)],10).en((0,0,0),rot(PI/2)).en(A(c),R,s),'hierro','hierro')
+def palo_pie(P):
+    P(torno(suave([(.31,0),(.315,.035),(.29,.055),(.25,.06)],2),28).en((0,ym-.02,ZM)),'roble','oscura');P(torno(suave([(.262,.03),(.250,.07),(.205,.17),(.180,.21),(.172,.24)],3),26).en((0,ym,ZM)),'lona','brea',.02);P(aro(.178,.012,26,7).en((0,ym+.215,ZM)),'cabo','alq',soga=.012)
+    for i,(x,z,d) in enumerate(((-.42,ZM-.32,1),(.42,ZM-.32,1))):P(torno(suave([(.052,-.05),(.066,-.03),(.066,.30),(.050,.36),(.048,.56),(.066,.62),(.066,.76),(.076,.78),(.076,.83),(.040,.88),(.056,.93),(.004,.97)],2),16).en((x,ym-.02,z)),'roble','regala',.04)
+    P(caja((0,ym+.68,ZM-.32),(1.14,.10,.135),b=.024),'roble','regala',.03)
+    for x in np.linspace(-.3,.3,5):cabilla(P,x,ym+.45,ZM-.32)
+    for i,x in enumerate((-.3,-.15,.15,.3)):
+        # vueltas del cabo en su cabilla y la aduja que cuelga
+        for q in range(4):
+            a=.040+.004*q;s=1 if q%2 else -1;y=ym+.68;P(tubo(curva([(x-s*.035,y+.075,ZM-.32-.045),(x,y+.02,ZM-.32-.085),(x+s*.035,y-.075,ZM-.32-.045),(x,y-.105,ZM-.32+.02),(x-s*.035,y-.075,ZM-.32-.05),(x,y+.0,ZM-.32-.088-.004*q),(x+s*.035,y+.072,ZM-.32-.045),(x,y+.10,ZM-.32+.025)],22),.0115,6),'cabo','cabo',.04,soga=.0115)
+        madeja(P,x,ym+.665,ZM-.32-.105,.062,.40+.03*(i%2),4,g=.0115,ry=PI/2-.1+.2*(i%2))
+def bitacora(P):
+    y=0.;z=0.
+    P(caja((0,y+.03,z),(.64,.06,.42),b=.016),'roble','oscura')
+    for sz in(-.145,.145):   # frentes de tablero con su cuarterón
+        P(caja((0,y+.43,z+sz),(.44,.70,.024)),'roble','roble2',.02)
+        for sx in(-.115,.115):P(caja((sx,y+.44,z+sz*1.10),(.165,.50,.022),b=.010),'roble','roble',.03)
+        for sx in(-.115,.115):P(torno([(.013,0),(.017,.008),(.012,.018),(.002,.021)],12).en((sx*.35,y+.44,z+sz*1.10+(.011 if sz>0 else -.011)),rot(PI/2 if sz>0 else -PI/2)),'bronce','bronce')
+    for sx in(-.235,.235):P(caja((sx,y+.43,z),(.024,.70,.28)),'roble','roble2',.02)
+    for sx in(-.245,.245):
+        for sz in(-.150,.150):P(torno(suave([(.030,0),(.034,.03),(.026,.06),(.030,.36),(.026,.66),(.034,.69),(.030,.72)],3),14).en((sx,y+.06,z+sz)),'roble','oscura')
+    P(caja((0,y+.795,z),(.62,.045,.42),b=.018),'roble','oscura');moldura_c=None
+    P(torno(suave([(.150,0),(.176,.012),(.172,.055),(.182,.085),(.178,.105),(.158,.112),(.146,.100),(.140,.055),(.140,.03)],2),40).en((0,y+.815,z)),'bronce','bronce',.02);P(torno([(.140,.0),(.140,.020),(.001,.021)],36).en((0,y+.825,z)),'liso','negro',0)
+    for a in range(32):   # graduación en el aro
+        t=a*PI/16;l=.012 if a%4 else .020;P(caja((math.sin(t)*.166,y+.9275,z+math.cos(t)*.166),(.004,.003,l),rot(0,t,0),.001),'liso','negro',0)
+    P(caja((0,y+.915,z+.140),(.006,.03,.014),b=.002),'bronce','rojo')
+    for s in(1,-1):   # lámparas de los lados
+        P(caja((s*.335,y+.60,z),(.10,.030,.14),b=.008),'bronce','bronce');farol(P,s*.345,y+.625,z,.46,True);P(tubo(curva([(s*.27,y+.70,z),(s*.31,y+.82,z),(s*.345,y+.805,z)],8),.007,7),'bronce','bronce')
+    with P.grupo('rosa'):   # la rosa de los vientos, que se mueve sola
+        P(torno([(.001,0),(.128,.0),(.128,.004),(.001,.0045)],40).en((0,y+.862,z)),'liso','papel',0)
+        for k in range(16):
+            t=k*PI/8;l,w,c=((.115,.020,'rojo' if k==0 else 'azul') if k%4==0 else (.088,.015,'azul') if k%4==2 else (.060,.009,'ocre'));h=.8672+.0006*(3-(0 if k%4==0 else 1 if k%4==2 else 2))
+            for s in(1,-1):P(cose([[(0,h_,l),(s*w,h_,.030),(0,h_,0)] for h_ in(0,.0008)]).en((0,y+h,z),rot(0,t,0)),'liso',c if s>0 or c=='ocre' else 'papel',0)
+        P(aro(.122,.0015,40,5).en((0,y+.8665,z)),'liso','negro',0);P(torno(suave([(.010,0),(.010,.006),(.004,.012),(.001,.02)]),12).en((0,y+.866,z)),'bronce','bronce')
+        f=[(0,.118),(.010,.103),(.004,.103),(.004,.094),(-.004,.094),(-.004,.103),(-.010,.103)];P(cose([[(a,q,b) for a,b in f] for q in(0,.0012)]).en((0,y+.8692,z)),'liso','negro',0)
+def cornamusa(P,x,y,z,R=None,k=1.,mat='roble',col='claro'):
+    R=np.eye(3) if R is None else R;c=A([x,y,z]);P(caja(c+R@A([0,.022*k,0]),(.075*k,.044*k,.19*k),R,.012*k),'roble','oscura')
+    P(tubo([c+R@A(q)*k for q in([0,.071,-.172],[0,.078,-.165],[0,.083,-.12],[0,.080,-.06],[0,.075,0],[0,.080,.06],[0,.083,.12],[0,.078,.165],[0,.071,.172])],A([.007,.013,.020,.027,.031,.027,.020,.013,.007])*k,14),mat,col,.03)
+    for s in(1,-1):clavo(P,c+R@A([0,.044,.075*s])*k,R@A([0,1.,0]),.010*k,.004*k)
+def proa(P):
+    y0=float(yd(ZBI))
+    for sx in(-.24,.24):P(barre([[sx,y0-.08,ZBI],[sx,y0+.5,ZBI],[sx,y0+.90,ZBI]],redondo(.125,.15,.016),(0,0,1)),'roble','regala');P(torno(suave([(.070,0),(.084,.012),(.080,.03),(.004,.055)]),4).en((sx,y0+.90,ZBI),rot(0,PI/4,0)),'roble','oscura')
+    P(caja((0,y0+.82,ZBI),(.84,.115,.165),b=.020),'roble','regala');P(caja((0,y0+.28,ZBI),(.60,.10,.13),b=.016),'roble','regala')
+    for sx in(-1.02,1.02):   # bitas del molinete, con su quijada de hierro
+        P(caja((sx,ymz-.10,ZMO),(.105,.78,.31),b=.022,n=2),'roble','regala');P(aro(.075,.018,20,7).en((sx+(-.056 if sx<0 else .056),ymz,ZMO),rot(0,0,PI/2)),'hierro','hierro');P(torno([(.05,0),(.05,.02),(.02,.03)],14).en((sx+(-.05 if sx<0 else .05),ymz,ZMO),rot(0,0,PI/2 if sx<0 else -PI/2)),'hierro','hierro2')
+        P(barre([[sx,ymz-.42,ZMO+.17],[sx,ymz-.30,ZMO+.25],[sx,ymz-.15,ZMO+.17]],redondo(.09,.09,.01),(1,0,0)),'roble','oscura') if False else None
+        P(caja((sx,ymz-.36,ZMO+.27),(.10,.24,.24),rot(-.75),.016),'roble','oscura')
+    # linguete: el que no deja que vuelva atrás
+    P(caja((0,ymz-.16,ZMO+.35),(.10,.62,.10),b=.014),'roble','oscura');P(caja((0,ymz+.08,ZMO+.25),(.035,.05,.22),rot(.5),.008),'hierro','hierro')
+    with P.grupo('molinete'):
+        with P.en((0,ymz,ZMO)):
+            Rz=rot(0,0,-PI/2);P(torno([(.130,-.96),(.160,-.945),(.160,-.12),(.180,-.105),(.180,.07),(.160,.085),(.160,.945),(.130,.96)],8).en((0,0,0),Rz),'roble','claro',.03)
+            for x in(-.90,-.13,.10,.90):P(aro(.168 if abs(x)>.2 else .184,.012,24,6).en((x,0,0),Rz),'hierro','hierro')
+            for x,t in((-.68,.5),(-.68,.5+PI/2),(.74,.5),(.74,.5+PI/2)):   # espeques
+                d=A([0,math.cos(t),math.sin(t)]);c=A([x,0,0]);P(tubo([c-d*.60,c-d*.58,c-d*.35,c-d*.15,c+d*.15,c+d*.35,c+d*.58,c+d*.60],[.014,.021,.024,.031,.031,.024,.021,.014],12,(1,0,0)),'roble','claro',.06)
+                for s in(1,-1):P(torno([(.026,0),(.040,.002),(.040,.014),(.030,.016)],12).en(c+d*s*.140,rot(t if s>0 else t+PI,0,0)),'hierro','hierro')
+            q=[];n=30*5
+            for k in range(n+1):t=k/30*2*PI;q.append((.02+.036*k/30*1.02-.10+.0,.150*0+math.cos(t)*(.178),math.sin(t)*(.178)))
+            P(tubo(A(q)+A([.10+.02,0,0])*A([1,0,0]),.017,7,(1,0,0)),'cabo','cabo2',.05,soga=.017)
+EC=1.22
+def sitio_canon(sg,z):x=sg*(media_d(z,.4)-.62);return A([x,float(yc(x,z)),z])
+def canon(P,sg,z):
+    R=rot(0,sg*PI/2,0);O=sitio_canon(sg,z)
+    with P.grupo('canon%d'%(CANON_Z.index(z)*2+(0 if sg>0 else 1))),P.en(O,R,0.,EC):
+        Rb=rot(PI/2);pf=[(.006,-.640),(.034,-.630),(.045,-.605),(.034,-.575),(.028,-.555),(.060,-.535),(.112,-.520),(.128,-.500),(.128,-.470),(.119,-.460),(.116,-.24),(.127,-.235),(.127,-.205),(.112,-.200),(.106,.0),(.103,.10),(.112,.105),(.112,.130),(.098,.135),(.080,.54),(.090,.55),(.090,.565),(.082,.575),(.098,.635),(.104,.675),(.094,.700),(.050,.705),(.044,.60),(.042,.45),(.001,.44)]
+        P(torno(pf,26).en((0,.50,0),Rb),'hierro','negro',.02);P(tubo([(-.215,.48,-.02),(-.205,.48,-.02),(.205,.48,-.02),(.215,.48,-.02)],[.028,.036,.036,.028],14),'hierro','negro')
+        P(caja((0,.618,-.42),(.030,.016,.05),b=.005),'bronce','bronce')   # oído
+        for s in(-1,1):
+            L=[(-.46,.02),(-.46,.17),(-.30,.17),(-.30,.25),(-.15,.25),(-.15,.36),(.02,.36),(.08,.46),(.20,.46),(.26,.40),(.27,.08),(.22,.08),(.18,.14),(.10,.14),(.06,.05),(-.26,.05),(-.30,.10),(-.40,.10),(-.42,.02)];L=L[::-1]
+            P(cose([[(s*.150+d,b,a) for a,b in L] for d in(-.036,-.030,.030,.036)]),'pintada','rojo',.03)
+            P(caja((s*.150,.515-.018,-.02),(.076,.020,.15),b=.006),'hierro','hierro')
+            for zz,r in((.17,.105),(-.36,.090)):
+                P(torno([(r*.35,-.040),(r*.90,-.036),(r,-.028),(r,.028),(r*.90,.036),(r*.35,.040)],22).en((s*.235,r,zz),rot(0,0,PI/2)),'roble','oscura');P(aro(r*.985,.008,24,6).en((s*.235,r,zz),rot(0,0,PI/2),(1,1,1)),'hierro','hierro')
+                P(torno([(.030,.0),(.030,.055),(.016,.062)],12).en((s*.235,r,zz),rot(0,0,-s*PI/2)),'roble','oscura');P(caja((s*.284,r,zz),(.010,.10,.012),b=.003),'hierro','hierro')
+            for zz,yy in((-.2,.15),(.12,.25)):clavo(P,(s*.186,yy,zz),(s,0,0),.016,.010)
+            P(aro(.030,.007,16,6).en((s*.192,.30,.16),rot(0,0,PI/2)),'hierro','hierro')
+        for zz,r in((.17,.105),(-.36,.090)):P(caja((0,r,zz),(.42,.075,.095),b=.010),'roble','oscura')
+        P(caja((0,.30,-.38),(.13,.055,.26),rot(.10),.010),'roble','claro');P(torno([(.012,-.06),(.018,.0),(.018,.03)],10).en((0,.31,-.53),rot(PI/2)),'roble','claro')
+    # lo que lo sujeta al costado: braguero por la culata y aparejos con sus motones
+    fr=(media_d(z,.4)-.10-abs(O[0]))/EC
+    with P.en(O,R,0.,EC):
+        for s in(-1,1):
+            soga(P,[(0,.50,-.612),(s*.07,.49,-.60),(s*.20,.36,-.56),(s*.33,.14,-.42),(s*.39,.05,-.10),(s*.40,.12,min(.24,fr-.14)),(s*.40,.30,fr-.02)],.019,'cabo',34)
+            P(aro(.034,.009,18,7).en((s*.40,.33,fr),rot(PI/2)),'hierro','hierro')
+            a=A([s*.215,.30,.14]);b=A([s*.36,.40,fr-.01]);d=nz(b-a);motonera(P,a+d*.10,d,.72);motonera(P,b-d*.08,-d,.72)
+            for o in(-.022,0,.022):P(tubo([a+d*.10+A([o,.0,0]),b-d*.08+A([o,.006,0])],.0065,5),'cabo','cabo',soga=.0065)
+            soga(P,[a+d*.08,a+A([s*.05,-.16,-.06]),(s*.33,.018,-.02),(s*.37,.016,-.22),(s*.30,.016,-.30)],.0065,'cabo')
+    herramientas(P,sg,z)
+def herramientas(P,sg,z):
+    """lo que pide cargar: lanada, atacador, sacatrapos y cuchara en su percha, y el cubo de agua al lado de la boca"""
+    z0,z1={-2.95:(-5.05,-3.55),-.3:(.32,1.95),3.9:(4.45,6.05)}[z];xw=lambda q,h:sg*(media_d(q,h)-.215)
+    for q in(z0+.18,z1-.18):
+        for h in(.24,.36,.48):P(tubo(curva([(xw(q,h)+sg*.09,float(yd(q))+h,q),(xw(q,h)-sg*.005,float(yd(q))+h-.015,q),(xw(q,h)-sg*.045,float(yd(q))+h+.035,q)],7),.010,7),'hierro','hierro')
+        P(caja((xw(q,.36)+sg*.085,float(yd(q))+.36,q),(.03,.34,.07),b=.008),'roble','regala')
+    for i,h in enumerate((.24,.36,.48)):
+        a=A([xw(z0+.02,h)-sg*.012,float(yd(z0))+h+.012,z0+.02]);b=A([xw(z1-.02,h)-sg*.012,float(yd(z1))+h+.012,z1-.02]);d=nz(b-a);u=nz(np.cross(d,[0,1.,0]));Rm=np.stack([u,d,np.cross(u,d)],1);L=np.linalg.norm(b-a)
+        P(tubo([a,(a+b)/2,b],.0155,10),'roble','claro',.05)
+        if i==0:P(torno(suave([(.012,-.04),(.050,-.03),(.056,.05),(.056,.18),(.048,.25),(.016,.26)],3),16).en(a,Rm),'lana','blanco',.04);P(torno([(.030,-.05),(.046,-.045),(.046,.05),(.020,.06)],14).en(b-d*.05,Rm),'roble','oscura')
+        if i==1:P(torno([(.030,-.06),(.048,-.055),(.048,.075),(.022,.09)],16).en(a+d*.05,Rm),'roble','oscura');t=np.linspace(0,3.2*2*PI,40);P(tubo([b+d*(.0+.13*k/39)+u*math.cos(w)*.026+np.cross(u,d)*math.sin(w)*.026 for k,w in enumerate(t)],.005,6),'hierro','hierro')
+        if i==2:
+            G=[[a+d*(-.04+.34*q)+u*math.cos(w)*.042+np.cross(u,d)*math.sin(w)*.042 for w in np.linspace(-1.9,1.9,11)] for q in np.linspace(0,1,8)];P(lamina(A(G),.004),'cobre','cobre',.02);P(torno([(.020,-.02),(.044,-.012),(.044,.02),(.018,.03)],14).en(a+d*.31,Rm),'roble','oscura')
+    xx=sg*(media_d(z+.66)-.40);cubo(P,xx,float(yc(xx,z+.66)),z+.66,k=.95,ry=z)
+    # tina de la mecha, con la mecha encendida en su botafuego
+    if z==-.3:
+        zt=-.92 if sg>0 else -.92;x=sg*(media_d(zt)-.36);y=float(yc(x,zt));barril(P,x,y,zt,.15,.34,None,True,'claro',.4);P(torno([(.12,0),(.12,.01),(.001,.02)],16).en((x,y+.26,zt)),'liso','ocre',.05)
+        for k in(0,1):e=A([x+(-.05+.10*k),y+.24,zt]);f=e+A([sg*-.03+.03*k,.52,.05-.10*k]);P(tubo([e,(e+f)/2,f],.0105,8,(0,0,1)),'roble','oscura');P(tubo(curva([f-A([0,.14,0])+A([.016,0,0]),f-A([.016,.06,0]),f+A([.010,.01,0]),f+A([0,.05,.012])],10),.007,6),'cabo','cabo2');P(torno([(.001,-.006),(.008,0),(.001,.009)],7).en(f+A([0,.055,.012])),'luz','rojo',0)
+def pedrero(P,sg,z):
+    c=A([sg*(media(z,float(yr(z)))-.111),float(yr(z))+.836,z])
+    with P.en(c,rot(0,sg*PI/2,0)):
+        P(torno(suave([(.080,0),(.080,.014),(.050,.026),(.034,.05),(.028,.10),(.034,.115)],2),18).en((0,0,0)),'hierro','hierro')
+        for s in(1,-1):P(tubo(curva([(0,.10,0),(s*.055,.13,0),(s*.062,.20,0),(s*.062,.262,0)],10),[.020]*3+[.016]*7,9),'hierro','hierro')
+        P(tubo([(-.080,.262,0),(.080,.262,0)],.014,10),'bronce','bronce')
+        P(torno([(.006,-.575),(.012,-.57),(.018,-.555),(.012,-.535),(.014,-.36),(.022,-.345),(.022,-.325),(.034,-.32),(.046,-.31),(.058,-.29),(.058,-.265),(.050,-.255),(.050,-.12),(.056,-.115),(.056,-.095),(.047,-.09),(.038,.24),(.045,.245),(.045,.262),(.039,.27),(.056,.385),(.056,.405),(.030,.408),(.026,.30),(.001,.29)],24).en((0,.262,0),rot(PI/2-.10)),'bronce','bronce',.02)
+def cubo(P,x,y,z,agua=True,k=1.,ry=.3):
+    n=14
+    with P.en((x,y,z),ry=ry):
+        for i in range(n):
+            t=i*2*PI/n;P(cose([[(r*math.cos(t+d),h,r*math.sin(t+d)) for r,d in((a,-PI/n+.012),(a,PI/n-.012),(a-.016*k,PI/n-.012),(a-.016*k,-PI/n+.012))] for h,a in((0,.105*k),(.25*k,.138*k))]),'roble','claro',.10)
+        P(torno([(.098*k,.012*k),(.100*k,.026*k),(.001,.027*k)],n).en((0,0,0)),'roble','roble')
+        for h,a in((.055,.1145),(.195,.133)):P(anillo([(a*k-.006,(h-.012)*k),(a*k+.003,(h-.012)*k),(a*k+.006,(h+.012)*k),(a*k-.003,(h+.012)*k)],n*2),'hierro','hierro')
+        w=np.linspace(0,PI,17);soga(P,[(.138*k*math.cos(q),.225*k+.155*k*math.sin(q)*.62,.10*k*math.sin(q)*1.05) for q in w],.0085,'cabo',22)
+def barril(P,x,y,z,r=.28,h=.72,R=None,abierto=False,col='roble',ry=0.):
+    """barril de duelas, con su tapa hundida, el tapón y seis aros"""
+    n=18;R=rot(0,ry,0) if R is None else R;f=lambda k:r*(.82+.18*math.sin(PI*(.06+.88*k)));K=np.linspace(0,1,9)
+    with P.en((x,y,z),R):
+        for i in range(n):
+            t=i*2*PI/n;g=PI/n-.010;F=[]
+            for k in K:a=f(k);F.append([(a*math.cos(t-g),h*k,a*math.sin(t-g)),(a*1.004*math.cos(t),h*k,a*1.004*math.sin(t)),(a*math.cos(t+g),h*k,a*math.sin(t+g)),((a-.022)*math.cos(t+g),h*k,(a-.022)*math.sin(t+g)),((a-.022)*math.cos(t-g),h*k,(a-.022)*math.sin(t-g))])
+            P(cose(F),'roble',col,.13)
+        P(torno([(f(k)-.012,h*k) for k in np.linspace(.09,.78 if abierto else .90,7)],n),'brea','brea',0)
+        for hy,s in((h-.030,1),(.030,-1)):
+            if abierto and s>0:continue
+            for i in range(4):
+                a=-1+.5*i;x0,x1=a*(f(1)-.02),(a+.5)*(f(1)-.02);rr=f(1)-.018;w=np.linspace(x0+.0015,x1-.0015,6);S=[(q,math.sqrt(max(rr*rr-q*q,1e-5))) for q in w];pol=S+[(q,-b) for q,b in S[::-1]];P(cose([[(q,hy+d,b) for q,b in pol] for d in(-.009,.009)]),'roble','forro' if col!='claro' else 'claro',.09)
+        for k in(.045,.13,.30,.70,.87,.955):
+            w=.017 if k in(.045,.955) else .015;P(anillo([(f(k-w)-.008,h*(k-w)),(f(k-w)+.0055,h*(k-w)),(f(k+w)+.0055,h*(k+w)),(f(k+w)-.008,h*(k+w))],30),'hierro','hierro',.05)
+        P(torno(suave([(.024,-.01),(.026,.008),(.020,.016),(.002,.018)]),12).en((0,h/2,f(.5)),rot(PI/2)),'roble','claro')
+CHI=(1.62,4.62);TINA=(1.78,2.72);AMA=dict(popa=(-9.55,.845),proa=(7.70,.075))   # chimenea, tina, y cornamusas de amarre (z, alto sobre la regala)
+PASO=(1.24,-3.80)                    # por aquí se sube la pólvora desde su pañol
+def trampilla(P):
+    x,z=PASO;y=float(yc(x,z))
+    for q in(-.215,.215):P(caja((x+q,y+.012,z),(.05,.07,.48),b=.010),'roble','oscura');P(caja((x,y+.012,z+q),(.38,.07,.05),b=.010),'roble','oscura')
+    for k in range(3):P(caja((x+(k-1)*.126,y+.022,z),(.122,.030,.375),b=.006),'roble','claro',.08)
+    for q in(-.11,.11):P(caja((x+q*0,y+.040,z+q),(.36,.008,.034),b=.003),'cobre','cobre')
+    P(aro(.034,.007,18,7).en((x+.02,y+.050,z)),'cobre','cobre')
+def chimenea(P,x,z):
+    y=float(yc(x,z));P(torno(suave([(.255,0),(.262,.02),(.250,.055),(.19,.062)],2),28).en((x,y-.008,z)),'cobre','cobre');P(torno([(.085,-.12),(.092,.02),(.092,.62),(.080,.62),(.080,.02)],22).en((x,y,z)),'hierro','negro')
+    for h in(.10,.40):P(aro(.094,.009,24,6).en((x,y+h,z)),'hierro','hierro')
+    for a in(.5,2.6,4.7):P(tubo([(x+.09*math.cos(a),y+.58,z+.09*math.sin(a)),(x+.095*math.cos(a),y+.72,z+.095*math.sin(a))],.007,6),'hierro','hierro')
+    P(torno(suave([(.150,.695),(.158,.705),(.150,.725),(.10,.775),(.05,.805),(.03,.815),(.034,.835),(.004,.85)],2),24).en((x,y,z)),'cobre','cobre')
+    for a in(.9,2.5,4.0,5.6):P(tubo([(x+.10*math.cos(a),y+.38,z+.10*math.sin(a)),(x+.235*math.cos(a),y+.03,z+.235*math.sin(a))],.006,6),'hierro','hierro')
+def beques(P):
+    """los asientos de proa, uno por banda, con su tapa"""
+    for s in(1,-1):
+        x=s*.62;z=9.18;y=float(yc(x,z))
+        for q in(-.20,.20):P(caja((x,y+.20,z+q),(.44,.40,.035),b=.010),'roble','roble2',.05);P(caja((x+q,y+.20,z),(.035,.40,.40),b=.010),'roble','roble2',.05)
+        for q in(-1,1):P(caja((x+q*.175,y+.413,z),(.120,.030,.46),b=.010),'roble','claro',.06);P(caja((x,y+.413,z+q*.175),(.232,.030,.112),b=.010),'roble','claro',.06)
+        P(torno(suave([(.105,-.012),(.128,-.014),(.150,.004),(.140,.018),(.118,.016),(.106,.004)],2),26).en((x,y+.426,z)),'roble','claro',.02) if False else P(anillo([(.106,-.014),(.150,-.014),(.152,.006),(.140,.018),(.114,.016),(.106,.006)],28).en((x,y+.426,z)),'roble','claro',.02)
+        P(torno([(.112,0),(.112,.004),(.001,.005)],20).en((x,y+.33,z)),'liso','negro',0);P(caja((x,y+.66,z+.245),(.40,.44,.026),rot(.12),.010),'roble','claro',.05)
+def cubierta(P):
+    with P.grupo('cubierta'):
+        tablas(P,ZA,10.35,S1,[ESC_,BOD,PRO],BAO1,3,(-4.0,-1.9,.9,2.2,5.6,7.6));escotillas(P);trampilla(P);palo_pie(P);proa(P);chimenea(P,*CHI);beques(P)
+        with P.en((0,MESETA,0)):tablas(P,-10.78,ZA-.03,S2,[TAM,LUC],BAO2,4,(-9.0,-6.2));lumbrera(P)
+        with P.en((.80,float(yq(.80,-7.55)),-7.55)):bitacora(P)
+        for z in CANON_Z:
+            for sg in(1,-1):canon(P,sg,z)
+        for sx in(-1,1):cornamusa(P,sx*1.75,float(yq(1.75,-9.15)),-9.15,None,1.25)
+        # barra de la escota mayor, de banda a banda, por debajo de la caña
+        z=-10.20;yb=float(yq(0,z));y=yb+.56;P(tubo(curva([(-1.75,y-.42,z),(-1.72,y-.06,z),(-1.58,y+.02,z),(-1.1,y+.03,z),(-.55,y+.03,z),(0,y+.03,z),(.55,y+.03,z),(1.1,y+.03,z),(1.58,y+.02,z),(1.72,y-.06,z),(1.75,y-.42,z)],44),.028,12,(0,0,1)),'hierro','hierro')
+        for s in(1,-1):P(torno([(.07,0),(.07,.012),(.04,.03)],16).en((s*1.75,float(yq(1.75,z)),z)),'hierro','hierro');P(tubo([(s*1.75,float(yq(1.75,z)),z),(s*1.75,y-.41,z)],.028,12,(0,0,1)),'hierro','hierro')
+        # tina del agua con su cazo, y cubos
+        x,z=TINA;y=float(yc(x,z));barril(P,x,y,z,.27,.56,None,True,'claro',.4);P(torno([(.222,.0),(.222,.01),(.001,.011)],24).en((x,y+.46,z)),'vidrio','azul',0);P.p[-1]=(*P.p[-1][:6],.25)
+        P(torno([(.050,0),(.055,.004),(.060,.055),(.056,.055),(.050,.010),(.001,.009)],16).en((x-.10,y+.555,z+.15),rot(.2,0,.25)),'cobre','cobre');P(tubo([(x-.07,y+.59,z+.19),(x+.12,y+.64,z-.03),(x+.22,y+.625,z-.15)],[.010,.009,.012],8),'roble','claro')
+        cubo(P,x+.42,float(yc(x+.42,z)),z+.20);cubo(P,-1.55,float(yc(1.55,2.75)),2.75,k=.95,ry=1.4)
+        for a in((-2.35,2.95,.24,4),(2.55,3.0,.20,3),(-1.35,6.55,.18,2),(-2.5,-1.0,.19,2),(1.45,8.5,.19,3),(-1.60,7.35,.17,2),(1.0,3.25,.17,2)):aduja(P,*a)
+        with P.en((0,MESETA,0)):aduja(P,1.55,-9.75,.24,3);aduja(P,-1.55,-9.75,.22,3);aduja(P,2.35,-6.2,.20,2)
+        # cabilleros de la amurada con sus cabos
+        for s in(1,-1):
+            q=np.linspace(.68,2.62,9);p=A([[s*(media_d(z,.60)-.165),float(yd(z))+.60,z] for z in q]);P(barre(p,redondo(.13,.055,.014)),'roble','regala',.03)
+            for i,z in enumerate(CABZ):
+                x=s*(media_d(z,.60)-.185);yb=float(yd(z))+.60;cabilla(P,x,yb-.23,z)
+                if i!=2:madeja(P,x-s*.075,yb-.03,z,.058,.36+.04*(i%2),4,g=.011,ry=s*.06*i);P(tubo(curva([(x-s*.03,yb+.05,z-.03),(x-s*.045,yb-.0,z),(x-s*.03,yb-.06,z+.03),(x+s*.02,yb-.08,z),(x-s*.03,yb-.06,z-.03),(x-s*.05,yb+.0,z+.004),(x-s*.03,yb+.05,z+.03),(x+s*.02,yb+.08,z)],22),.011,6),'cabo','cabo',soga=.011)
+            # cáncamos de la caña atada, en la amurada del alcázar
+            x=s*(media(-8.7,float(yr(-8.7)))-.19);P(aro(.030,.008,18,7).en((x,float(yq(2.6,-8.7))+.55,-8.7),rot(0,0,PI/2)),'hierro','hierro')
+    with P.grupo('casco'):
+        for sg in(1,-1):
+            pedrero(P,sg,-7.0);z,h=AMA['popa'];cornamusa(P,sg*(media(z,float(yr(z)))-.111),float(yr(z))+h,z,None,1.75);z,h=AMA['proa'];cornamusa(P,sg*(media(z,float(yr(z))-.02)-.06),float(yr(z))+h,z,None,1.75)
+CABZ=(.88,1.26,1.64,2.02,2.42)

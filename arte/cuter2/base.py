@@ -26,7 +26,7 @@ class Barco:
         if n:s.malas.append((s.g,mat,n))
         k=((K[col] if col[0]!='#' else lin(col)) if isinstance(col,str) else A(col,float))*(1+s.r.uniform(-var,var))*(1+s.r.uniform(-var,var,3)*.3)
         if soga:U=np.stack([U[...,0]/(2*PI*soga),U[...,1]/(7*soga)],-1)
-        else:U=U/ES[mat]/e+(s.r.uniform(0,1,2) if mat!='ladrillo' else 0)
+        else:U=U/A([ES[mat],ES[mat]*(2. if mat in('roble','cubierta','pintada','brea') else 1.)])/e+(s.r.uniform(0,1,2) if mat!='ladrillo' else 0)
         s.p.append((s.g,mat,V,F,U,np.clip(k,0,1),s.r.uniform(.05,.95)));return m
 def soga(P,pts,r=.012,col='cabo',n=None,m=7,suave_=True):
     """cabo de tres cordones por unos puntos"""
