@@ -34,6 +34,10 @@ if __name__=='__main__':
             foto('monton',.6);print(e("SIGUE(1,0,.6,.2,3.2)"));foto('coge',.5);foto('lleva',7);e("window.CAM=null;0")
         if quiere('muelle'):
             e("VE('p0',.3,36,.35,.2,9)");espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).pz!==null&&QUIEN(1,1).z>38");foto('muelle',.3)
+        if 'carga' in q:
+            espera("QUIEN(1,1).marco==='p0'&&QUIEN(1,1).carga!==null&&QUIEN(1,1).anim==='andar'&&QUIEN(1,1).z>20")
+            for i,an in enumerate((1.57,1.57,1.57,.5,2.6)):e(f"SIGUE(1,1,{an},.12,3.1,1.0)");foto(f'carga{i}',.05)
+            e("window.CAM=null;0")
         if quiere('trinca'):
             espera("[...F_(1).fa.values()].some(q=>q.f==='trinca')")
             e("MIO(1);VE('f1',F_(1).F.BODEGA.x+.1,F_(1).F.BODEGA.z+2.2,2.2,.6,4,'sollado')");foto('trinca',1.2)

@@ -38,7 +38,9 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - El repositorio y la web son públicos: **nunca su nombre real ni datos suyos**. Se le llama «valravnx».
 - Ninguna clave en archivos, chat o registros.
 - Todo en español; la web, también en inglés.
-- Nada de modelos ni animaciones de terceros, ni nombres o personajes de otras obras.
+- Nada de modelos de terceros, ni nombres o personajes de otras obras. Animaciones: el andar y la carga salen de una biblioteca libre (Mesh2Motion, CC0) porque valravnx los aprobó en vídeo y pidió ponerlos (31 dic); los demás movimientos los lleva el chat de consulta.
+- **El jugador empieza solo con la ropa raída** (31 dic); el resto se comprará. Lo que tiene cada uno está en `j.ropa` («prenda:modelo») y lo hace cumplir el servidor (`conArmario`).
+- Junto al nombre de un barco, siempre su clase (`conClase` en `barcos.js`). Más adelante, a más barco, viajes más largos y más nivel o prestigio: se diseña en otro chat.
 - Mallas siempre cerradas; nada de low-poly cutre. Antes de enseñar algo, capturas de cerca de cada punto pedido y una segunda mirada aparte.
 - Lo que él ya ha probado a mano no se vuelve a probar.
 - Nada está atado al 100 %, pero todo cambio de lo decidido se habla antes con él.

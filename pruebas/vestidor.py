@@ -15,6 +15,6 @@ if __name__=='__main__':
         A=[[6,2,1,2,0,1,0,1,0,1,0],[2,0,0,1,2,2,1,1,1,0,0],[5,4,0,2,3,1,2,0,0,0,0],[8,6,0,1,1,1,3,1,2,1,1],[4,2,0,5,1,4,0,1,1,0,0,0,35,100,100,100,0,100,100,100,5,2,1,0,1,1,1,1,1,0]]
         for i,a in enumerate(A):
             viste(g,a);g.evaluate("a=>{localStorage.setItem('k2-aspecto',JSON.stringify(a))}",a);espera(g,30);g.screenshot(path=f'capt/v_{n}{i}.jpg',type='jpeg',quality=88)
-        for h in ['Cabeza','Cuello','Camisa','Chaleco','Chaqueta','Pantalón','Pelo']:
+        for h in ['Camisa','Pantalón','Pelo']:
             g.evaluate("h=>{[...document.querySelectorAll('#vhuecos button')].find(b=>b.textContent===h).click()}",h);espera(g,60);g.screenshot(path=f'capt/v_{n}_{h[:5]}.jpg',type='jpeg',quality=88)
         print('errores',g.errores);b.close()
