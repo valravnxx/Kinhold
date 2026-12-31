@@ -10,7 +10,7 @@ window.PUE=(k,niv='cubierta',a=0,b=.3,d=5,dx=0,dz=0)=>{const q=typeof k==='strin
 if __name__=='__main__':
     q=[a for a in sys.argv[1:] if a not in('movil','cuter','balandra','urca')];bal=B!='cuter'
     with sync_playwright() as p:
-        b,g=abre(p,W,H,'entra&calidad='+('baja' if mo else 'media')+('&tactil' if mo else ''),mo);g.wait_for_function('K.PROPIOS.'+B+'&&K.pueblo.todo',timeout=300000);t=[500.];e=g.evaluate;e(JS);e(MAS);e("document.querySelectorAll('.ui,#marca').forEach(e=>e.style.visibility='');0")
+        b,g=abre(p,W,H,'entra&todo&calidad='+('baja' if mo else 'media')+('&tactil' if mo else ''),mo);g.wait_for_function('K.PROPIOS.'+B+'&&K.pueblo.todo',timeout=300000);t=[500.];e=g.evaluate;e(JS);e(MAS);e("document.querySelectorAll('.ui,#marca').forEach(e=>e.style.visibility='');0")
         def pasa(s,dt=.1):
             k=max(1,round(s/dt))
             for i in range(k):t[0]+=dt;e('([d,t,m])=>{window.MUDO=m;K.cuadro(d,t);return 0}',[dt,t[0],i<k-2])
