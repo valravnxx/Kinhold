@@ -55,5 +55,6 @@ if __name__=='__main__':
                     k=e("(q=>F_(%d).tr.findIndex(t=>t.id===q.quien))([...F_(%d).fa.values()].find(q=>q.f==='%s'))"%(i,i,f))
                     for an in(.9,-1.1):pasa(.4,.05);e(f"SIGUE({i},{k},{an},.18,2.4,1.25)");foto(f'oficio{i}_{f}_{1 if an>0 else 2}',.3);print(e("([i,k])=>{const p=K.co.gente.get(QUIEN(i,k).id),O=p.v.oficio,g=p.v.grupo.parent,m=['i','d'].map(q=>{const M=O.M[q],c=g.worldToLocal(M.ag.clone().applyMatrix4(M.m.matrixWorld));return c.distanceTo(g.worldToLocal(M.T.clone())).toFixed(3)});return 'mano-cabo '+m+' firme '+O.firme+' puesto a '+p.lejosDe.toFixed(2)}",[i,k]),flush=True)
                     e("window.CAM=null;0")
+        if 'bordo' in q:e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x,F_(1).F.ESPERA.z,.2,.35,7)");foto('bordo')
         if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');espera('F_(1).tr.some(t=>t.marco==="p1")');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
         print('errores',len(g.errores));b.close()
