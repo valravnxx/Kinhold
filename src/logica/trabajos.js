@@ -10,8 +10,8 @@ export const TIPOS = {
   carga: { base: 26, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 } },
   mano: { base: 34, tareas: { trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1 }, barriles: true },
   balandra: { base: 46, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 }, nave: 'balandra' },
-  urca: { base: 58, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 2 }, nave: 'urca' },
-  bergantin: { base: 52, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 2 }, nave: 'bergantin' },
+  urca: { base: 58, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 2, aparejo: 4 }, nave: 'urca' },
+  bergantin: { base: 52, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 4 }, nave: 'bergantin' },
   agua: { base: 38, tareas: { amarra: 1, mayor: 1, bomba: 3, cabo: 1 }, fuga: true } };
 // lo que se manda desde cada puerto y en qué va: b barril, c caja, s saco, f fardo. De cuatro a ocho bultos, según el viaje
 export const CLASES = ['barril', 'caja', 'saco', 'fardo'], MERCANCIAS = [[['Harina y vino', 'bbss'], ['Herramienta y brea', 'cbcbc'], ['Velas y jabón', 'ccsc']], [['Azúcar y ron', 'sbsb'], ['Tabaco y miel', 'fbffb'], ['Pescado en salazón y lana', 'bfbf']]];
