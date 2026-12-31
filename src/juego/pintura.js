@@ -5,9 +5,9 @@ import * as THREE from 'three'; import { RACHA_GLSL } from '../logica/rachas.js'
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', '.21');
 export const PU = {   // lo que comparten todos los materiales
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
-  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
+  cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) } };
 export const GLSL = `
-uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;
+uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
 float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 x){vec2 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 ${RACHA_GLSL}
@@ -37,9 +37,9 @@ export function pinta(mat, que = {}) {
   const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'p' + JSON.stringify(que); 
   mat.onBeforeCompile = (s, r) => { antes?.call(mat, s, r); Object.assign(s.uniforms, PU, { uSub: { value: 0 } }, que.u ? mat.userData.u : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
+varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.tierra ? 'attribute float pesos;varying float vBo;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-${que.moja ? 'vLo=position;' : ''}${que.trazos || que.obra ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
+${que.moja ? 'vLo=position;' : ''}${que.trazos || que.obra ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.tierra ? 'vBo=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
 #ifdef USE_INSTANCING
 o=instanceMatrix[3].xyz;
 #endif
@@ -56,7 +56,7 @@ vPw=(modelMatrix*q).xyz;}`);
     // en la tela, la cara que cuenta es la que miras, no la del triángulo: si no, el pujamen sale con un parche de otra luz
     if (que.vela) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(dot(normal,vViewPosition)<0.)normal=-normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}
+varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}${que.tierra ? 'varying float vBo;' : ''}
 ${GLSL}${LUZ}
 const vec2 ES[14]=vec2[14](vec2(.42,.95),vec2(.40,.75),vec2(1.1),vec2(.62,.62),vec2(.45,.45),vec2(.36),vec2(.85),vec2(.60),vec2(.3),vec2(1.1),vec2(1.3),vec2(1.),vec2(1.),vec2(.8));
 const float LA[14]=float[14](0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,2.,5.,5.,5.);
@@ -93,9 +93,22 @@ ${que.vela ? `if(dot(n,V)<0.)n=-n;if(ti==7){float x=vU.x*1.1/.61,f=abs(fract(x)-
 ${que.terreno ? `ao=vPe.w;{vec2 p=vPw.xz;float pa=1.-abs(n.y);vec3 g=texture(uTex,vec3(p*.24,9.)).rgb*2.,g2=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,a8=texture(uTex,vec3(p*.21,8.)).rgb*2.,g3=texture(uTex,vec3(p*.0071,9.)).rgb*2.;vec3 ab=abs(n);vec3 r1=texture(uTex,vec3(vPw.zy*.10,7.)).rgb*2.,r2=texture(uTex,vec3(vPw.xy*.10,7.)).rgb*2.;vec3 ro=mix(r1,r2,ab.z/(ab.x+ab.z+1e-3));float lej=smoothstep(30.,220.,D);vec3 gg=mix(g*mix(vec3(1.),g2,.55),g2*mix(vec3(1.),g3,.6),lej);vec3 mu=mix(gg,mix(a8,texture(uTex,vec3(p*.03,8.)).rgb*2.,lej),vPe.y);mu=mix(mu,ro,vPe.x);
  // empedrado de la plaza: losas a hiladas, cada una con su tono y su junta
  if(vPe.z>.02&&D<160.){vec2 q=(vPw.xz-uLoc.xy);q=vec2(uLoc.z*q.x-uLoc.w*q.y,uLoc.w*q.x+uLoc.z*q.y);float f=floor(q.y/.92);q.x+=h21(vec2(f,3.))*5.+(vn(vPw.xz*2.)-.5)*.10;q.y+=(vn(vPw.zx*2.+9.)-.5)*.08;float an=1.15+.5*h21(vec2(f,8.)),c1=floor(q.x/an);vec2 e=vec2(fract(q.x/an)*an,fract(q.y/.92)*.92);float bo=min(min(e.x,an-e.x),min(e.y,.92-e.y)),ju=smoothstep(.012,.05,bo),t0=h21(vec2(c1,f)),fal=step(.88,h21(vec2(c1+5.,f)))*.85;float k=smoothstep(.15,.7,vPe.z+(vn(vPw.xz*.35)-.5)*.7)*(1.-fal)*(1.-smoothstep(70.,160.,D));vec3 lo=vec3(.42,.36,.27)*(.78+.44*t0)*mix(vec3(1.),r2.rgb*0.+texture(uTex,vec3(vPw.xz*.33,7.)).rgb*2.,uTrazo);alb=mix(alb,mix(alb*.55,lo/max(mu,vec3(.2)),ju),k);}alb*=mix(vec3(1.),mu,uTrazo);tra=.0;}` : ''}
-${que.isla ? `{vec2 p=vPw.xz;vec3 g=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g2=texture(uTex,vec3(p*.0017+.2,9.)).rgb*2.;vec3 r=texture(uTex,vec3(vec2(vPw.x+vPw.z,vPw.y*1.6)*.009,7.)).rgb*2.;alb*=mix(vec3(1.),mix(g*mix(vec3(1.),g2,.6),r,smoothstep(.80,.55,n.y)),uTrazo);
- // bosque a manchas en las laderas, con copas sueltas en el borde
- float bo=vn(p*.0052)*.55+vn(p*.017+9.)*.30+vn(p*.061)*.15,cop=texture(uTex,vec3(p*.013,9.)).g*2.;bo=smoothstep(.47,.53,bo+(cop-1.)*.10)*smoothstep(.62,.80,n.y)*smoothstep(3.,14.,vPw.y);alb=mix(alb,vec3(.052,.098,.030)*mix(.55,1.75,clamp(cop-.35,0.,1.)),bo*.86);}` : ''}
+${que.tierra ? `{vec2 p=vPw.xz,pl=p-uOr;vec3 vl=vec3(pl.x,vPw.y,pl.y);float y=vPw.y,q=vn(p/46.)*.5+vn(p/21.+7.)*.3+vn(p/8.3+3.)*.2,ta=sqrt(max(0.,1.-n.y*n.y))/max(n.y,.05),lej=smoothstep(60.,420.,D),muy=smoothstep(500.,2600.,D);
+ float rq=vn(vec2(p.x+p.y*.4,y*2.2+p.y*.3)/13.)*.6+vn(vec2(p.y-p.x*.5,y*3.)/4.7)*.4,roca=smoothstep(.72,.84,ta+(q-.5)*.45+(rq-.5)*.55)*smoothstep(1.2,4.5,y),arena=(1.-smoothstep(1.7,3.3,y+(q-.5)*2.6))*(1.-roca),a1=vn(p/7.)*.5+vn(p/2.9+4.)*.5;
+ float bo=smoothstep(.22,.29,vBo+.15*smoothstep(20.,120.,y)+(q-.5)*.34+(vn(p/120.+3.)-.5)*.30+(a1-.5)*.14)*smoothstep(2.4,5.,y)*(1.-roca)*smoothstep(.0,.05,vBo);
+ vec3 g0=texture(uTex,vec3(pl*.24,9.)).rgb*2.,g1=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,g2=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g3=texture(uTex,vec3(p*.0017+.2,9.)).rgb*2.;
+ vec3 hie=mix(mix(g0*mix(vec3(1.),g1,.55),g1*mix(vec3(1.),g2,.6),lej),g2*mix(vec3(1.),g3,.6),muy);
+ vec3 ab=abs(n);float az=ab.z/(ab.x+ab.z+1e-3);vec3 r0=mix(texture(uTex,vec3(vl.zy*.10,7.)).rgb,texture(uTex,vec3(vl.xy*.10,7.)).rgb,az)*2.,r1=mix(texture(uTex,vec3(vPw.zy*.019,7.)).rgb,texture(uTex,vec3(vPw.xy*.019,7.)).rgb,az)*2.;vec3 ro=mix(r0*mix(vec3(1.),r1,.7),r1*r1,lej);
+ vec3 ar=mix(texture(uTex,vec3(pl*.21,8.)).rgb,texture(uTex,vec3(p*.03,8.)).rgb,lej)*2.;
+ vec3 v1=vec3(.085,.135,.034),v2=vec3(.165,.205,.058),v3=vec3(.300,.262,.120),hc=mix(v1,v2,smoothstep(.34,.66,vn(p/170.)*.6+q*.4));hc=mix(hc,v3,smoothstep(.56,.80,vn(p/310.+31.)*.7+q*.3)*.65);
+ // la copa del monte: bultos con su luz y su sombra, más chicos cuanto más cerca
+ float c1=vn(p/5.2),c2=vn(p/11.+5.),c3=vn(p/38.+8.);float co=mix(c1*.55+c2*.45,c2*.45+c3*.55,muy);vec3 sel=mix(vec3(.016,.040,.014),vec3(.090,.142,.038),smoothstep(.25,.75,co))*mix(vec3(.80,.95,1.05),vec3(1.25,1.08,.72),smoothstep(.3,.7,vn(p/95.+2.)));
+ alb=hc*mix(vec3(1.),hie,uTrazo);alb=mix(alb,sel*mix(vec3(1.),hie,.55*uTrazo),bo);
+ vec3 pie=mix(vec3(.235,.190,.140),vec3(.420,.345,.250),smoothstep(.3,.7,vn(vec2(p.x+p.y,y*2.6)/19.)));pie*=mix(1.,.72,smoothstep(.45,.75,vn(vec2((p.x-p.y)*.05,y*.42))));alb=mix(alb,pie*mix(vec3(1.),ro,uTrazo),roca);
+ vec3 ac=mix(vec3(.76,.62,.38),vec3(.66,.50,.27),smoothstep(.35,.75,q));alb=mix(alb,ac*mix(vec3(1.),ar,uTrazo),arena);
+ // la orilla: arena mojada, y verdín al pie de la roca
+ alb*=mix(vec3(.60,.56,.52),vec3(1.),smoothstep(.15,1.05,y+(q-.5)*.7));
+ ao=mix(1.,mix(.55,1.,co),bo);n=normalize(n+bo*(1.-muy*.6)*.55*vec3(vn(p/5.2+vec2(.35,0.))-vn(p/5.2-vec2(.35,0.)),0.,vn(p/5.2+vec2(0.,.35))-vn(p/5.2-vec2(0.,.35)))*-2.4);tra=.0;bri=.01;}` : ''}
 ${que.planta ? 'ao=mix(.55,1.,smoothstep(-.6,.7,n.y));alb=pow(alb,vec3(.86))*vec3(1.42,1.50,1.0);tra=.45;' : ''}
 ${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,vec3(vMapUv*3.1,5.)).rgb*2.,'+(que.capa==='ojos'?'0.':que.capa?'.45':'.40')+'*uTrazo);\n#endif\nao=.92;tra=.05;' : ''}
 ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', barba: 'bri=mix(.16,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=22.;ao=mix(.50,1.,smoothstep(.06,.50,kq.r));tra=.10;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
@@ -162,6 +175,8 @@ void main(){vec3 c=texture2D(A,u).rgb;if(uM>.01){vec2 e=px*1.4;vec4 b=(texture2D
     tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); for (const b of rb) b.setSize(Math.ceil(w * p / 2), Math.ceil(h * p / 2)); this.aire?.tam(rt.width, rt.height); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
     dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; U.A.value = rt.texture; U.uBr.value = U.uG2.value.w = 0; if (this.aire && this.conAire && this.aire.listo()) { this.aire.dibuja(); U.A.value = this.aire.salida; U.Br.value = this.aire.brillo; U.uBr.value = this.aire.b; if (this.aire.color > 0) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } } if (U.uM.value > .01) { q.material = mB; r.setRenderTarget(rb[0]); r.render(s2, c2); q.material = mC; r.setRenderTarget(rb[1]); r.render(s2, c2); q.material = m; } r.setRenderTarget(null); r.render(s2, c2); } };
 }
+// lejos del origen a los float les faltan decimales: el dibujo se calcula desde un punto cercano a la cámara, que salta de kilómetro en kilómetro (las baldosas encajan: no se nota)
+export function origen(x, z) { const a = Math.round(x / 1000) * 1000, b = Math.round(z / 1000) * 1000, m = (v, p) => ((v % p) + p) % p; PU.uOr.value.set(a, b); PU.uWo.value.set(m(.853 * a - .523 * b, 2000), m(.523 * a + .853 * b, 10000)); }
 export async function cargarTrazos(r, rgb, rel, lado = 512, n = 12) {
   const lee = async b => { const i = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height).data; };
   const [a, b] = [await lee(rgb), await lee(rel)], d = new Uint8Array(lado * lado * n * 4); for (let i = 0; i < d.length; i += 4) { d[i] = a[i]; d[i + 1] = a[i + 1]; d[i + 2] = a[i + 2]; d[i + 3] = b[i]; }
