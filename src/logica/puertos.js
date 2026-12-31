@@ -1,6 +1,6 @@
 // Kinhold 2 — los dos puertos de la prueba (lógica pura): por dónde se anda en tierra, dónde se atraca y cómo entra el barco.
-import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' }; import { andaPueblo, piso } from './pueblo.js';
-export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: true, ...A }, { id: 'D', nombre: 'Cala Garza', ...D }];
+import A from './puerto_A.json' with { type: 'json' }; import D from './puerto_D.json' with { type: 'json' }; import { PUEBLOS } from './pueblo.js';
+export const PUERTOS = [{ id: 'A', nombre: 'Puerto Aldaba', pueblo: PUEBLOS.A, ...A }, { id: 'D', nombre: 'Cala Garza', pueblo: PUEBLOS.D, ...D }];
 export const ABRIGO = PUERTOS.map(p => ({ x: p.x + Math.sin(p.rumbo) * 60, z: p.z + Math.cos(p.rumbo) * 60, r0: 190, r1: 640 }));
 export function calma(x, z) { let m = 1; for (const a of ABRIGO) { const k = Math.min(1, Math.max(0, (Math.hypot(x - a.x, z - a.z) - a.r0) / (a.r1 - a.r0))), s = k * k * (3 - 2 * k); m = Math.min(m, .13 + .87 * s); } return m; }
 export const alMundo = (p, x, z) => ({ x: p.x + Math.cos(p.rumbo) * x + Math.sin(p.rumbo) * z, z: p.z - Math.sin(p.rumbo) * x + Math.cos(p.rumbo) * z });
@@ -15,9 +15,9 @@ const SITIOS = [{ tablon: { x: -4.4, z: -11.3, giro: .12 }, acopio: { x: -32.1, 
 SITIOS.forEach((s, i) => Object.assign(PUERTOS[i], s));
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
-const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
+const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = P.pueblo.piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
 export function andaTierra(P, p, dx, dz) {
-  if (P.pueblo) { const q = andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
+  if (P.pueblo) { const q = P.pueblo.andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let x = p.x, z = p.z;
   for (let k = 0; k < n; k++) { x += dx / n; z += dz / n;
     for (const [a, b, ry, w, d] of P.cajas) { const c = Math.cos(ry), s = Math.sin(ry), u = c * (x - a) - s * (z - b), v = s * (x - a) + c * (z - b), W = w + R, D2 = d + R; if (Math.abs(u) < W && Math.abs(v) < D2) { const e = W - Math.abs(u), f = D2 - Math.abs(v); let q = u, t = v; if (e < f) q = Math.sign(u) * W; else t = Math.sign(v) * D2; x = a + c * q + s * t; z = b - s * q + c * t; } }
