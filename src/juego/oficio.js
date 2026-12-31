@@ -2,20 +2,22 @@
 // El cuerpo, los hombros, las muñecas y los dedos se mueven a la vez a partir de una sola cosa: por dónde va el cabo. Cada mano que agarra viaja con él;
 // la que suelta se abre, rodea a la otra y vuelve a cerrar arriba. El ritmo es el de una persona, por deprisa que se arrastre el dedo en la pantalla.
 import * as THREE from 'three';
-const CLASE = f => f === 'nudo' ? 1 : f === 'presas' ? 2 : f === 'porta' ? 3 : 0, lisa = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, dado = n => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
+const CLASE = f => f === 'nudo' ? 1 : f === 'presas' ? 2 : f === 'porta' ? 3 : f === 'quita' ? 4 : f === 'cobra' ? 5 : 0, lisa = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); }, dado = n => { const x = Math.sin(n * 127.1 + 3.7) * 43758.5; return x - Math.floor(x); };
 const G = Math.PI / 180, G_ = G, lim = (x, a, b) => Math.min(b, Math.max(a, x)), sua = x => { x = lim(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); }, mez = (a, b, k) => a + (b - a) * k, X = new THREE.Vector3(1, 0, 0), V = () => new THREE.Vector3(), Q = () => new THREE.Quaternion();
 // curva por claves [t, v], cíclica en 1 y sin pasarse de las claves
 const curva = K => { const n = K.length, T = K.map(k => k[0]), Y = K.map(k => k[1]), h = i => (i < n - 1 ? T[i + 1] : T[0] + 1) - T[i], d = i => (Y[(i + 1) % n] - Y[i]) / h(i), m = Y.map((_, i) => { const a = d((i + n - 1) % n), b = d(i); return a * b <= 0 ? 0 : 2 * a * b / (a + b); }); return p => { p -= Math.floor(p); let i = n - 1; for (let k = 0; k < n; k++) if (T[k] <= p) i = k; if (p < T[0]) { p += 1; i = n - 1; } const w = h(i), t = (p - T[i]) / w, u = 1 - t, j = (i + 1) % n; return u * u * (1 + 2 * t) * Y[i] + t * u * u * w * m[i] + t * t * (3 - 2 * t) * Y[j] - t * t * u * w * m[j]; }; };
 // ---- un tirón, de 0 a 1. Primero se deja caer el peso con el brazo estirado; luego dobla el codo; al final se endereza para el siguiente
 const PESO = curva([[.02, .06], [.16, .16], [.48, .94], [.62, 1], [.84, .42]]), PECHO = curva([[.06, .0], [.24, .16], [.60, .96], [.72, 1], [.90, .40]]), CABO = p => sua((p - .05) / .88) * .94 + p * .06;
+// lo mismo alrededor de una cornamusa, que está tumbada: [hacia fuera, a lo largo de la regala, alto]
+const CORNA = [[-.125, -.055, .120], [.0, -.140, .100], [.090, -.055, .135], [.0, .062, .185], [-.125, .185, .120], [.0, .270, .100], [.090, .185, .135], [.0, .062, .185]];
 const SUELTA = 1.07, ABRE = 1.20, LLEGA = 1.82;   // de 0 a 2, la vida de una mano: agarra, tira, acompaña, suelta, sube, cierra
 // dedos, en grados por falange: índice, medio, anular y meñique, y lo que cierra el pulgar. «cabo» está calculado para que las tres falanges de cada dedo
 // apoyen en un cabo de 27 mm que cruza la palma por AGARRE (herramientas/movimientos/agarre.py): ni lo atraviesan ni quedan en el aire
 const NOM = ['indice', 'medio', 'anular', 'menique'], AGARRE = [0, 10.15, 2.76], pose = (a, b, c, d, p) => [...a, ...b, ...c, ...d, p];
 const D = { cabo: pose([87, 66, 60], [76, 66, 75], [63, 69, 63], [20, 64, 61], .60), abre: pose([12, 14, 6], [14, 18, 8], [16, 20, 9], [12, 24, 10], .05), busca: pose([34, 30, 14], [34, 32, 18], [32, 34, 18], [14, 34, 16], .12), flojo: pose([62, 50, 34], [60, 52, 40], [52, 54, 40], [18, 52, 40], .42), pinza: pose([80, 62, 50], [70, 62, 60], [66, 74, 60], [30, 72, 58], .60) };
 // por dónde pasa la mano alrededor de la cabilla, dos puntos por paso: [lado, alto, hacia fuera]. Por detrás de la cabilla pasa el cabo, no la mano
-const VUELTA = [[-.145, -.070, .115], [.0, -.125, .150], [.145, -.070, .115], [.02, .060, .165], [-.150, .215, .105], [.0, .330, .115], [.150, .215, .105], [-.02, .060, .170]];
-export const giraMano = (s, o = [0, 0, 0]) => { const x = ((s - 1) * 2 % 8 + 8) % 8, i = Math.floor(x), t = x - i, p = k => VUELTA[(i + k + 8) % 8]; for (let c = 0; c < 3; c++) { const a = p(-1)[c], b = p(0)[c], d = p(1)[c], e = p(2)[c]; o[c] = .5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); } return o; };
+const VUELTA_ = [[-.145, -.070, .115], [.0, -.125, .150], [.145, -.070, .115], [.02, .060, .165], [-.150, .215, .105], [.0, .330, .115], [.150, .215, .105], [-.02, .060, .170]];
+export const giraMano = (s, o = [0, 0, 0], VUELTA = VUELTA_) => { const x = ((s - 1) * 2 % 8 + 8) % 8, i = Math.floor(x), t = x - i, p = k => VUELTA[(i + k + 8) % 8]; for (let c = 0; c < 3; c++) { const a = p(-1)[c], b = p(0)[c], d = p(1)[c], e = p(2)[c]; o[c] = .5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); } return o; };
 export function crearOficio(g, H, clips, reposoPie) {
   const pul = (n, c, w) => { const t = clips[c]?.tracks.find(t => t.name === n + '.quaternion'); return t ? new THREE.Quaternion().fromArray(t.values, Math.floor(t.times.length * w) * 4) : H[n].quaternion.clone(); };
   const lado = (N, q, s) => ({ s, ho: H[N + 'Shoulder'], b: H[N + 'Arm'], a: H[N + 'ForeArm'], m: H[N + 'Hand'], ag: new THREE.Vector3(...AGARRE), muslo: H[N + 'UpLeg'], pierna: H[N + 'Leg'], pie: H[N + 'Foot'], de: NOM.map(n => [1, 2, 3].map(i => { const h = H[n + i + '_' + q], r = h.userData.reposo; return [h, new THREE.Quaternion(...(r || h.quaternion.toArray()))]; })), pu: [1, 2, 3].map(i => { const n = 'pulgar' + i + '_' + q; return [H[n], pul(n, 'estirarse', .42), pul(n, 'atar', 0)]; }), T: V(), R: V(), F: V(), D: [...D.flojo], Qv: Q(), gira: false });
@@ -51,28 +53,35 @@ export function crearOficio(g, H, clips, reposoPie) {
   const suelta = { s: 0, w: 0, vel: 0, k0: null, quieto: 9, t: 0, tir: 0, n: 0, y: [0, 0, 0], ax: V(), ax1: V(), listo: false };
   const O = { get peso() { return peso; }, get estado() { return suelta; }, M,
     // j: { f: 'tira' | 'larga' | 'nudo', k, n, arriba, abajo, pin } en las medidas del padre (el barco). null: se deja, sin tirones
-    pon(j) { if (j && (!job || CLASE(job.f) !== CLASE(j.f) || peso < .01)) { if (peso > .01) { cambio = 1; for (const x of guarda) x[3].copy(x[4]); caderaA.copy(caderaU); } else M.i.fijo = M.d.fijo = M.d.gira = false; Object.assign(suelta, { ri: 0, w: .1 + 2 * Math.round(Math.random()), vel: 0, k0: j.k, quieto: 9, t: suelta.t || 0, s: j.n || 0, tir: 0, listo: false }); } if (j) job = j; viejo = !j; },
-    reinicia() { M.i.fijo = M.d.fijo = M.d.gira = false; suelta.listo = false; suelta.s = 0; }, get activo() { return !!job && !viejo; }, huesos,
+    pon(j) { if (j && (!job || CLASE(job.f) !== CLASE(j.f) || peso < .01)) { if (peso > .01) { cambio = 1; for (const x of guarda) x[3].copy(x[4]); caderaA.copy(caderaU); } else M.i.fijo = M.d.fijo = M.d.gira = false; Object.assign(suelta, { ri: 0, w: j.f === 'cobra' ? 1.03 : .1 + 2 * Math.round(Math.random()), vel: 0, k0: j.k, quieto: 9, t: suelta.t || 0, s: j.n || 0, tir: 0, listo: false }); } if (j) job = j; viejo = !j; },
+    reinicia() { M.i.fijo = M.d.fijo = M.d.gira = false; suelta.listo = suelta.medido = false; suelta.s = 0; }, get activo() { return !!job && !viejo; }, huesos,
     // la driza que se iza: recta y tensa hasta las manos, y de ahí cae floja a cubierta. Medidas del padre
     cabo() { const L = O.linea; if (!L) return []; const { alto: a, bajo: b, arriba: t, suelo: s } = L, d = [a.x - b.x, a.y - b.y, a.z - b.z], en = k => [b.x + d[0] * k, b.y + d[1] * k, b.z + d[2] * k], pu = O.punos.map((p, i) => [p, O.firme[i]]).filter(q => q[1]).sort((x, y) => y[0].y - x[0].y).map(q => q[0].toArray()), h = b.y - s, o = .015 * Math.sin(suelta.t * 2.1); return [job.alto || [t[0] - .02, t[1] + 3.3, t[2]], t, en(1.35), en(1.02), en(.66), en(.33), en(.0), [b.x - .01, b.y - h * .22, b.z - .015 + o], [b.x - .05, b.y - h * .55, b.z + .06 + o], [b.x - .10, s + .10, b.z + .13], [b.x - .02, s + .02, b.z + .22], [b.x + .16, s + .018, b.z + .20], [b.x + .14, s + .018, b.z + .04], [b.x - .04, s + .025, b.z + .05]]; },
     // el nudo tal como lo llevan sus manos, y el chicote que sale del puño
     vueltas(Nudo) { const n = O.nudo_ ||= new Nudo(), k = Math.min(12, Math.floor(suelta.s + 1e-4)); n.hechos = Array.from({ length: k }, (_, i) => ['bi', 'bd', 'ai', 'ad'][i % 4]); n.punta = [suelta.y[0], suelta.y[1]]; n.fin = false; return n; },
     chicote() { const p = O.punos[1], a = O.ejeP, k = q => [p.x + a.x * q, p.y + a.y * q, p.z + a.z * q], b = k(-.075), o = .012 * Math.sin(suelta.t * 2.3); return [k(.06), k(0), k(-.05), [b[0] - .01, b[1] - .10, b[2] - .02 + o], [b[0] - .02, b[1] - .30, b[2] + o], [b[0] - .06, b[1] - .52, b[2] + .05]]; }, ejeP: V(),
     // dónde queda el cabo en cada puño, para dibujarlo: [alto, bajo] en medidas del padre
-    punos: [V(), V()], firme: [1, 1],
+    punos: [V(), V()], firme: [1, 1], va: [V(), V()], en: [0, 1], falta: [V(), V()],
     paso(dt, padre, escala, panza = 0) {
       if (!job) return; if (dt > 0) peso = lim(peso + (viejo ? -dt / .30 : dt / .26), 0, 1); if (peso <= 0 && viejo) { job = null; return; } const S = suelta, j = job; e = escala; S.t += dt; O.padre = padre; g.getWorldQuaternion(qg); qi.copy(qg).invert(); for (const x of guarda) x[1].copy(x[0].quaternion); const hp = H.Hips.position.clone();
       const mundo = (x, y, z, o) => padre.localToWorld(o.set(x, y, z)), al = (a, b = 1) => Math.sin(S.t * a * b + azar) , resp = Math.sin(S.t * 1.75);
       // el barco se mueve: la persona corrige con la cadera y el pecho
       const up = pC.set(0, 1, 0).applyQuaternion(qi), bz = lim(Math.asin(lim(up.x, -1, 1)) / G * .5, -7, 7), bx = lim(Math.asin(lim(up.z, -1, 1)) / G * .5, -6, 6);
-      if (j.f === 'porta') porta(dt, j, S, resp); else if (j.f === 'presas') presas(dt, j, S, mundo, resp, bx, bz); else if (j.f === 'nudo') nudo(dt, j, S, mundo, resp, bx, bz); else tira(dt, j, S, mundo, resp, bx, bz, panza);
+      if (j.f === 'porta') porta(dt, j, S, resp); else if (j.f === 'presas') presas(dt, j, S, mundo, resp, bx, bz); else if (j.f === 'nudo') nudo(dt, j, S, mundo, resp, bx, bz); else if (j.f === 'quita') quita(dt, j, S, mundo, resp, bx, bz, panza); else if (j.f === 'cobra') cobra(dt, j, S, mundo, resp, bx, bz, panza); else tira(dt, j, S, mundo, resp, bx, bz, panza);
       if (cambio > 0) { const c = sua(cambio); for (const x of guarda) x[0].quaternion.slerp(x[3], c); H.Hips.position.lerp(caderaA, c); cambio = Math.max(0, cambio - dt / .55); g.updateMatrixWorld(true); }
-      const p = peso * peso * (3 - 2 * peso); if (p < 1) { for (const x of guarda) x[0].quaternion.copy(x[2].copy(x[0].quaternion)).slerp(x[1], 1 - p); H.Hips.position.lerp(hp, 1 - p); g.updateMatrixWorld(true); } for (const x of guarda) x[4].copy(x[0].quaternion); caderaU.copy(H.Hips.position); } };
+      const p = peso * peso * (3 - 2 * peso); if (p < 1) { for (const x of guarda) x[0].quaternion.copy(x[2].copy(x[0].quaternion)).slerp(x[1], 1 - p); H.Hips.position.lerp(hp, 1 - p); g.updateMatrixWorld(true); }
+      // al pasar de quitar vueltas a cobrar, el cabo sigue a los puños mientras el cuerpo cambia de postura
+      if (j.f === 'cobra') ['i', 'd'].forEach((k, n) => { O.punos[n].copy(M[k].ag).applyMatrix4(M[k].m.matrixWorld); padre.worldToLocal(O.punos[n]); O.falta[n].subVectors(O.punos[n], O.va[n]); });
+      for (const x of guarda) x[4].copy(x[0].quaternion); caderaU.copy(H.Hips.position); } };
   // ------------------------------------------------ mano sobre mano
   const fuerte = n => dado(Math.floor(n / 4) + 9) * 4 >= n % 4 && dado(Math.floor(n / 4) + 9) * 4 < n % 4 + 1;   // uno de cada cuatro, más lento y con todo el cuerpo
-  function tira(dt, j, S, mundo, resp, bx, bz, panza) {
+  function ritmo(dt, j, S) {
     const larga = j.f === 'larga', dk = j.k - S.k0; S.k0 = j.k; if (Math.abs(dk) > .0005) S.quieto = 0; else S.quieto += dt; const ac = S.quieto < .30;
     if (dt > 0) { S.ri = mez(S.ri || 0, lim(Math.abs(dk) / dt, 0, 3), 1 - Math.exp(-dt * 2)); if (ac) { const o = larga ? -.62 : lim(.66 + S.ri * .20, .66, 1.12) * (.86 + .30 * dado(S.n)) * (fuerte(S.n) ? .84 : 1); S.vel += (o - S.vel) * (1 - Math.exp(-dt * 5)); } else if (larga) S.vel += (0 - S.vel) * (1 - Math.exp(-dt * 9)); else { const f = Math.ceil(S.w - .0301) + .03 - S.w; S.vel = Math.min(Math.max(S.vel, .30), .16 + f * 2.4); if (f < .012) { S.vel = 0; S.w += f; } } const n0 = Math.floor(S.w); S.w += S.vel * dt; if (Math.floor(S.w) !== n0) S.n++; }
+    return larga;
+  }
+  function tira(dt, j, S, mundo, resp, bx, bz, panza) {
+    const larga = ritmo(dt, j, S);
     const w = ((S.w % 2) + 2) % 2, p = w % 1, fu = larga ? .40 : 1, ag = S.vel === 0 ? 1 : 0; S.ag = mez(S.ag ?? 1, ag, 1 - Math.exp(-dt * 3)); const va = S.va = mez(S.va ?? 1, fuerte(Math.floor(S.w + .0)) ? 1.30 : .88 + .20 * dado(S.w | 0), 1 - Math.exp(-dt * 6)), tironcito = S.ag * Math.max(0, Math.sin(S.t * 1.9)) ** 8, cuelga = Math.sin(Math.PI * lim(p / .62, 0, 1)) ** 2 * fu * va * (1 - S.ag), d = PESO(p) * fu * va + S.ag * .22 + tironcito * .16, d2 = PECHO(p) * fu * va + S.ag * .10, A = -Math.cos(Math.PI * (w + .10)), qr = S.ag;
     cuerpo({ pel: [A * .022 + qr * .006 * Math.sin(S.t * .7), .012 - .150 * d + resp * .002, .030 - .070 * d - .032 * cuelga - qr * (.030 + .010 * resp)], pr: [-1 + 9.5 * d - 5.5 * cuelga - 3 * qr + bx, A * 4, bz], tor: [-9 + 25 * d2 + bx * .5 - resp * (.7 + 1.6 * qr), A * 11 + qr * 2.5 * Math.sin(S.t * .55), -A * 5.5 + bz * .6], cab: [-7 - 20 * d2 + 4 * p + 3 * cuelga, -A * 9, A * 4 - bz * .8], hi: hom(w, 0), hd: hom(w, 1), talon: [0, .10 + .34 * d] });
     // la línea del cabo: de la pasteca, arriba, hasta la barriga
@@ -99,7 +108,7 @@ export function crearOficio(g, H, clips, reposoPie) {
     postura(ti, resp, bx, bz);
     const [px, py, pz] = j.pin, T = M.d.T, L = M.i.T; mundo(px - yo[0], py + yo[1], pz - yo[2], T);
     // el cabo entra por el índice, desde lo último que rodeó, y cae por el meñique
-    const n0 = Math.floor(S.s + 1e-4), prev = n0 ? VUELTA[((n0 - 1) * 2) % 8] : [-.03, .36, .03], pr2 = S.s - n0 < .25 && n0 ? VUELTA[((n0 - 2) * 2 + 8) % 8] : prev; mundo(px - pr2[0] * .8, py + pr2[1] * .8 + .05, pz - .02, ant).sub(T).normalize(); ant.applyQuaternion(qi).multiplyScalar(.42).add(EJE).normalize(); if (!S.listo) { S.ax.copy(ant); S.ax1.copy(ant); } else { S.ax1.lerp(ant, 1 - Math.exp(-dt * 7)); S.ax.lerp(S.ax1, 1 - Math.exp(-dt * 9)).normalize(); } S.listo = true;
+    const n0 = Math.floor(S.s + 1e-4), prev = n0 ? VUELTA_[((n0 - 1) * 2) % 8] : [-.03, .36, .03], pr2 = S.s - n0 < .25 && n0 ? VUELTA_[((n0 - 2) * 2 + 8) % 8] : prev; mundo(px - pr2[0] * .8, py + pr2[1] * .8 + .05, pz - .02, ant).sub(T).normalize(); ant.applyQuaternion(qi).multiplyScalar(.42).add(EJE).normalize(); if (!S.listo) { S.ax.copy(ant); S.ax1.copy(ant); } else { S.ax1.lerp(ant, 1 - Math.exp(-dt * 7)); S.ax.lerp(S.ax1, 1 - Math.exp(-dt * 9)).normalize(); } S.listo = true;
     cierra(M.d, S.vel > .1 || ti ? D.cabo : re > .2 ? D.pinza : D.cabo, dt, 12); mano('d', T, v[8].copy(S.ax).applyQuaternion(qg).clone(), v[9].set(-.95, -.62, -.35).applyQuaternion(qg).clone(), .72, 5.5 * dt); real('d', 1);
     O.ejeP.set(1, 0, 0).applyQuaternion(M.d.m.getWorldQuaternion(q[0])).transformDirection(mm.copy(O.padre.matrixWorld).invert());   // el cabo cruza el puño por donde lo cruza de verdad
     // la izquierda aguanta el cabo que baja, por encima de la cabilla
@@ -140,5 +149,56 @@ export function crearOficio(g, H, clips, reposoPie) {
       mundo(...z.p, m.T); m.b.getWorldPosition(v[0]); const alto = lim((v[1].subVectors(m.T, v[0]).applyQuaternion(qi).y / e + .10) / .45, -.4, 1); gira(m.ho, giro(0, -m.s * (6 + 4 * Math.max(0, alto)), m.s * 13 * alto, q[7]));
       const r = z.r || j.dir, R = m.R.set(...r).transformDirection(O.padre.matrixWorld), co = V().set(...(z.codo || j.codo || [.62, -.80, -.22])); co.x *= m.s; co.applyQuaternion(qg); mano(k, m.T, R.clone(), co, z.tope ?? .60, dt > 0 ? 11 * dt : 9); cierra(m, z.ce ? D[z.ce] : z.f > .5 ? D.cabo : z.u > .72 ? D.busca : D.abre, dt, z.f > .5 ? 22 : 15);
       if (wm < 1) { hs.forEach((h, i) => h.quaternion.slerp(a[i], 1 - wm)); m.ho.updateMatrixWorld(true); } } }
+  // ------------------------------------------------ la amarra en su cornamusa. j: { corn: [x, y, z], lado: ±1, x, z, giro, suelo, n | k }
+  const deLa = (j, u, w, d) => [j.corn[0] - u, j.corn[1] + .145 + d, j.corn[2] + (w - .065) * j.lado], de = (j, l, y, f) => { const a = Math.sin(j.giro), b = Math.cos(j.giro); return V().set(j.x + l * b + f * a, j.suelo + y, j.z - l * a + f * b); };
+  const P1 = V(), EJE2 = new THREE.Vector3(.10, .88, .30), xyz = p => [p.x, p.y, p.z];
+  // el hombro de cada lado en la postura de ahora, en las medidas del padre
+  const hombro = k => O.padre.worldToLocal(M[k].b.getWorldPosition(V()));
+  // prueba posturas sin que se vean: hace f() y deja el cuerpo como estaba
+  const ensaya = f => { const hp = H.Hips.position.clone(), pr = guarda.map(x => x[0].quaternion.clone()); f(); guarda.forEach((x, i) => x[0].quaternion.copy(pr[i])); H.Hips.position.copy(hp); g.updateMatrixWorld(true); };
+  // ya está plantado donde trabaja, o aún viene andando
+  const plantado = j => { O.padre.worldToLocal(g.getWorldPosition(P1)); return Math.hypot(P1.x - j.x, P1.z - j.z) < .04 && Math.abs(Math.atan2(Math.sin(g.rotation.y - j.giro), Math.cos(g.rotation.y - j.giro))) < .06; };
+  // cobrar: el cabo entra por encima de la regala y se trae mano sobre mano, echando el peso atrás. Las palmas, hacia abajo, y los codos, abiertos
+  const LARGO = 1 / 1.07;
+  function cobra(dt, j, S, mundo, resp, bx, bz, panza) {
+    ritmo(dt, j, S); const w = ((S.w % 2) + 2) % 2, quieto = S.vel === 0 ? 1 : 0; S.ag = mez(S.ag ?? 1, quieto, 1 - Math.exp(-dt * 3)); const va = S.va = mez(S.va ?? 1, fuerte(Math.floor(S.w)) ? 1.18 : .85 + .18 * dado(S.w | 0), 1 - Math.exp(-dt * 6)), qr = S.ag, la = largo(), yc = j.corn[1] + .145 - j.suelo;
+    const planta = (w, va, qr, resp, bx, bz) => { const p = w % 1, d = PESO(p) * va * (1 - qr) + qr * .50, d2 = PECHO(p) * va * (1 - qr) + qr * .45, A = -Math.cos(Math.PI * (w + .10)); cuerpo({ pel: [A * .020, -.060 - .030 * d + resp * .002, .085 - .125 * d], pr: [8 - 12 * d + bx, A * 7 + 4, bz], tor: [13 - 19 * d2 + bx * .5 - resp * (.6 + qr), A * 18 + 2 * qr * Math.sin(S.t * .55), -A * 3 + bz * .6], cab: [1 + 12 * d2, -A * 19 - 3, A * 2 - bz * .8], hi: [3 - A * 3, 9 - A * 12], hd: [3 + A * 3, 9 + A * 12], talon: [.10 * d, .16 + .42 * (1 - d)], pasos: [.17, -.20] }); };
+    if (!S.listo) { S.alc = S.alcM = .10 + .78 * la; S.sube = S.subeM = 0; S.medido = false; }
+    const lejos = (z, u) => de(j, -.05, yc + .08 + u * .8, z), cerca_ = u => de(j, -.12 * e - panza * .4, yc - .04 + u, .23 * e + panza);
+    // hasta dónde llega cada cuerpo sin estirar el brazo del todo: se ensaya el ciclo entero y se queda con lo más corto
+    if (!S.medido && plantado(j)) { S.medido = true; const L = []; ensaya(() => { const q0 = guarda.map(x => x[0].quaternion.clone()), hp = H.Hips.position.clone(); for (let i = 0; i < 20; i++) { planta(i / 10, 1.16, 0, 0, 0, 0); L.push([hombro('i'), hombro('d')]); guarda.forEach((x, k) => x[0].quaternion.copy(q0[k])); H.Hips.position.copy(hp); g.updateMatrixWorld(true); } }); const P = V(), hs = L.reduce((q, l) => q + l[0].y + l[1].y, 0) / 40 - j.suelo; S.subeM = lim(yc - .04, hs - .62 * la, hs - .50 * la) - (yc - .04); S.alcM = .10 + la;
+      for (let v_ = 0; v_ < 40; v_++) { const a = lejos(S.alcM, S.subeM), b = cerca_(S.subeM); let mal = false; for (let i = 0; i < 20 && !mal; i++) for (const n of [0, 1]) { const h = ((i / 10 - n) % 2 + 2) % 2; if (h > 1.02 && h < 1.75) continue; const y = h > 1.7 ? 1 : 1 - LARGO * (Math.floor(h) + CABO(h % 1)); if (P.copy(b).lerp(a, y).distanceTo(L[i][n]) > la * .91 + .055 * e) mal = true; } if (!mal || S.alcM < .34 * e) break; S.alcM -= .015; } }
+    { const k = 1 - Math.exp(-dt * 5); S.alc = mez(S.alc, S.alcM, k); S.sube = mez(S.sube, S.subeM, k); S.listo = true; }
+    planta(w, va, qr, resp, bx, bz);
+    const a = lejos(S.alc, S.sube), b = cerca_(S.sube), L = V().subVectors(a, b), T = (k, o) => o.copy(b).addScaledVector(L, k), DY = LARGO, p = w % 1;
+    O.linea = { alto: a, bajo: b, suelo: j.suelo, j }; O.corre = L.length() * DY * (Math.floor(S.w) + CABO(p)); const R = mundo(a.x, a.y, a.z, V()).sub(mundo(b.x, b.y, b.z, V())).normalize();
+    ['i', 'd'].forEach((k, n) => { const m = M[k], h = ((w - n) % 2 + 2) % 2, aqui = V(), corto = q => .08 * dado(n * 31 + Math.floor((S.w - n) / 2) + q); let ce, y, fu = 0, at = 0;
+      if (!m.fijo) { m.F.set(-m.s * .85, -.35, .25).normalize(); m.fijo = true; }
+      if (h < SUELTA) { y = 1 - corto(0) - DY * (Math.floor(h) + CABO(h % 1)); ce = D.cabo; fu = 1; } else { const u = sua((h - SUELTA) / (2 - .06 - SUELTA)); y = mez(1 - corto(0) - DY * (1 + CABO(SUELTA - 1)), 1 - corto(1), u); at = Math.sin(Math.PI * sua(lim((h - SUELTA) / (1.95 - SUELTA), 0, 1))); ce = h < ABRE ? D.abre : h < LLEGA ? (h < 1.6 ? D.abre : D.busca) : D.cabo; }
+      T(y, aqui); { const q = de(j, m.s * at * .085 * e, at * .095 * e, 0).sub(de(j, 0, 0, 0)); aqui.add(q); } mundo(aqui.x, aqui.y, aqui.z, m.T); cierra(m, ce, dt, h < SUELTA ? 26 : h > LLEGA ? 24 : 15); O.punos[n].copy(aqui); O.firme[n] = fu; O.va[n].copy(aqui); O.en[n] = y;
+      m.R.copy(R); mano(k, m.T, m.R, v[9].set(m.s, m.s > 0 ? -.05 : -.32, -.30).applyQuaternion(qg).clone(), .74); });
+  }
+  // quitar las vueltas: la derecha lleva el cabo al revés de como se amarró; la izquierda va recogiendo lo que sobra
+  function quita(dt, j, S, mundo, resp, bx, bz, panza) {
+    const o = Math.min(8, j.n), f = o - S.s; if (dt > 0) { const vm = lim(f * 3.2, 0, 2.1); S.vel += (vm - S.vel) * (1 - Math.exp(-dt * 7)); const a = Math.floor(S.s / 2 + 1e-4); S.s = Math.min(o, S.s + S.vel * dt); if (f < .002) S.s = o; if (Math.floor(S.s / 2 + 1e-4) > a) S.tir = 1; S.tir = Math.max(0, S.tir - dt / .8); S.quieto = f > .02 ? 0 : S.quieto + dt; }
+    giraMano(9 - (S.s < .9 ? .45 + S.s * S.s / 1.8 : S.s), uv, CORNA); const ti = S.tir > 0 ? Math.sin(Math.PI * (1 - S.tir)) ** 2 : 0, es = S.es = mez(S.es ?? 0, S.quieto > .3 ? 1 : 0, 1 - Math.exp(-dt * 4)), yo = S.y, X = [uv[0] - .012 * es * Math.sin(S.t * .9) - .02 * es, uv[1] + .010 * es * Math.sin(S.t * .7), uv[2] + .012 * es + .008 * es * Math.sin(S.t * 1.3)];
+    const inclina = (yo, ti, resp, bx, bz) => { const u = yo[0], w_ = yo[1] * j.lado, B = S.baja; cuerpo({ pel: [w_ * .16, -.040 - B * .05 - .002 * resp, .035 + B * .04 + u * .10 - .02 * ti], pr: [7 + B * 16 + bx, w_ * 10 + B * 8, bz], tor: [8 + B * 26 + u * 40 + bx * .5 - resp * .6 - 3 * ti, 8 + w_ * 26 + B * 16, -w_ * 14 + bz * .6], cab: [14 - B * 14 - u * 14, 2 + w_ * 16 - B * 12, -bz * .8 - 2], hi: [2, 4], hd: [2, 10 + u * 34 + B * 10], talon: [0, .10 + .5 * Math.max(0, u + .05) + .3 * B], pasos: [.10, -.13] }); };
+    // cada cuerpo se inclina lo que necesita para llegar a la vuelta más lejana sin que el codo llegue al tope
+    if (!S.listo) { for (let c = 0; c < 3; c++) yo[c] = X[c]; S.baja = S.bajaM = .2; S.medido = false; }
+    if (!S.medido && plantado(j)) { S.medido = true; const la = largo(), b0 = S.baja; S.baja = 0; for (let k = 0; k < 9; k++) { let q = 0; for (let i = 0; i < 8; i++) ensaya(() => { inclina(CORNA[i], 0, 0, 0, 0); q = Math.max(q, hombro('d').distanceTo(P1.set(...deLa(j, ...CORNA[i])))); }); if (q < la * .93 + .055 * e) break; S.baja += .1; } S.bajaM = S.baja; S.baja = b0; }
+    S.baja = mez(S.baja, S.bajaM, 1 - Math.exp(-dt * 5));
+    for (let c = 0; c < 3; c++) yo[c] = mez(yo[c], X[c], 1 - Math.exp(-dt * 18));
+    inclina(yo, ti, resp, bx, bz); const T = mundo(...deLa(j, ...yo), M.d.T);
+    // el cabo viene de la cornamusa por el índice y sale por el meñique hacia la otra mano
+    mundo(...deLa(j, 0, .065, .02), ant).sub(T).normalize().applyQuaternion(qi).multiplyScalar(.35).add(EJE2).normalize(); if (!S.listo) { S.ax.copy(ant); S.ax1.copy(ant); } else { S.ax1.lerp(ant, 1 - Math.exp(-dt * 7)); S.ax.lerp(S.ax1, 1 - Math.exp(-dt * 9)).normalize(); } S.listo = true;
+    cierra(M.d, D.cabo, dt, 12); mano('d', T, v[8].copy(S.ax).applyQuaternion(qg).clone(), v[9].set(-1, -.18, -.28).applyQuaternion(qg).clone(), .60, 5.5 * dt); real('d', 1);
+    O.ejeP.set(1, 0, 0).applyQuaternion(M.d.m.getWorldQuaternion(q[0])).transformDirection(mm.copy(O.padre.matrixWorld).invert());
+    const yc = j.corn[1] + .145 - j.suelo, li = de(j, .16 * e + .02 * Math.sin(S.t * .6), lim(yc + .05, .94 * e, 1.14 * e) - .05 * ti + .20 * yo[2] - .015 - .06 * S.baja, .235 * e + panza - .07 * ti + .16 * yo[0] + .10 * S.baja); mundo(li.x, li.y, li.z, M.i.T); cierra(M.i, ti > .25 ? D.cabo : D.flojo, dt, 9); mano('i', M.i.T, pC.set(-.55, .45, .70).applyQuaternion(qg).normalize().clone(), v[9].set(.80, -.85, -.35).applyQuaternion(qg).clone(), .6); real('i', 0);
+    O.linea = { suelo: j.suelo, j };
+  }
+  // el cabo en estos dos trabajos, de fuera adentro. t: las vueltas que quedan en la cornamusa, ya en medidas del padre (al quitar)
+  O.amarra = t => { const { j, alto: a, bajo: b } = O.linea, cae = (p, k) => { const o = .012 * Math.sin(S_.t * 2.1), c = de(j, j.f === 'cobra' ? -.27 : .10, .016, j.f === 'cobra' ? .30 : .43), R = .15, l = [[p[0], p[1] - .10, p[2]], [(p[0] * 2 + c.x) / 3, mez(j.suelo, p[1], .55), (p[2] * 2 + c.z) / 3 + o], [(p[0] + 2 * c.x) / 3, mez(j.suelo, p[1], .20), (p[2] + 2 * c.z) / 3 + o]], n = Math.max(6, Math.round(k * 9)); for (let i = 0; i <= n; i++) { const g_ = i * .698, r_ = R + .022 * Math.sin(i * 1.9) - .010 * (i / 9); l.push([c.x + Math.cos(g_) * r_, j.suelo + .016 + .030 * Math.min(1, (n - i) / 9) * Math.ceil((n - i) / 9) * .8, c.z + Math.sin(g_) * r_]); } return l; }, S_ = suelta;
+    if (j.f === 'cobra') { const L = V().subVectors(a, b), d_ = O.en[1] - O.en[0], en = q => { const k = Math.abs(d_) < .05 ? .5 : lim((q - O.en[0]) / d_, 0, 1); return xyz(V().copy(b).addScaledVector(L, q).add(V().lerpVectors(O.falta[0], O.falta[1], k))); }; return [deLa(j, .75, .42, -.16), deLa(j, .40, .22, -.03), en(1.18), en(.95), en(.70), en(.45), en(.20), en(0), ...cae(en(-.12), .7 + Math.min(2.4, Math.max(0, j.k) * .46))]; }
+    const p = O.punos[1], x = O.ejeP, k = q => [p.x + x.x * q, p.y + x.y * q, p.z + x.z * q], borda = j.corn[1] + .118, i = xyz(O.punos[0]), f = k(-.075), me = [(f[0] + i[0]) / 2, Math.max(borda, Math.min(f[1], i[1]) - .05 - .012 * Math.sin(S_.t * 1.7)), (f[2] + i[2]) / 2]; f[1] = Math.max(borda, f[1]); return [...t, k(.06), k(0), k(-.05), f, me, i, ...cae(i, .7)]; };
   azar = Math.random() * 6; return O;
 }
