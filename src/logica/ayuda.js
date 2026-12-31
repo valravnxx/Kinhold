@@ -20,7 +20,7 @@ export class Andante {
   // que no se pisen: si delante, y hacia el mismo lado, va otro muy cerca, se le deja ir
   espera(ux, uz) { this.rumbo = [ux, uz]; if ((this.harto = this.harto || 0) > 4) { this.harto -= TIC * 2; if (this.harto < 2) this.harto = 0; else return false; } for (const o of [...this.m.tr, ...this.m.ay]) { if (o === this || o.marco !== this.marco || (o.marco[0] !== 'p' && o.nivel !== this.nivel)) continue; const x = o.x - this.x, z = o.z - this.z, d = Math.hypot(x, z); if (d > .95) continue; const r = o.rumbo || [0, 0], mismo = o.anim === 'quieto' || r[0] * ux + r[1] * uz > .2; if (!mismo) continue; if (d < .12 ? o.id < this.id : (x * ux + z * uz) / d > .5) { this.harto += TIC; return true; } } this.harto = Math.max(0, this.harto - TIC * .5); return false; }
   // la pasarela es estrecha: en fila hacia el mismo lado, y de uno en uno si se cruzan
-  *turno(sube) { const n = this.n; for (let t = 0; t < 12 && n.cruza_ && this.m.hora < n.cruza_.h + (n.cruza_.sube === sube ? 1.5 : 3.6); t += TIC) { this.anim = 'quieto'; this.toca = true; yield; } n.cruza_ = { h: this.m.hora, sube }; }
+  *turno(sube) { const n = this.n; for (let t = 0; t < 12 && n.cruza_ && this.m.hora < n.cruza_.h + (n.cruza_.sube === sube ? 2.2 : 3.6); t += TIC) { this.anim = 'quieto'; this.toca = true; yield; } n.cruza_ = { h: this.m.hora, sube }; }
 }
 export class Ayudante extends Andante {
   constructor(m, p) { super(); const s = PUERTOS[p].ayudante; Object.assign(this, { m, p, id: 'ay' + p, nombre: s.nombre, as: AS[p], envia: () => {}, gorro: 0, carga: null, pz: null, n: null, hace: null, t: 0, cerca: null }); this.casa(); }

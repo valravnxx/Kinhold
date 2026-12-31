@@ -9,7 +9,7 @@ if __name__=='__main__':
         t=[402.]
         def pasa(k,m=True):
             for i in range(k):t[0]+=.05;e('([t,m])=>{window.MUDO=m;K.cuadro(.05,t);return 0}',[t[0],m and i<k-1])
-        pasa(2);e("""q=>{window.GG=q.map((c,i)=>{let a;if(c[0]==='[')a=JSON.parse(c);else if(c.startsWith('ay'))a=K.co.gente.get(c).as;else{const n=K.FLOTA.find(f=>f.id===c.slice(0,2));a=c[2]==='p'?n.patron.as:n.gente[+c[3]].as}const v=K.creaGente(K.pv[0],a);v.siempreCerca=true;const k=q.length;Object.assign(v.vista,{x:.2+(i-(k-1)/2)*.95,y:1.655,z:30,giro:.25*((i%3)-1)});return v});window.CAM=(P,O,up)=>{const g=K.pv[0],k=q.length;g.localToWorld(P.set(.2+(window.OX||0),1.655+1.15,30+(window.DI||1.05*k)));g.localToWorld(O.set(.2+(window.OX||0),1.655+(window.OY??.95),30));up.set(0,1,0)};K.yoV.grupo.visible=false;return 0}""",Q)
+        pasa(2);e("""q=>{window.GG=q.map((c,i)=>{let a;if(c[0]==='[')a=JSON.parse(c);else if(c.startsWith('ay'))a=K.co.gente.get(c).as;else{const n=K.FLOTA.find(f=>f.id===c.slice(0,2));a=c[2]==='p'?n.patron.as:n.gente[+c[3]].as}const v=K.creaGente(K.pv[0],a);v.siempreCerca=true;const k=q.length;Object.assign(v.vista,{x:.2+(i-(k-1)/2)*.95,y:1.655,z:-2.4,giro:.25*((i%3)-1)});return v});window.SINMAQUETA=1;window.CAM=(P,O,up)=>{const g=K.pv[0],k=q.length;g.localToWorld(P.set(.2+(window.OX||0),1.655+1.05,-2.4+(window.DI||.62*k+.6)));g.localToWorld(O.set(.2+(window.OX||0),1.655+(window.OY??.95),-2.4));up.set(0,1,0)};K.yoV.grupo.visible=false;return 0}""",Q)
         for _ in range(40):
             g.wait_for_timeout(400);pasa(1)
             if e("GG.every(v=>v.listo!==false)"):break
