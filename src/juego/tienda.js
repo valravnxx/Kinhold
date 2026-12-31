@@ -1,6 +1,6 @@
 // Kinhold 2 — comprar ropa: lo que vende la tienda en la que estás. Tocas una prenda, se ve puesta en tu marinero y, si te convence, la pagas. Usa la cámara del vestidor.
 import { tiendaDe, genero, precio, PLAN, TIENDAS, compra } from '../logica/tienda.js'; import { coloresDe, PRENDAS } from '../logica/aspecto.js'; import { PUERTOS } from '../logica/puertos.js';
-const GRUPO = { cabeza: 'Cabeza', cara: 'Cara', cuello: 'Cuello', camisa: 'Camisa', chaleco: 'Chaleco', abrigo: 'Chaqueta', pantalon: 'Pantalón', medias: 'Medias', calzado: 'Calzado', manos: 'Guantes' };
+const GRUPO = { cabeza: 'Cabeza', ojos: 'Ojos', boca: 'Boca', cuello: 'Cuello', camisa: 'Camisa', chaleco: 'Chaleco', abrigo: 'Abrigo', pantalon: 'Pantalón', medias: 'Medias', calzado: 'Calzado', manos: 'Guantes' };
 export function crearTienda({ $, vest, puerto, aspecto, reales, ropa, prueba, estrena, envia }) {
   const el = $('#tienda'), en = (n, c, t) => { const e = document.createElement(n); if (c) e.className = c; if (t !== undefined) e.textContent = t; return e; };
   let abierta = false, l = [], sel = null, modelo = 0, espera = 0, dicho = '', t = null; const num = n => String(n).replace(/\B(?=(\d{3})+$)/g, document.documentElement.lang === 'en' ? ',' : '.'), mia = (g, m) => ropa().includes(g.id + ':' + m), puestoYa = g => { const a = aspecto(); return PRENDAS[g.h].op[a[g.i]]?.[0]?.replace(/_(dentro|fuera)$/, '') === g.id ? a[g.i + 1] : -1; };

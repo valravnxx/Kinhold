@@ -6,7 +6,7 @@ const casaDe = id => id.replace(/_(dentro|fuera)$/, '');
 const LISO = [1, 1, 1, 1, 1, 1];
 export const ROPA = {
   // sencilla: con dos o tres viajes cortos se compra algo
-  raida: ['Camisa usada', 170, LISO], raido_largo: ['Pantalón usado', 170, LISO], panuelo_boca: ['Embozo', 180, [1, 1.2, 1.2, 1, 1, 1]], parche_ojo: ['Parche', 190, LISO], panuelo_cabeza: ['Pañuelo de cabeza', 190, [1.35, 1.35, 1, 1, 1.15, 1]], gorro_lana: ['Gorro de lana', 210, [1.35, 1.35, 1, 1, 1.15, 1]], panuelo_lunares: ['Pañuelo al cuello', 220, [1, 1.35, 1.35, 1, 1.15, 1.1]], medias_punto: ['Medias de punto', 280, LISO],
+  raida: ['Camisa usada', 170, LISO], raido_largo: ['Pantalón usado', 170, LISO], panuelo_boca: ['Embozo', 180, [1.2, 1, 1.2, 1, 1, 1]], parche_ojo: ['Parche', 190, LISO], panuelo_cabeza: ['Pañuelo de cabeza', 190, [1.35, 1.35, 1, 1, 1.15, 1]], gorro_lana: ['Gorro de lana', 210, [1.35, 1.35, 1, 1, 1.15, 1]], panuelo_lunares: ['Pañuelo al cuello', 220, [1, 1.35, 1.35, 1, 1.15, 1.1]], medias_punto: ['Medias de punto', 280, LISO],
   camisa_lino: ['Camisa de lino', 340, [1, 1.1, 1.1, 1.1, 1.35, 1.15]], zapato_basto: ['Zapatos de faena', 380, LISO], largo: ['Pantalón de marinero', 390, [1, 1, 1.35, 1.2]], calzon_ancho: ['Calzón ancho', 420, [1, 1.1, 1, 1.35, 1.1, 1]],
   // de oficio: un par de tardes de trabajo
   calzon: ['Calzón a la rodilla', 700, [1, 1, 1.35, 1.2]], falda: ['Falda con delantal', 800, LISO], chaleco_marinero: ['Chaleco de marinero', 900, [1.35, 1.35, 1, 1.1, 1.15, 1]], corpino: ['Corpiño', 950, LISO], zapatos: ['Zapatos de hebilla', 980, [1, 1.1, 1, 1.25]], anteojos: ['Anteojos', 1100, LISO], calzon_fino: ['Calzón fino', 1300, LISO], chaqueta_pano: ['Chaqueta de paño', 1900, [1, 1.35, 1, 1.15, 1.35, 1]],

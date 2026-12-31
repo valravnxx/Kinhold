@@ -20,7 +20,7 @@ with sync_playwright() as p:
         print('dentro',e("[K.pueblo.dentro?.c.c,K.pos.x,K.pos.y,K.pos.z,K.pueblo.P?.c].join()"))
         e("J().reales=%d;K.co.reales=%d;0"%((1000,)*2 if q==0 else (3000,)*2));foto(f'{q}_mostrador');print(e("[...document.querySelectorAll('#manos button')].map(b=>b.textContent).join('|')"));e(toca,'Buy clothes' if en else 'Comprar ropa');foto(f'{q}_abre')
         if en:e(toca,'Linen shirt' if q==0 else 'Slops');foto(f'{q}_prueba');e("K.vest.cierra();0");pasa(3);continue
-        L=['Camisa de lino','Chaqueta de paño','Tricornio'] if q==0 else ['Calzón ancho','Pañuelo de cabeza'] if q==1 else ['Pañuelo de cabeza','Calzón ancho']
+        L=['Camisa de lino','Chaqueta de paño','Casaca de capitán','Botas altas','Anteojos'] if q==0 else ['Calzón ancho','Pañuelo de cabeza'] if q==1 else ['Pañuelo de cabeza','Calzón ancho']
         for i,k in enumerate(L):
             e(toca,k);foto(f'{q}_{i}')
             if i<2 and e("!document.querySelector('#tipaga').disabled"):e("document.querySelector('#tipaga').click();0");g.wait_for_timeout(200);foto(f'{q}_{i}b')
