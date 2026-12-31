@@ -1,52 +1,40 @@
 // Kinhold 2 — el pueblo dibujado: suelo, calles y dieciocho edificios con sus salas. Los materiales, el corte por salas y el hueco
 // entre la cámara y el personaje salen de 03_Arte/Pueblo costero (web/mat.js); aquí los ilumina la misma luz que al resto del juego.
-import * as THREE from 'three'; import { pinta, PU } from './pintura.js'; import { YM } from '../logica/puertos.js'; import { ligera, aligera } from './aligera.js';
+import * as THREE from 'three'; import { pinta, PU } from './pintura.js'; import { YM } from '../logica/puertos.js'; import { aligeraAparte } from './aligera.js';
 const v4 = () => ({ value: new THREE.Vector4() }), lim = (x, a, b) => Math.min(b, Math.max(a, x)), ex = (k, dt) => 1 - Math.exp(-dt * k);
 // Corte: se ve solo la sala en la que estás. uSa/uSb: la sala nueva y la de antes; uGa/uGb: grosor de sus muros; uYa/uYb: piso, altura de corte y altura del lado de la cámara
 const nuevoCorte = () => ({ uDentro: { value: 0 }, uK: { value: 1 }, uInv: { value: new THREE.Matrix4() }, uCaja: v4(), uSa: v4(), uSb: v4(), uGa: v4(), uGb: v4(), uYa: v4(), uYb: v4(), uMira: { value: new THREE.Vector2(0, 1) }, uForz: v4(), uLibre: { value: new THREE.Vector4(99, 99, 99, 99) }, uPla: v4(), uPis: { value: new THREE.Vector2() }, uHu0: { value: null }, uHu1: { value: null } });
 export const VISTA = { uOj: { value: new THREE.Vector3() }, uOjR: { value: 0 } };
 const MARG = n => ['cal', 'piedra', 'mamposteria'].includes(n) ? .05 : n === 'barro' ? -.22 : -.03, f = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.'; };
+// lo que cambia de una pieza a otra (uMo: 1 FUERA, 2 ENTERO, 4 TODO, 8 HOJA, 16 CAMPANA) va en datos y no en el código: así todo el pueblo comparte unos pocos
+// programas. Antes era uno por material y clase de pieza, más de sesenta, y cada uno paraba el juego al acercarse a una casa
+const MODOS = { FUERA: 1, ENTERO: 2, TODO: 4, HOJA: 8, CAMPANA: 16 };
 const ZONAS = `
-#ifndef ALTO4
-#define ALTO4 1.06
-#endif
-#ifndef FRANJA
-#define FRANJA .36
+#ifdef DE_PIEZA
+uniform float uFr,uA4;uniform int uMo;
+#else
+const float uFr=.36,uA4=1.06;const int uMo=0;
 #endif
 uniform float uDentro,uK;uniform mat4 uInv;uniform vec4 uCaja,uSa,uSb,uGa,uGb,uYa,uYb;uniform vec2 uMira;uniform vec4 uForz,uLibre;
 // 0 dentro de la sala, 1 muro del fondo, 2 muro del lado de la cámara, 3 fuera, 4 y 5 franjas pegadas al muro del lado de la cámara, 6 balcón
 int zona(vec2 q,vec4 s,vec4 g,float mar){vec4 h=g+mix(vec4(min(mar,.004)),vec4(mar),step(.4,g));if(q.x>uLibre.x&&q.y>uLibre.y&&q.x<uLibre.z&&q.y<uLibre.w)return 6;if(q.x<s.x-h.x||q.y<s.y-h.y||q.x>s.z+h.z||q.y>s.w+h.w)return 3;
  vec4 c=vec4(-uMira.x,-uMira.y,uMira.x,uMira.y)+uForz;vec4 d=vec4(q.x-s.x,q.y-s.y,s.z-q.x,s.w-q.y);bvec4 k=greaterThan(c,vec4(.24));bvec4 f=lessThan(d,vec4(.045));
  if(any(bvec4(f.x&&k.x,f.y&&k.y,f.z&&k.z,f.w&&k.w)))return 2;if(any(f))return 1;
- bvec4 a=lessThan(d,vec4(FRANJA)),b=lessThan(d,vec4(1.16));if(any(bvec4(a.x&&k.x,a.y&&k.y,a.z&&k.z,a.w&&k.w)))return 4;if(any(bvec4(b.x&&k.x,b.y&&k.y,b.z&&k.z,b.w&&k.w)))return 5;return 0;}
+ bvec4 a=lessThan(d,vec4(uFr)),b=lessThan(d,vec4(1.16));if(any(bvec4(a.x&&k.x,a.y&&k.y,a.z&&k.z,a.w&&k.w)))return 4;if(any(bvec4(b.x&&k.x,b.y&&k.y,b.z&&k.z,b.w&&k.w)))return 5;return 0;}
 float tope(vec2 q,vec4 s,vec4 g,vec4 y,float mar){int z=zona(q,s,g,mar);
-#ifdef FUERA
-return 99.;
-#endif
-#ifndef CAMPANA
-#ifndef HOJA
-#ifndef TODO
-if(z==5)z=0;
-#endif
-#endif
-#endif
-#ifdef ENTERO
-if(z==4||z==5)z=0;if(z<2)return y.x+4.6;
-#endif
-#ifdef TODO
-if(z<2||z==5)return y.x+6.;
-#endif
-#ifdef HOJA
-if(z==2||z==4||z==5)return y.x+1.06;
-#endif
-return z<2?y.y:z==4?y.x+ALTO4:z==6?y.x+1.06:z==5?min(y.y,y.x+1.76):y.z;}
+if((uMo&1)!=0)return 99.;
+if((uMo&28)==0&&z==5)z=0;
+if((uMo&2)!=0){if(z==4||z==5)z=0;if(z<2)return y.x+4.6;}
+if((uMo&4)!=0&&(z<2||z==5))return y.x+6.;
+if((uMo&8)!=0&&(z==2||z==4||z==5))return y.x+1.06;
+return z<2?y.y:z==4?y.x+uA4:z==6?y.x+1.06:z==5?min(y.y,y.x+1.76):y.z;}
 `;
 // lo que brilla cada cosa: cuánto y cómo de cerrado
 const BRI = { hierro: [.42, 26], cobre: [.8, 30], estano: [.7, 34], loza: [.55, 60], barro: [.06, 14], cal: [.02, 8], piedra: [.05, 14], tea: [.10, 22], tabla: [.08, 20], almagre: [.16, 30], azul: [.16, 30], verde: [.16, 30], hoja: [.14, 24], liso: [.10, 20] };
 const LUZ = .95;   // las texturas del pueblo son de luz del día; las del resto del juego, más oscuras
 const T = {};   // las texturas, compartidas entre los pueblos
 // P: el puerto; sus casas salen de P.pueblo y sus archivos llevan `suf` (nada en Puerto Aldaba). perezoso: no se baja hasta que hace falta
-export function crearPueblo({ gl, pide, grupo, P, suf = '', perezoso = false, tactil, fino = false, ligero = false, qc = { tri: 1, tex: 0, rel: 1, menudo: 0 }, cerca = 26, suelo, avisa = () => {} }) {
+export function crearPueblo({ gl, pide, grupo, P, suf = '', perezoso = false, tactil, fino = false, ligero = false, qc = { tri: 1, tex: 0, rel: 1, menudo: 0 }, cerca = 26, suelo, caldea = async () => {}, avisa = () => {} }) {
   const CASAS = P.pueblo.CASAS, blanco = new THREE.DataTexture(new Uint8Array([150, 140, 120, 255]), 1, 1), plano = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1); blanco.colorSpace = THREE.SRGBColorSpace; blanco.needsUpdate = plano.needsUpdate = true; const negro = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); negro.needsUpdate = true;
   const lamina = async (b, tipo, color, rep = true) => { const t = new THREE.Texture(await createImageBitmap(new Blob([b], { type: tipo }), { imageOrientation: 'flipY', colorSpaceConversion: 'none', premultiplyAlpha: 'none', ...(qc.tex && rep ? { resizeWidth: qc.tex, resizeHeight: qc.tex, resizeQuality: 'medium' } : {}) })); t.flipY = false; if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = tactil ? 4 : 8; } if (color) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
   const deBase = s => { const a = atob(s.slice(s.indexOf(',') + 1)), u = new Uint8Array(a.length); for (let i = 0; i < u.length; i++) u[i] = a.charCodeAt(i); return u; };
@@ -54,20 +42,20 @@ export function crearPueblo({ gl, pide, grupo, P, suf = '', perezoso = false, ta
   const tex = (n, pon, color) => { pon(color ? blanco : plano); (T[n] ??= pide('pueblo/t_' + n + '.webp').then(b => lamina(b, 'image/webp', color))).then(t => pon(t, true)).catch(() => { delete T[n]; }); };
   const materiales = C => { const M = {}; return (n, hoja = '') => { const k = n + hoja; if (M[k]) return M[k]; const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }); m.name = n; m.shadowSide = THREE.FrontSide; const lisa = n === 'vidrio' || n === 'llama';
     if (!lisa) { tex(n + '_c', (t, u) => { m.map = t; if (u) m.needsUpdate = true; }, true); if (n !== 'hoja' && qc.rel) { m.normalScale.set(1.1, 1.1); tex(n + '_n', (t, u) => { m.normalMap = t; if (u) m.needsUpdate = true; }); } } if (n === 'vidrio') { m.transparent = true; m.color.set('#bfd0c4'); }
-    if (n === 'lana') m.defines = { ...m.defines, ALTO4: '.75' }; if (hoja) m.defines = { ...m.defines, [hoja]: 1, ...(hoja === 'ALTO' ? { FRANJA: '.46' } : hoja === 'VENT' ? { FRANJA: '.46', ALTO4: '.45' } : hoja === 'HONDO' || hoja === 'TODO' ? { FRANJA: '.80' } : {}) };
-    const [bri, pul] = BRI[n] || [.03, 12];
-    m.onBeforeCompile = s => { Object.assign(s.uniforms, C, VISTA); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\ncentroid varying vec3 vPq;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 q9=vec4(transformed,1.);\n#ifdef USE_BATCHING\nq9=batchingMatrix*q9;\n#endif\nvPq=(modelMatrix*q9).xyz;');
+    m.defines = { ...m.defines, DE_PIEZA: 1 }; const [bri, pul] = BRI[n] || [.03, 12];
+    const U = { uMo: { value: MODOS[hoja] || 0 }, uFr: { value: { ALTO: .46, VENT: .46, HONDO: .80, TODO: .80 }[hoja] || .36 }, uA4: { value: hoja === 'VENT' ? .45 : n === 'lana' ? .75 : 1.06 }, uMarg: { value: MARG(n) }, uBri: { value: new THREE.Vector4(bri, pul, LUZ * (n === 'barro' ? 1.35 : 1), n === 'hoja' || n === 'lona' ? .30 : 0) }, uCal: { value: n === 'cal' ? 1 : 0 } };
+    m.onBeforeCompile = s => { Object.assign(s.uniforms, C, VISTA, U); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\ncentroid varying vec3 vPq;').replace('#include <project_vertex>', '#include <project_vertex>\nvec4 q9=vec4(transformed,1.);\n#ifdef USE_BATCHING\nq9=batchingMatrix*q9;\n#endif\nvPq=(modelMatrix*q9).xyz;');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-centroid varying vec3 vPq;${ZONAS}float rinc=1.,casa=0.,hond=0.;bool tajo=false;uniform vec3 uOj;uniform float uOjR;uniform sampler2D uHu0,uHu1;uniform vec4 uPla;uniform vec2 uPis;
+centroid varying vec3 vPq;${ZONAS}float rinc=1.,casa=0.,hond=0.;bool tajo=false;uniform vec3 uOj;uniform float uOjR;uniform sampler2D uHu0,uHu1;uniform vec4 uPla,uBri;uniform vec2 uPis;uniform float uMarg,uCal;
 float ru2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(vec4(dot(i,vec2(12.9,78.2)),dot(i+vec2(1,0),vec2(12.9,78.2)),dot(i+vec2(0,1),vec2(12.9,78.2)),dot(i+1.,vec2(12.9,78.2))))*43758.5);return mix(mix(h.x,h.y,f.x),mix(h.z,h.w,f.x),f.y);}`)
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 if(uOjR>0.&&uDentro<.5&&vPq.y>uOj.y-.5){vec3 di=uOj-cameraPosition;float L=length(di);di/=L;float t=dot(vPq-cameraPosition,di);if(t<L-.7){float R=uOjR*(.30+.70*max(t,0.)/L)*clamp((L-t-.6)/2.4,0.,1.),a=1.-smoothstep(R*.70,R,length(vPq-cameraPosition-di*t));if(a>fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))))discard;}}
 vec3 qC=(uInv*vec4(vPq,1.)).xyz;
 if(uDentro>.001&&qC.x>uCaja.x&&qC.z>uCaja.y&&qC.x<uCaja.z&&qC.z<uCaja.w){
- float to=mix(tope(qC.xz,uSb,uGb,uYb,${f(MARG(n))}),tope(qC.xz,uSa,uGa,uYa,${f(MARG(n))}),uK);to=mix(uYa.w,to,uDentro);if(uK>.99&&zona(qC.xz,uSa,uGa,${f(MARG(n))})==3)to-=min(fwidth(qC.y),1.)*uDentro;if(qC.y>to)discard;tajo=true;int zz=zona(qC.xz,uSa,uGa,0.);if(zz!=3&&zz!=6&&zz!=2)casa=uDentro;if(qC.y<uYa.x-.3&&qC.z<-.42&&qC.z>uPla.y+.42&&qC.x>uPla.x+.42&&qC.x<uPla.x+uPla.z-.42)casa=hond=uDentro;}`)
+ float to=mix(tope(qC.xz,uSb,uGb,uYb,uMarg),tope(qC.xz,uSa,uGa,uYa,uMarg),uK);to=mix(uYa.w,to,uDentro);if(uK>.99&&zona(qC.xz,uSa,uGa,uMarg)==3)to-=min(fwidth(qC.y),1.)*uDentro;if(qC.y>to)discard;tajo=true;int zz=zona(qC.xz,uSa,uGa,0.);if(zz!=3&&zz!=6&&zz!=2)casa=uDentro;if(qC.y<uYa.x-.3&&qC.z<-.42&&qC.z>uPla.y+.42&&qC.x>uPla.x+.42&&qC.x<uPla.x+uPla.z-.42)casa=hond=uDentro;}`)
         .replace('#include <color_fragment>', `rinc=clamp(vColor.a,0.,1.);{vec2 u=(qC.xz-uPla.xy)/max(uPla.zw,vec2(.01));if(qC.x>uPla.x+.4&&qC.x<uPla.x+uPla.z-.4&&qC.z>uPla.y+.4&&qC.z<uPla.y+uPla.w-.4){u.y=1.-u.y;float h0=qC.y-uPis.x,h1=qC.y-uPis.y;if(abs(h0)<.045)rinc*=texture2D(uHu0,u).r;else if(abs(h1)<.045)rinc*=texture2D(uHu1,u).r;}}diffuseColor.rgb*=clamp(vColor.rgb,0.,1.)*1.6;
- {float g=ru2(qC.xz*.9+qC.y*1.1)*.6+ru2(qC.zx*2.7+qC.y*3.1)*.4;diffuseColor.rgb*=mix(vec3(.84,.79,.72),vec3(1.),smoothstep(.05,.62,rinc+(g-.5)*.22));diffuseColor.rgb*=.93+.14*g;${n === 'cal' ? 'float b=smoothstep(1.1,.0,qC.y+(g-.5)*1.1);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.72,.60),b*.55);' : ''}}`); };
-    return M[k] = pinta(m, { pue: k, medio: `alb*=${f(LUZ * (n === 'barro' ? 1.35 : 1))};ao=rinc*mix(1.,.86,casa)*mix(1.,.45,hond);sol*=mix(.45,1.,smoothstep(0.,.75,rinc))*mix(1.,.5,hond);alb*=mix(vec3(1.),vec3(1.05,.92,.78),casa)*mix(vec3(1.),vec3(.60,.42,.30),hond);bri=${f(bri)}*rinc;pul=${f(pul)};${n === 'hoja' || n === 'lona' ? 'tra=.30;' : ''}${n === 'vidrio' ? 'bri=.9;pul=120.;' : ''}`,
+ {float g=ru2(qC.xz*.9+qC.y*1.1)*.6+ru2(qC.zx*2.7+qC.y*3.1)*.4;diffuseColor.rgb*=mix(vec3(.84,.79,.72),vec3(1.),smoothstep(.05,.62,rinc+(g-.5)*.22));diffuseColor.rgb*=.93+.14*g;float b=smoothstep(1.1,.0,qC.y+(g-.5)*1.1);diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.72,.60),b*.55*uCal);}`); };
+    return M[k] = pinta(m, { pue: lisa ? n : 'pieza', medio: `alb*=uBri.z;ao=rinc*mix(1.,.86,casa)*mix(1.,.45,hond);sol*=mix(.45,1.,smoothstep(0.,.75,rinc))*mix(1.,.5,hond);alb*=mix(vec3(1.),vec3(1.05,.92,.78),casa)*mix(vec3(1.),vec3(.60,.42,.30),hond);bri=uBri.x*rinc;pul=uBri.y;tra=uBri.w;${n === 'vidrio' ? 'bri=.9;pul=120.;' : ''}`,
       tras: `${n === 'vidrio' ? 'gl_FragColor.a=.42;' : ''}${n === 'llama' ? 'gl_FragColor.rgb=vec3(5.2,2.5,.75)*vColor.rgb;' : ''}if(tajo&&!gl_FrontFacing)gl_FragColor=vec4(.020,.014,.011,1.);` }); }; };
   const POL = { r: { value: new THREE.Vector4(0, 0, 1, 1) }, t: { value: negro } };   // el polvo de cal y las rodadas (rojo y verde), si el pueblo los trae
   // ---- el suelo: el de la isla, y sobre él la tierra, la arena, la hierba y la roca del pueblo donde manda el pueblo
@@ -96,17 +84,17 @@ vec3 dosT(sampler2D t,vec2 p,float e,float k){return mix(texture2D(t,p/e).rgb,te
     donde(x, y, z) { const L = this.L; for (const s of L.salas) { const q = s.r, g = s.g; if (y > (s.y ? 2.33 : -.6) && y < s.y + (s.y ? 3 : 2.35) && x > q[0] - g[0] * .5 && z > q[1] - g[1] * .5 && x < q[2] + g[2] * .5 && z < q[3] + g[3] * .5) return s; } if (L.balcon && y > 2.5 && z > -.6 && z < 1.6 && Math.abs(x) < this.PW) return L.salas.find(s => s.n === L.balcon); return null; }
     mete(s, a, g, y) { const C = this.C; if (this.L.balcon && a === 'uSa') C.uLibre.value.set(...(s.y > 1 ? this.L.libre : [99, 99, 99, 99])); C[a].value.set(...s.r); C[g].value.set(...s.g); C[y].value.set(s.y, s.y + s.a, s.y + .45, this.L.alto); }
     cambia(s) { if (s === this.sala) return; if (s) { if (this.sala) { this.mete(this.sala, 'uSb', 'uGb', 'uYb'); this.k = 0; } else { this.mete(s, 'uSb', 'uGb', 'uYb'); this.k = 1; } this.mete(s, 'uSa', 'uGa', 'uYa'); this.previa = this.sala; } this.sala = s; }
-    async carga(lejos) { const n = 'pueblo/' + this.c.c, E = await abre(await (lejos ? pide(n + (ligero ? '_x.glb' : '_l.glb')) : fino ? pide(n + '.glb').catch(() => pide(n + '_m.glb')) : pide(n + '_m.glb'))), L = this.L; if (!lejos) aligera(E, Math.min(1, qc.tri * 1.4), .02);   // la de lejos ya viene ligera: recortada otra vez, se rompe
+    async carga(lejos) { const n = 'pueblo/' + this.c.c, E = await abre(await (lejos ? pide(n + (ligero ? '_x.glb' : '_l.glb')) : fino ? pide(n + '.glb').catch(() => pide(n + '_m.glb')) : pide(n + '_m.glb'))), L = this.L; if (!lejos) await aligeraAparte(E, Math.min(1, qc.tri * 1.4), .02);   // la de lejos ya viene ligera: recortada otra vez, se rompe
  const hojas = new Set(L.puertas.map(p => p.g)), nd = q => E.getObjectByName(q); E.traverse(o => { if (!o.isMesh) return; let h = ''; for (let q = o; q; q = q.parent) h = hojas.has(q.name) ? 'HOJA' : DEF(q.name) || h; o.material = this.mat(o.material.name, h); o.receiveShadow = true; });
       if (lejos) { this.lejos = E; E.traverse(o => { if (o.isMesh) o.castShadow = !/vidrio|llama|barro|hierro/.test(o.material.name); }); this.o.add(E); this.est = Math.max(this.est, 1); return; }
       for (const s of L.salas) { this.G[s.n] = nd(s.n); for (const w of ['_alto', '_hondo', '_todo', '_campana']) { const q = nd(s.n + w) || (w === '_campana' && s.n === 'cocina' && nd('campana')); if (q && this.G[s.n]) this.G[s.n].add(q); } }
       for (const q of ['obra', 'ventanas', 'escalera', 'tejado', 'afuera', ...hojas]) nd(q)?.traverse(o => { if (o.isMesh) o.castShadow = !/vidrio|llama/.test(o.material.name); });
-      for (const q of this.puertas) { q.n = [nd(q.p.g)]; } this.cerca = E; E.visible = false; this.o.add(E); this.tapado(); this.est = 2; }
+      for (const q of this.puertas) { q.n = [nd(q.p.g)]; } this.cerca = E; E.visible = false; this.o.add(E); this.tapado(); await caldea(E); this.est = 2; }
     // las tapas: para que lo cortado se vea macizo y lo de fuera de la sala, a oscuras
     tapado() { const C = this.C, L = this.L, { PW, PF } = this, vs = 'centroid varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}', add = (g, m, x, y, z) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); this.cerca.add(o); return o; }, pla = (a, b) => (L.redonda ? new THREE.CircleGeometry(L.redonda, 48) : new THREE.PlaneGeometry(a, b)).rotateX(-Math.PI / 2), NE = 'vec4(.020,.014,.011,';
       const os = l => new THREE.ShaderMaterial({ uniforms: C, transparent: !l, side: THREE.DoubleSide, vertexShader: vs, fragmentShader: 'centroid varying vec3 w;' + ZONAS + `void main(){vec3 q=(uInv*vec4(w,1.)).xyz;${l ? `if(q.y>mix(tope(q.xz,uSb,uGb,uYb,.05),tope(q.xz,uSa,uGa,uYa,.05),uK))discard;gl_FragColor=${NE}1.);` : `float a=mix(zona(q.xz,uSb,uGb-.04,0.)==3?1.:0.,zona(q.xz,uSa,uGa-.04,0.)==3?1.:0.,uK)*uDentro;if(a<.01)discard;gl_FragColor=${NE}a);`}}` });
       add(pla(PW - .06, PF - .06), oscuro, 0, -.007, -PF / 2); const V = [...(L.huecos || [])]; for (const p of L.puertas) { const c = Math.abs(Math.cos(p.ry)) > .7, q = [p.c[0], p.c[2], c ? p.w / 2 : .4, c ? .4 : p.w / 2]; if (!V.some(v => v + '' === q + '')) V.push(q); } const N = V.length;
-      this.tapas = [1, 2].map(z => add(pla(PW - .04, PF - .04), new THREE.ShaderMaterial({ uniforms: { ...C, uP: { value: V.map(q => new THREE.Vector4(...q)) } }, vertexShader: vs, fragmentShader: 'centroid varying vec3 w;' + ZONAS + `uniform vec4 uP[${N}];void main(){if(uDentro<.9)discard;vec2 q=(uInv*vec4(w,1.)).xz;vec4 s=uK>.5?uSa:uSb,g=uK>.5?uGa:uGb;if(q.x>s.x&&q.y>s.y&&q.x<s.z&&q.y<s.w)discard;if(zona(q,s,g,0.)!=${z})discard;${z === 2 ? `for(int i=0;i<${N};i++){vec2 d=abs(q-uP[i].xy)-uP[i].zw;if(max(d.x,d.y)<0.)discard;}` : ''}gl_FragColor=${NE}1.);}` }), 0, 0, -PF / 2));
+      this.tapas = [1, 2].map(z => add(pla(PW - .04, PF - .04), new THREE.ShaderMaterial({ uniforms: { ...C, uP: { value: Array.from({ length: 16 }, (_, i) => new THREE.Vector4(...(V[i] || [0, 0, -1, -1]))) }, uN: { value: z === 2 ? N : 0 }, uZ: { value: z } }, vertexShader: vs, fragmentShader: 'centroid varying vec3 w;' + ZONAS + `uniform vec4 uP[16];uniform int uN,uZ;void main(){if(uDentro<.9)discard;vec2 q=(uInv*vec4(w,1.)).xz;vec4 s=uK>.5?uSa:uSb,g=uK>.5?uGa:uGb;if(q.x>s.x&&q.y>s.y&&q.x<s.z&&q.y<s.w)discard;if(zona(q,s,g,0.)!=uZ)discard;for(int i=0;i<uN;i++){vec2 d=abs(q-uP[i].xy)-uP[i].zw;if(max(d.x,d.y)<0.)discard;}gl_FragColor=${NE}1.);}` }), 0, 0, -PF / 2));
       this.esq = esquinas(); this.cerca.add(this.esq); this.tapa = add(pla(PW - .08, PF - .08), os(0), 0, 1.05, -PF / 2); const mv = os(1); for (const p of L.puertas.filter((p, i, t) => !p.entre.includes('fuera') && t.findIndex(q => q.c + '' === p.c + '') === i)) { const w = add(new THREE.PlaneGeometry(p.w + .06, p.h + .04), mv, 0, 0, 0); Object.assign(w, { e: p.entre, c: p.c, h: p.h, ry_: p.ry }); w.rotation.y = p.ry; w.visible = false; this.velos.push(w); } }
     // J: tú, en medidas del pueblo; o null si no estás. gente: los demás del puerto
     paso(dt, J, ojo, gente, giroCam) { const c = this.c, C = this.C, L = this.L, dO = Math.hypot(ojo.x - c.cx, ojo.z - c.cz) - c.r, dJ = J ? Math.hypot(J.x - c.cx, J.z - c.cz) - c.r : 1e9, d = this.d = J ? dJ : dO, [lx, lz] = J ? this.loc(J.x, J.z) : [0, 99], ly = J ? J.y - c.y : 0; this.cambia(d < 4 && this.est === 2 ? this.donde(lx, ly, lz) : null); const cer = this.est === 2 && d < cerca; if (this.lejos) this.lejos.visible = !cer; if (this.vl !== cer) { this.vl = cer; for (const [m, i] of this.ids || []) m.setVisibleAt(i, !cer); } if (this.cerca) this.cerca.visible = cer;
@@ -118,7 +106,7 @@ vec3 dosT(sampler2D t,vec2 p,float e,float k){return mix(texture2D(t,p/e).rgb,te
   }
   const blanco1 = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); blanco1.needsUpdate = true;
   let pedido = null; const arranca = () => pedido ??= (async () => { DV = JSON.parse(new TextDecoder().decode(await pide(`pueblo_casas${suf}.json`))); if (DV.polvo) { const [a, b, c, d, i] = DV.polvo; lamina(deBase(i), 'image/webp', false, false).then(t => { POL.r.value.set(a, b, c, d); POL.t.value = t; }).catch(() => {}); } for (const l of DV.luces) LUCES.push({ p: [l[0], l[1] + YM, l[2]], f: l[3], s: null, E: null }); for (const c of CASAS) EDI.push(new Edificio(c));
-    const cc = nuevoCorte(); cc.uInv.value.copy(g0.matrixWorld).invert(); const mc = materiales(cc), sueltos = [], calle = async n => { const E = await abre(await pide(n)); aligera(E, qc.tri, .05); E.traverse(o => { if (!o.isMesh) return; o.material = mc(o.material.name); o.receiveShadow = true; let g = o; while (g && !/^(pavimento|muelle|enseres|muros|plantas|penas|bote_)/.test(g.name)) g = g.parent; o.castShadow = !/^pavimento/.test(g?.name || '') && !(ligero ? /vidrio|llama|esparto|hierro|lana|liso|loza/ : /vidrio|llama/).test(o.material.name); }); g0.add(E); E.updateMatrixWorld(true); sueltos.push(E); for (const k in DV.botes) { const o = E.getObjectByName(k); if (o) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); g0.worldToLocal(c); const w = new THREE.Group(); w.position.set(c.x, DV.botes[k][1], c.z); g0.add(w); w.updateMatrixWorld(true); w.attach(o); botes.push({ o: w, y: w.position.y, f: botes.length * 1.7 }); } } };
+    const cc = nuevoCorte(); cc.uInv.value.copy(g0.matrixWorld).invert(); const mc = materiales(cc), sueltos = [], calle = async n => { const E = await abre(await pide(n)); await aligeraAparte(E, qc.tri, .05); E.traverse(o => { if (!o.isMesh) return; o.material = mc(o.material.name); o.receiveShadow = true; let g = o; while (g && !/^(pavimento|muelle|enseres|muros|plantas|penas|bote_)/.test(g.name)) g = g.parent; o.castShadow = !/^pavimento/.test(g?.name || '') && !(ligero ? /vidrio|llama|esparto|hierro|lana|liso|loza/ : /vidrio|llama/).test(o.material.name); }); g0.add(E); E.updateMatrixWorld(true); sueltos.push(E); for (const k in DV.botes) { const o = E.getObjectByName(k); if (o) { const c = new THREE.Box3().setFromObject(o).getCenter(new THREE.Vector3()); g0.worldToLocal(c); const w = new THREE.Group(); w.position.set(c.x, DV.botes[k][1], c.z); g0.add(w); w.updateMatrixWorld(true); w.attach(o); botes.push({ o: w, y: w.position.y, f: botes.length * 1.7 }); } } };
     await calle(`pueblo_calle${suf}${ligero ? '_m' : ''}.glb`); const lejos = [...EDI].sort((a, b) => Math.hypot(a.c.cx, a.c.cz) - Math.hypot(b.c.cx, b.c.cz)); const tanda = async () => { while (lejos.length) await lejos.shift().carga(true); }; await Promise.all([tanda(), tanda(), calle(`pueblo_plantas${suf}${ligero ? '_m' : ''}.glb`)]); junta(mc, sueltos); todo = true; })().catch(e => { avisa('El pueblo no se ha podido cargar entero: ' + e.message); if (!DV) setTimeout(() => { pedido = null; }, 8000); }); if (!perezoso) arranca();
   // cuando está todo, lo que no se mueve se junta por materiales: treinta órdenes de dibujo en vez de quinientas, y cada trozo se sigue apagando solo si no se ve
   function junta(mc, sueltos) {
