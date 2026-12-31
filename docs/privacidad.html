@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Privacidad de la beta. Kinhold 2.0</title><meta name="description" content="Qué datos se guardan al pedir acceso a la beta cerrada de Kinhold 2.0 y cómo se borran."><meta name="theme-color" content="#0b2238"><link rel="icon" href="icono.png"><link rel="stylesheet" href="portada/portada.css">
+<style>main{max-width:46em;margin:auto;padding:110px 24px 80px}h1{white-space:normal;font-size:clamp(42px,6vw,72px);line-height:1;letter-spacing:-.018em}h2{font-size:32px;margin-top:44px}main p{margin-top:12px}section{display:none}html[lang=es] [data-l=es],html[lang=en] [data-l=en]{display:block}#idioma{margin-left:auto}</style></head>
+<body><header class="barra fija"><a class="marca" href="./">Kinhold <b>2.0</b></a><button id="idioma" type="button" lang="en">English</button></header>
+<main>
+<section data-l="es"><h1>Privacidad de la beta</h1>
+<p>Esto vale para la solicitud de acceso a la beta cerrada de Kinhold 2.0, que hace Valravn X Games.</p>
+<h2>Qué se guarda</h2><p>Lo que escribes en el formulario: nombre o apodo, correo, dónde y con quién vas a jugar, lo que quieras contar, el idioma en que estabas y la fecha. Tu dirección IP no se guarda con la solicitud: se usa un rato, en memoria, para que nadie mande solicitudes en masa.</p>
+<h2>Para qué</h2><p>Solo para decidir a quién se invita y mandarte la invitación. Se guarda porque tú lo aceptas al marcar la casilla. No se vende ni se cede, y no se usa para publicidad.</p>
+<h2>Dónde y cuánto tiempo</h2><p>En el servidor del juego, alojado en Hetzner, hasta que acabe la beta cerrada o hasta que pidas que se borre. Las copias de seguridad del servidor se conservan catorce días más.</p>
+<h2>Cómo se borra o se corrige</h2><p>Pídelo en el <a href="https://discord.gg/frKTaM5NNY">Discord del juego</a>, por mensaje privado a valravnx, sin escribir tu correo en un canal público. También puedes pedir ver lo que hay guardado o retirar tu permiso. Para corregirlo basta con mandar otra vez la solicitud con el mismo correo. Si crees que no se han respetado tus derechos, puedes reclamar ante la <a href="https://www.aepd.es">Agencia Española de Protección de Datos</a>.</p>
+<h2>En tu navegador</h2><p>La portada recuerda el idioma que eliges. No hay cookies ni herramientas de seguimiento.</p></section>
+<section data-l="en"><h1>Beta privacy</h1>
+<p>This covers requests for access to the closed beta of Kinhold 2.0, made by Valravn X Games.</p>
+<h2>What is kept</h2><p>What you write in the form: name or nickname, email, where and with whom you’ll play, anything you choose to tell us, the language you were using and the date. Your IP address isn’t kept with the request: it’s held in memory for a while so nobody can send requests in bulk.</p>
+<h2>What for</h2><p>Only to decide who to invite and to send you the invitation. It’s kept because you agree to it by ticking the box. It isn’t sold, shared or used for advertising.</p>
+<h2>Where and for how long</h2><p>On the game server, hosted at Hetzner, until the closed beta ends or until you ask for it to be deleted. Server backups are kept for a further fourteen days.</p>
+<h2>How to delete or correct it</h2><p>Ask on the <a href="https://discord.gg/frKTaM5NNY">game’s Discord</a>, in a private message to valravnx, without posting your email in a public channel. You can also ask to see what is stored or withdraw your consent. To correct it, just send the request again with the same email. If you believe your rights haven’t been respected, you can complain to the <a href="https://www.aepd.es">Spanish Data Protection Agency</a>.</p>
+<h2>In your browser</h2><p>The home page remembers the language you choose. There are no cookies and no tracking tools.</p></section>
+</main>
+<script>(()=>{const b=document.querySelector('#idioma'),g=k=>{try{return localStorage.getItem(k)}catch{}},pon=l=>{document.documentElement.lang=l;b.textContent=l==='en'?'Español':'English';b.lang=l==='en'?'es':'en';try{localStorage.setItem('idioma',l)}catch{}};const l=g('idioma');pon(l==='en'||l==='es'?l:/^(es|ca|gl|eu)/.test(navigator.language)?'es':'en');b.onclick=()=>pon(document.documentElement.lang==='en'?'es':'en')})()</script>
+</body></html>
