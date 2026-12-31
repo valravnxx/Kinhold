@@ -2,7 +2,7 @@
 // cuentan y se los pasa a los materiales y al aire (uV0…uV3 en pintura.js). También las sombras blandas de la gente ante los faroles.
 import * as THREE from 'three'; import { PU } from './pintura.js'; import { AJ } from './aire.js'; import { cubiertaY } from '../logica/barco.js'; import { YM } from '../logica/puertos.js';
 // por hora: color de lo que entra, cuánto, y cuánto sale a la calle
-const HV = { alba: ['#ffc890', 1.0, .8], dia: ['#fff0d2', 1.35, 0], tarde: ['#ffb070', 1.25, .5], noche: ['#8fb2ea', .34, 1.5] }, CALIDO = new THREE.Color('#ff9a45');
+const HV = { alba: ['#ffd6aa', .85, .8], dia: ['#fff0d2', 1.35, 0], tarde: ['#ffc694', .95, .5], noche: ['#8fb2ea', .34, 1.05] }, CALIDO = new THREE.Color('#ff9a45');
 // escotillas del cúter: x0, x1, z0, z1 y si llevan enjaretado o cristal
 const ESC = [[-.52, .52, -2.15, -.15, 0], [-.45, .45, 3.2, 4.5, 2], [-.42, .42, -5.1, -4.2, 2]];
 export function crearVanos({ datos }) {
