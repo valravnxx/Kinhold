@@ -15,7 +15,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url)), huella = f => createHash('
 const leeInvitaciones = () => { try { return JSON.parse(readFileSync(join(AQUI, 'invitaciones.json'), 'utf8')).huellas || []; } catch { return []; } };
 // la huella de la clave del panel de solicitudes (docs/panel/); sin ella, el panel no abre
 const leePanel = () => { try { return JSON.parse(readFileSync(join(AQUI, 'panel.json'), 'utf8')).huella || ''; } catch { return ''; } };
-export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar = () => {}, limites = LIMITES, gracia, latido = 10000, caben = CABEN, porDireccion = 8, invitaciones = leeInvitaciones(), panel = leePanel(), pasado = 0, cuentas = {} } = {}) {
+export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar = () => {}, limites = LIMITES, gracia, latido = 10000, caben = CABEN, porDireccion = 8, invitaciones = leeInvitaciones(), panel = leePanel(), pasado = 0, pruebas = false, cuentas = {} } = {}) {
   mkdirSync(carpeta, { recursive: true }); const archivo = join(carpeta, 'demo.json'), aCharla = join(carpeta, 'charla.jsonl'); let extra = pasado;
   const costaEn = lectorCosta(gunzipSync(readFileSync(join(AQUI, '../src/logica/costa.bin.gz')))), ahora = () => Date.now() / 1000 - ORIGEN + extra;
   const charla = c => { try { let t = 0; try { t = statSync(aCharla).size; } catch {} if (t > 2e7) renameSync(aCharla, aCharla + '.antes'); appendFileSync(aCharla, JSON.stringify({ h: new Date().toISOString(), ...c, p: M.gente.get(c.id)?.clave || undefined }) + '\n'); } catch (e) { registrar(`no se pudo apuntar la charla: ${e.message}`); } };
@@ -30,7 +30,7 @@ export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar =
   const SO = crearSolicitudes({ carpeta, registrar });
   // lo que dijo un personaje; las líneas de antes de las cuentas solo llevan el nombre
   const olvidaCharla = (p, nombre) => { for (const a of [aCharla, aCharla + '.antes']) try { const t = readFileSync(a, 'utf8'), n = t.split('\n').filter(l => { try { const q = JSON.parse(l); return q.p ? q.p !== p : q.nombre !== nombre; } catch { return true; } }).join('\n'); if (n !== t) { writeFileSync(a + '.tmp', n, { mode: 0o600 }); renameSync(a + '.tmp', a); } } catch (e) { if (e.code !== 'ENOENT') registrar(`no se pudo limpiar la charla: ${e.message}`); } };
-  const expulsa = (p, borra, nombre) => { const j = M.fichas.get(p); if (j) { const w = j.ws; if (w) { j.ws = null; w.jugador = null; w.close(4006, 'cuenta'); } if (borra) M.va(j); else if (w) M.corta(j); } if (borra) { M.guardados.delete(p); olvidaCharla(p, limpiaNombre(nombre)); guarda(); } };
+  const expulsa = (p, borra, nombre) => { const j = M.fichas.get(p); if (j) { const w = j.ws; if (w) { j.ws = null; w.jugador = null; w.close(4006, 'cuenta'); } if (borra) M.va(j); else if (w) M.corta(j); } if (borra) { M.guardados.delete(p); M.trampas.delete(p); olvidaCharla(p, limpiaNombre(nombre)); guarda(); } };
   const CU = crearCuentas({ carpeta, M, SO, registrar, expulsa, conCodigo: (c, ip) => { if (tope(ip)) return false; if (vale(c)) return true; falla(ip); return false; }, ...cuentas });
   async function atiendePanel(ws, m, ip) {
     // se abre con la clave o con una cuenta de admin (la de KINHOLD_ADMIN_CORREO, en la máquina)
@@ -49,13 +49,13 @@ export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar =
   const manda = (ws, m) => { if (ws.readyState !== 1 || ws.bufferedAmount > 262144) return; if (m !== ult) { ult = m; ultS = JSON.stringify(m); } ws.send(ultS); };
   function hola(ws, m, ip) {
     if (m.protocolo !== PROTOCOLO) { manda(ws, { tipo: 'error', motivo: 'version', protocolo: PROTOCOLO }); return ws.close(4000, 'version'); }
-    if (m.sesion !== undefined) { const c = CU.deSesion(m.sesion), t = CU.traba(c); if (t) { manda(ws, { tipo: 'error', motivo: t }); return ws.close(4006, t); } return entra(ws, m, CU.personaje(c), limpiaNombre(c.usuario)); }
+    if (m.sesion !== undefined) { const c = CU.deSesion(m.sesion), t = CU.traba(c); if (t) { manda(ws, { tipo: 'error', motivo: t }); return ws.close(4006, t); } return entra(ws, m, CU.personaje(c), limpiaNombre(c.usuario), CU.esAdmin(c)); }
     let ficha = typeof m.ficha === 'string' && /^[\w-]{20,64}$/.test(m.ficha) ? m.ficha : null; const conocida = ficha && (M.fichas.has(huella(ficha)) || M.guardados.has(huella(ficha)));
     if (CU.obligatorias || conocida && CU.deCuenta(huella(ficha))) { manda(ws, { tipo: 'error', motivo: 'sesion' }); return ws.close(4006, 'sesion'); }
     if (invitaciones.length && !conocida) { if (tope(ip)) { manda(ws, { tipo: 'error', motivo: 'invitacion' }); return ws.close(4005, 'invitacion'); } if (!vale(m.codigo)) { if (m.codigo) falla(ip); manda(ws, { tipo: 'error', motivo: 'invitacion' }); return ws.close(4005, 'invitacion'); } }
     if (!conocida) ficha = randomBytes(24).toString('base64url'); manda(ws, { tipo: 'ficha', ficha }); entra(ws, m, huella(ficha), m.nombre); }
-  function entra(ws, m, clave, nombre) { const v = M.fichas.get(clave); if (v?.ws) { const w = v.ws; v.ws = null; w.jugador = null; w.close(4001, 'otra conexion'); }
-    const j = M.entra({ nombre, aspecto: m.aspecto, retoque: m.retoque === true, clave, envia: x => manda(ws, x) }); if (!j) { manda(ws, { tipo: 'error', motivo: 'lleno' }); return ws.close(4002, 'lleno'); } j.ws = ws; ws.jugador = j; }
+  function entra(ws, m, clave, nombre, prueba = pruebas) { const v = M.fichas.get(clave); if (v?.ws) { const w = v.ws; v.ws = null; w.jugador = null; w.close(4001, 'otra conexion'); }
+    const j = M.entra({ nombre, aspecto: m.aspecto, retoque: m.retoque === true, prueba, clave, envia: x => manda(ws, x) }); if (!j) { manda(ws, { tipo: 'error', motivo: 'lleno' }); return ws.close(4002, 'lleno'); } j.ws = ws; ws.jugador = j; }
   wss.on('connection', (ws, pet) => {
     const ip = String(pet.headers['x-forwarded-for'] || pet.socket.remoteAddress).split(',').pop().trim(), rd = red(ip), n = (desde.get(rd) || 0) + 1; if (n > porDireccion) return ws.close(4004, 'demasiadas'); desde.set(rd, n); ws.on('close', () => { const q = desde.get(rd) - 1; q > 0 ? desde.set(rd, q) : desde.delete(rd); });
     const lm = new Limitador(Date.now(), limites); ws.vivo = true; ws.on('pong', () => { ws.vivo = true; }); ws.on('error', () => {}); const corta = () => setTimeout(() => { if (!ws.jugador) ws.close(4003, 'sin hola'); }, ws.ocupado ? 45000 : 8000); let espera = corta(); const largo_ = () => { clearTimeout(espera); ws.ocupado = true; espera = corta(); }, libre = () => { ws.ocupado = false; clearTimeout(espera); espera = corta(); };
