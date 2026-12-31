@@ -3,7 +3,7 @@
 // Va en las mismas medidas que la gente (marco, x, z) y sale en la foto como uno más, con el id ay0 o ay1.
 import { PUERTOS, andaTierra } from './puertos.js'; import { conCuerpo } from './aspecto.js'; import { saca, mete, conAlmacen } from './trabajos.js';
 const TIC = .05, NOVATO = 2, girar = a => Math.atan2(Math.sin(a), Math.cos(a));
-const AS = [conCuerpo([8, 6, 0, 2, 3, 1, 2, 1, 1, 0, 0], 0, 4, 3, 1), conCuerpo([7, 1, 1, 2, 3, 1, 1, 1, 2, 0, 0], 1, 2)];
+const AS = [conCuerpo([8, 6, 0, 6, 0, 1, 2, 1, 1, 0, 0], 0, 4, 3, 1, [1, 3, 0, 0, 0, 0, 0, 0]), conCuerpo([7, 1, 1, 5, 5, 4, 1, 1, 2, 0, 0], 1, 2, 0, 0, [0, 0, 0, 0, 0, 0, 4, 5])];
 // lo común de quien se mueve solo por el mundo y lleva carga: esta gente y la tripulación de cada barco (flota.js). Hace falta: m (el mundo), n (el barco), p (el puerto)
 export class Andante {
   gesto(n) { this.m.todos({ tipo: 'gesto', id: this.id, n }); }
