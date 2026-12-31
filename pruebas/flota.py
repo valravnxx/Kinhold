@@ -46,5 +46,13 @@ if __name__=='__main__':
             e("window.CAM=null;MIO(1);VE('f1',F_(1).F.ESPERA.x-.4,F_(1).F.ESPERA.z-1.5,.2,.35,7)")
             espera("[...F_(1).fa.values()].some(q=>q.f==='halar'&&q.k>1)")
             foto('iza',.8);salta(t[0]+30);foto('mar')
+        if 'oficio' in q:
+            for i in(0,1):
+                e("window.CAM=null;MIO(%d);VE('f%d',F_(%d).F.ESPERA.x,F_(%d).F.ESPERA.z,.2,.35,7)"%(i,i,i,i))
+                for f in('halar','nudo'):
+                    espera("[...F_(%d).fa.values()].some(q=>q.f==='%s'&&(q.k>1||q.n>1))"%(i,f),3000)
+                    k=e("(q=>F_(%d).tr.findIndex(t=>t.id===q.quien))([...F_(%d).fa.values()].find(q=>q.f==='%s'))"%(i,i,f))
+                    for an in(.9,-1.1):pasa(.4,.05);e(f"SIGUE({i},{k},{an},.18,2.4,1.25)");foto(f'oficio{i}_{f}_{1 if an>0 else 2}',.3)
+                    e("window.CAM=null;0")
         if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');espera('F_(1).tr.some(t=>t.marco==="p1")');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
         print('errores',len(g.errores));b.close()
