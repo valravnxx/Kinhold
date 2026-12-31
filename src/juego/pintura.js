@@ -53,6 +53,8 @@ q=instanceMatrix*q;
 q=batchingMatrix*q;
 #endif
 vPw=(modelMatrix*q).xyz;}`);
+    // en la tela, la cara que cuenta es la que miras, no la del triángulo: si no, el pujamen sale con un parche de otra luz
+    if (que.vela) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(dot(normal,vViewPosition)<0.)normal=-normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}
 ${GLSL}${LUZ}
@@ -64,7 +66,7 @@ vec3 relieve(vec3 n,vec3 p,vec3 q,float x,float y,float f){vec3 a=(vec4(-p,0.)*v
 {vec3 V=normalize(cameraPosition-vPw),n=inverseTransformDirection(normal,viewMatrix);float D=distance(cameraPosition,vPw);vec3 alb=diffuseColor.rgb;float ao=1.,bri=.03,pul=18.,tra=0.,emi=0.;
 float sol=1.;
 #if NUM_DIR_LIGHTS>0
-{float q=dot(directionalLights[0].color,vec3(1.)),w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=w>.001?clamp(dot(reflectedLight.directDiffuse,vec3(1.))/max(w*q*dot(BRDF_Lambert(diffuseColor.rgb),vec3(1.)),1e-6),0.,1.):${que.trans ? '1.' : '0.'};}
+{float q=dot(directionalLights[0].color,vec3(1.)),w=clamp(dot(normal,directionalLights[0].direction),0.,1.);sol=w>.001?clamp(dot(reflectedLight.directDiffuse,vec3(1.))/max(w*q*dot(BRDF_Lambert(diffuseColor.rgb),vec3(1.)),1e-6),0.,1.):${que.trans ? '1.' : '0.'};${que.trans ? 'sol=mix(1.,sol,.12+.68*smoothstep(.30,.85,w));' : ''}}
 #endif
 ${que.trazos ? `float fz=vM.x;int ti=int(floor(fz));float se=fract(fz);ao=clamp(vM.y,0.,1.);if(ti==5||ti==7)ao=mix(ao,1.,.62);vec2 uu=vU*ES[ti]+se*vec2(3.7,9.1);if(ti==3)uu=vec2(vU.x*1.35,vU.y*7.5);vec4 t=texture(uTex,vec3(uu,LA[ti]));float cer=1.-smoothstep(10.,60.,D);
 vec3 mu=mix(vec3(1.),t.rgb*2.,(ti==11||ti==12?0.:ti==13?.6:ti==4?.75:1.)*uTrazo*mix(.55,1.,cer));
@@ -76,13 +78,17 @@ if(ti==1){bri=.16;pul=34.;}if(ti==2){bri=.42;pul=26.;}if(ti==10){bri=.9;pul=30.;
 vec3 dvx=dFdx(vViewPosition),dvy=dFdy(vViewPosition);vec2 dux=dFdx(uu),duy=dFdy(uu);if(D<45.&&ti!=11&&ti!=12)n=relieve(n,dvx,dvy,textureGrad(uTex,vec3(uu+dux,LA[ti]),dux,duy).a-t.a,textureGrad(uTex,vec3(uu+duy,LA[ti]),dux,duy).a-t.a,(ti==3?.030:ti==4?.006:.012)*uTrazo*(1.-smoothstep(12.,45.,D))*smoothstep(.22,1.1,length(fwidth(uu))*512.));` : ''}
 ${que.obra ? `// la obra del barco: 0 roble, 1 cubierta, 2 pintada, 3 brea, 4 hierro, 5 bronce, 6 cabo, 7 lona, 8 lana, 9 ladrillo, 10 liso, 11 cobre, 12 vidrio, 13 luz
 int ti=int(floor(vM.x+.001));float se=fract(vM.x);ao=clamp(vM.y,0.,1.);bool vid=ti==12,lz=ti==13;float la=vid||lz?10.:float(ti),rug=.8,met=(ti==4||ti==5||ti==11)?1.:0.;vec3 base=alb;
-{vec4 k=texture(uObC,vec3(vU,la)),q=texture(uObN,vec3(vU,la));vec3 t=k.rgb*k.rgb;if(!vid&&!lz){alb=mix(t,alb*t*2.,smoothstep(.3,.7,q.a));ao*=mix(1.,mix(.62,1.,k.a),1.-smoothstep(8.,40.,D));rug=q.b;
+{vec4 k=texture(uObC,vec3(vU,la)),q=texture(uObN,vec3(vU,la));vec3 t=k.rgb*k.rgb;if(!vid&&!lz){alb=mix(t,alb*t*2.,smoothstep(.3,.7,q.a));ao*=mix(1.,mix(.50,1.,k.a),1.-smoothstep(10.,45.,D));rug=q.b;
  // la vuelta de la luz por el grano: el relieve va con la veta de cada pieza
  vec3 p1=(vec4(-dFdx(vViewPosition),0.)*viewMatrix).xyz,p2=(vec4(-dFdy(vViewPosition),0.)*viewMatrix).xyz;vec2 u1=dFdx(vU),u2=dFdy(vU);vec3 a=cross(p2,n),b=cross(n,p1),T=a*u1.x+b*u2.x,B=a*u1.y+b*u2.y;float iv=inversesqrt(max(max(dot(T,T),dot(B,B)),1e-20));vec2 r=(q.rg*2.-1.)*(1.-smoothstep(18.,60.,D))*(ti==6?1.35:1.);n=normalize(n*sqrt(max(.05,1.-dot(r,r)))+(T*iv)*r.x+(B*iv)*r.y);}}
-alb*=1.+(se-.5)*(ti==0?.22:ti==1?.16:.06);if(ti<2)alb*=mix(vec3(.95,.98,1.04),vec3(1.05,1.,.92),fract(se*7.3));
+alb*=1.+(se-.5)*(ti==0?.40:ti==1?.34:ti==2?.16:.08);if(ti<2)alb*=mix(vec3(.90,.97,1.06),vec3(1.09,1.,.88),fract(se*7.3));
+// lo que cambia de un palmo a otro: soles, humedades y manos de barniz, para que la baldosa no se repita a la vista
+if(ti<4||ti==7||ti==10){vec2 g=vU*(ti<4?vec2(1.5,1.9):vec2(1.7))+se*57.;float m1=vn(g)*.62+vn(g*3.1+9.)*.38,m2=vn(g*.6+31.);float f=ti==7||ti==10?.5:1.;alb*=mix(1.,.70+.60*m1,f);if(ti<2)alb=mix(alb,vec3(dot(alb,vec3(.34,.50,.16)))*vec3(1.05,1.,.92),smoothstep(.50,.90,m2)*.45);rug=clamp(rug+(m1-.5)*.22,.05,1.);}
+
 alb=mix(alb,alb*1.22+.012,smoothstep(.90,1.,ao)*(ti<3?.35:.1));alb*=mix(vec3(.62,.53,.47),vec3(1.),smoothstep(0.,.5,ao));
-bri=mix(.42,.0,smoothstep(.15,.95,rug))*(met>.5?2.2:1.);pul=mix(110.,9.,sqrt(clamp(rug,0.,1.)));if(ti==7)tra=.30;if(ti==8)bri=0.;
+bri=mix(.42,.0,smoothstep(.15,.95,rug))*(met>.5?2.2:1.);pul=mix(110.,9.,sqrt(clamp(rug,0.,1.)));if(met<.5)bri*=1.-.7*smoothstep(12.,45.,D);if(ti==7)tra=.30;if(ti==8)bri=0.;
 ${que.vela ? `if(dot(n,V)<0.)n=-n;if(ti==7){float x=vU.x*1.1/.61,f=abs(fract(x)-.5)*2.,lj=1.-smoothstep(6.,55.,D);float co=smoothstep(.90,.93,f),hi=smoothstep(.035,.0,abs(f-.905))+smoothstep(.02,.0,abs(f-.99));float pz=h21(vec2(floor(x),3.));alb*=(1.+(pz-.5)*.10)*mix(1.,.86,co*.8)*(1.-hi*.30*lj);tra*=mix(1.,.55,co);
+ {vec2 w=vU*1.1;float g1=vn(w*.42+3.)*.6+vn(w*1.3+8.)*.4,g2=vn(vec2(w.x*2.6,w.y*.32)+21.)*.6+vn(vec2(w.x*7.,w.y*.8)+5.)*.4,g3=vn(w*.23+41.);alb*=mix(vec3(1.),vec3(.86,.78,.66),smoothstep(.46,.80,g1)*.75);alb*=mix(vec3(1.),vec3(.80,.75,.68),smoothstep(.58,.88,g2)*.55);alb=mix(alb,alb*1.10,smoothstep(.5,.8,g3));alb*=mix(vec3(.80,.76,.66),vec3(1.),smoothstep(0.,1.3,w.y+(g1-.5)*1.2));}
  if(se<.98){float r=1e3;for(int i=0;i<3;i++)r=min(r,abs(se-.005-.96*(.172+.138*float(i))));float fa=1.-smoothstep(.010,.012,r);alb*=mix(1.,.88,fa);tra*=mix(1.,.5,fa);}}` : ''}if(lz){emi=mix(1.5,4.2,uNoche)*(.9+.1*sin(uT*9.+se*40.)*sin(uT*5.3));bri=0.;}` : ''}
 ${que.terreno ? `ao=vPe.w;{vec2 p=vPw.xz;float pa=1.-abs(n.y);vec3 g=texture(uTex,vec3(p*.24,9.)).rgb*2.,g2=texture(uTex,vec3(p*.031+.3,9.)).rgb*2.,a8=texture(uTex,vec3(p*.21,8.)).rgb*2.,g3=texture(uTex,vec3(p*.0071,9.)).rgb*2.;vec3 ab=abs(n);vec3 r1=texture(uTex,vec3(vPw.zy*.10,7.)).rgb*2.,r2=texture(uTex,vec3(vPw.xy*.10,7.)).rgb*2.;vec3 ro=mix(r1,r2,ab.z/(ab.x+ab.z+1e-3));float lej=smoothstep(30.,220.,D);vec3 gg=mix(g*mix(vec3(1.),g2,.55),g2*mix(vec3(1.),g3,.6),lej);vec3 mu=mix(gg,mix(a8,texture(uTex,vec3(p*.03,8.)).rgb*2.,lej),vPe.y);mu=mix(mu,ro,vPe.x);
  // empedrado de la plaza: losas a hiladas, cada una con su tono y su junta
@@ -93,6 +99,8 @@ ${que.isla ? `{vec2 p=vPw.xz;vec3 g=texture(uTex,vec3(p*.0065,9.)).rgb*2.,g2=tex
 ${que.planta ? 'ao=mix(.55,1.,smoothstep(-.6,.7,n.y));alb=pow(alb,vec3(.86))*vec3(1.42,1.50,1.0);tra=.45;' : ''}
 ${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,vec3(vMapUv*3.1,5.)).rgb*2.,'+(que.capa==='ojos'?'0.':que.capa?'.45':'.40')+'*uTrazo);\n#endif\nao=.92;tra=.05;' : ''}
 ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', barba: 'bri=mix(.16,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=22.;ao=mix(.50,1.,smoothstep(.06,.50,kq.r));tra=.10;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
+${que.moja && que.obra ? `// por fuera, el costado chorrea: hierro y tanino bajo cada herraje, y la franja de sal y verdín junto al agua
+if(ti<4&&abs(n.y)<.75&&abs(vLo.x)>.9){float c1=vn(vec2(vLo.z*5.3,vLo.y*.35+3.)),c2=vn(vec2(vLo.z*17.,vLo.y*.7)),ch=smoothstep(.56,.92,c1*.6+c2*.4+.10*vn(vLo.zy*vec2(41.,3.)));float fu=smoothstep(.2,.9,abs(n.x)+abs(n.z)*.6);alb*=mix(vec3(1.),vec3(.60,.50,.42),ch*.62*fu*smoothstep(3.4,1.2,vLo.y));float ola=vn(vLo.zz*vec2(1.3,.2))*.16+vn(vLo.zy*vec2(9.,5.))*.10,h=vLo.y-ola;alb=mix(alb,alb*vec3(.50,.58,.42),(1.-smoothstep(.02,.26,h))*.75*fu);alb=mix(alb,vec3(.55,.53,.48)*(.6+.4*c2),smoothstep(.20,.30,h)*(1.-smoothstep(.30,.52,h))*.26*fu*smoothstep(.3,.7,c2));}` : ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
 ${que.medio || ''}
 ${que.obra ? `vec3 c=luzPintada(alb,n,V,sol,ao,bri,pul,tra,vPw,uBajo)+alb*emi*vec3(1.25,.80,.42);
@@ -161,7 +169,7 @@ export async function cargarTrazos(r, rgb, rel, lado = 512, n = 12) {
 }
 // la obra del barco: dos series de doce capas. Color y hueco en una; relieve, rugosidad y pintura en la otra
 export async function cargarObra(r, c, n, m, k = 12) {
-  const lee = async b => { const i = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), q = document.createElement('canvas'); q.width = i.width; q.height = i.height; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height); };
+  const lee = async b => { if (Array.isArray(b)) { const l = []; for (const q of b) l.push(await lee(q)); const d = new Uint8ClampedArray(l.reduce((n, q) => n + q.data.length, 0)); let o = 0; for (const q of l) { d.set(q.data, o); o += q.data.length; } return { data: d, width: l[0].width }; } const i = await createImageBitmap(new Blob([b], { type: 'image/webp' }), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), q = document.createElement('canvas'); q.width = i.width; q.height = i.height; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(i, 0, 0); return x.getImageData(0, 0, i.width, i.height); };
   const A = await lee(c), B = await lee(n), C = await lee(m), l = A.width; for (let i = 0; i < A.data.length; i += 4) { A.data[i + 3] = C.data[i + 1]; B.data[i + 3] = C.data[i]; }
   [['uObC', A], ['uObN', B]].forEach(([u, q]) => { const t = new THREE.DataArrayTexture(new Uint8Array(q.data.buffer), l, l, k); t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, r.capabilities.getMaxAnisotropy()); t.needsUpdate = true; PU[u].value = t; });
 }
