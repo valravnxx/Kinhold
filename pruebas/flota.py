@@ -8,7 +8,7 @@ MAS="""window.F_=i=>MUN.flota[i];window.QUIEN=(i,k=0)=>F_(i).tr[k];
 window.SIGUE=(i,k,a,b,d,dy=1.1)=>{const t=QUIEN(i,k),p=K.co.gente.get(t.id);window.CAM=(P,O,up)=>{const g=p.v?.grupo;if(!g)return;g.localToWorld(O.set(0,dy,0));const G=g.rotation.y+(g.parent?.rotation?.y||0)+a;P.set(O.x+Math.sin(G)*Math.cos(b)*d,O.y+Math.sin(b)*d,O.z+Math.cos(G)*Math.cos(b)*d);up.set(0,1,0)};return t.marco+' '+t.nivel+' '+t.anim+' '+t.pz};
 window.HASTA=(t,f,m)=>{const T=t+m;while(t<T&&!f()){t+=.25;K.red.avanza(t)}return t};window.MIO=i=>{const n=F_(i),j=YO();if(j.cita)MUN.quitaCita(j);for(const q of MUN.flota)q.cuadrilla.delete(j.id);n.cuadrilla.add(j.id);j.nave=n.id;j.viajes=9;MUN.cambio(n);return n.id};0"""
 if __name__=='__main__':
-    q=[a for a in sys.argv[1:] if a!='movil']
+    q=[a for a in sys.argv[1:] if a!='movil'];OF=[int(a) for a in q if a.isdigit()]
     with sync_playwright() as p:
         b,g=abre(p,W,H,'entra&flota&todo&calidad='+('baja' if mo else 'media')+('&tactil' if mo else ''),mo);g.wait_for_function('K.PROPIOS.urca&&K.pueblo.todo',timeout=300000);t=[402.];e=g.evaluate;e(JS);e(MAS);e("document.querySelectorAll('.ui,#marca').forEach(e=>e.style.visibility='');0")
         def pasa(s,dt=.1):
@@ -47,12 +47,13 @@ if __name__=='__main__':
             espera("[...F_(1).fa.values()].some(q=>q.f==='halar'&&q.k>1)")
             foto('iza',.8);salta(t[0]+30);foto('mar')
         if 'oficio' in q:
-            for i in(0,1):
+            e("document.querySelector('#cobro').style.display='none';0")
+            for i in(OF or(0,1,3)):
                 e("window.CAM=null;MIO(%d);VE('f%d',F_(%d).F.ESPERA.x,F_(%d).F.ESPERA.z,.2,.35,7)"%(i,i,i,i))
                 for f in('halar','nudo'):
                     espera("[...F_(%d).fa.values()].some(q=>q.f==='%s'&&(q.k>1||q.n>1))"%(i,f),3000)
                     k=e("(q=>F_(%d).tr.findIndex(t=>t.id===q.quien))([...F_(%d).fa.values()].find(q=>q.f==='%s'))"%(i,i,f))
-                    for an in(.9,-1.1):pasa(.4,.05);e(f"SIGUE({i},{k},{an},.18,2.4,1.25)");foto(f'oficio{i}_{f}_{1 if an>0 else 2}',.3)
+                    for an in(.9,-1.1):pasa(.4,.05);e(f"SIGUE({i},{k},{an},.18,2.4,1.25)");foto(f'oficio{i}_{f}_{1 if an>0 else 2}',.3);print(e("([i,k])=>{const p=K.co.gente.get(QUIEN(i,k).id),O=p.v.oficio,g=p.v.grupo.parent,m=['i','d'].map(q=>{const M=O.M[q],c=g.worldToLocal(M.ag.clone().applyMatrix4(M.m.matrixWorld));return c.distanceTo(g.worldToLocal(M.T.clone())).toFixed(3)});return 'mano-cabo '+m+' firme '+O.firme+' puesto a '+p.lejosDe.toFixed(2)}",[i,k]),flush=True)
                     e("window.CAM=null;0")
         if quiere('garza'):e("window.CAM=null;for(const q of MUN.flota)q.cuadrilla.clear();YO().nave=null;MUN.cambio(F_(1));VE('p1',4.5,-1.5,2.7,.3,9)");salta(1010);foto('garza');espera('F_(1).tr.some(t=>t.marco==="p1")');e("VE('p1',-.3,24,.1,.2,12)");foto('garza2')
         print('errores',len(g.errores));b.close()
