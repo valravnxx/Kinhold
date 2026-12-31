@@ -12,9 +12,9 @@ def viste(g,a):
 if __name__=='__main__':
     with sync_playwright() as p:
         b,g=abre(p,W,H,'entra&calidad=media',mo);g.wait_for_function('K.co.yo||true');g.wait_for_timeout(300);espera(g,4);print('figura',g.evaluate('K.figura'));g.evaluate('K.vest.abre();0')
-        A=[[6,2,1,2,0,1,0,1,0,1,0],[2,0,0,1,2,2,1,1,1,0,0],[5,4,0,2,3,1,2,0,0,0,0],[8,6,0,1,1,1,3,1,2,1,1]]
+        A=[[6,2,1,2,0,1,0,1,0,1,0],[2,0,0,1,2,2,1,1,1,0,0],[5,4,0,2,3,1,2,0,0,0,0],[8,6,0,1,1,1,3,1,2,1,1],[4,2,0,6,1,4,0,1,1,0,0,0,35,100,100,100,0,100,100,100,5,2,1,0,1,1,1,1,1,0]]
         for i,a in enumerate(A):
             viste(g,a);g.evaluate("a=>{localStorage.setItem('k2-aspecto',JSON.stringify(a))}",a);espera(g,30);g.screenshot(path=f'capt/v_{n}{i}.jpg',type='jpeg',quality=88)
-        for h in ['Pelo','Pantalón','Calzado']:
-            g.evaluate("h=>{[...document.querySelectorAll('#vhuecos button')].find(b=>b.textContent===h).click()}",h);espera(g,60);g.screenshot(path=f'capt/v_{n}_{h[:3]}.jpg',type='jpeg',quality=88)
+        for h in ['Cabeza','Cuello','Camisa','Chaleco','Chaqueta','Pantalón','Pelo']:
+            g.evaluate("h=>{[...document.querySelectorAll('#vhuecos button')].find(b=>b.textContent===h).click()}",h);espera(g,60);g.screenshot(path=f'capt/v_{n}_{h[:5]}.jpg',type='jpeg',quality=88)
         print('errores',g.errores);b.close()
