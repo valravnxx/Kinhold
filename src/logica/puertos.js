@@ -8,10 +8,10 @@ export const alPuerto = (p, x, z) => { const a = x - p.x, b = z - p.z, c = Math.
 export const YM = 1.655, YP = 1.62;
 export const FONDEOS = [[52, 92], [74, 118], [52, 142], [98, 98], [92, 146], [70, 172]];   // donde esperan los barcos de quien está en el puerto
 export const CAMPANA = { x: -1.1, z: 33.4 }, LLEGADA = { x: .6, z: 5 };
-// lo de cada puerto para trabajar: el tablón, los montones de la carga, uno por atraque (en Aldaba, dentro del almacén), quien ayuda, dónde espera (colgado del
+// lo de cada puerto para trabajar: el tablón, los montones de la carga, uno por atraque (dentro del almacén), quien ayuda, dónde espera (colgado del
 // punto «en» de la ruta) y la ruta del montón a la punta del muelle
 const SITIOS = [{ tablon: { x: -4.4, z: -11.3, giro: .12 }, acopio: { x: -32.1, z: -12.1 }, acopios: [{ x: -32.1, z: -12.1, ante: [-32.9, -11.35] }, { x: -35.4, z: -12.1, ante: [-35.1, -11.05] }], ayudante: { nombre: 'Anselmo', x: -7.1, z: -10.3, giro: .5, en: 4 }, ruta: [[-32.9, -11.35], [-31.4, -9.8], [-28.4, -9.9], [-14, -10.2], [-6, -7], [.1, -1], [.1, 20], [.2, 42]] },
-  { tablon: { x: -3.4, z: -4.4, giro: .25 }, acopio: { x: 9.0, z: -5.6 }, acopios: [{ x: 9.0, z: -5.6, ante: [9.5, -4.4] }, { x: 6.6, z: -5.6, ante: [6.9, -4.45] }], ayudante: { nombre: 'Inés', x: -5.6, z: -3.6, giro: .7, en: 1 }, ruta: [[9.5, -4.4], [2, -2.9], [.1, -1], [.1, 20], [.2, 42]] }];
+  { tablon: { x: 4.6, z: -9.2, giro: -.14 }, acopio: { x: 25.42, z: -9.87 }, acopios: [{ x: 25.42, z: -9.87, ante: [26.42, -9.8] }, { x: 25.49, z: -12.27, ante: [26.59, -12.19] }], ayudante: { nombre: 'Inés', x: 7.4, z: -8.4, giro: -.5, en: 4 }, ruta: [[26.42, -9.8], [27.4, -8.6], [27.3, -5.6], [26.6, -3], [2, -3], [.1, -1], [.1, 20], [.2, 42]] }];
 SITIOS.forEach((s, i) => Object.assign(PUERTOS[i], s));
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
