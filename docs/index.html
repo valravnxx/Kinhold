@@ -1,27 +1,214 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kinhold 2.0: Mar abierto</title><meta name="description" content="Un juego de navegación en línea para el navegador. En desarrollo."><meta property="og:title" content="Kinhold 2.0: Mar abierto"><meta property="og:image" content="https://playkinhold.com/web/mar.jpg"><meta name="theme-color" content="#123247"><link rel="icon" href="icono.png">
-<style>
-@font-face{font-family:Fell;src:url(recursos/v1/fell.woff2) format("woff2");font-display:swap}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4ecd8;color:#152b3d;font:18px/1.55 "Trebuchet MS","Segoe UI",Roboto,sans-serif}img{display:block;width:100%}a{color:inherit}
-h1,h2{font-family:Fell,Georgia,serif;font-weight:400;letter-spacing:-.015em;text-wrap:balance;margin:0}
-header{position:relative;min-height:min(100svh,980px);display:grid;grid-template-columns:1.35fr 1fr;align-items:end;color:#fbf5e4;overflow:hidden;background:#14607f}header picture{position:absolute;inset:0}header img{height:100%;object-fit:cover;object-position:12% 50%}header picture:after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,#0c2a40e6,#0c2a4000 62%),linear-gradient(0deg,#0c2a4099,#0c2a4000 45%)}
-.t{position:relative;grid-column:2;padding:32px clamp(20px,4vw,64px) clamp(36px,8vh,88px) 0}h1{font-size:clamp(58px,8.2vw,128px);line-height:.86}h1 span{display:block;font-size:.46em;line-height:1.1;margin-top:.22em}.t p{max-width:30em;margin:20px 0 26px;text-wrap:pretty}
-.b{display:inline-flex;align-items:center;min-height:52px;padding:0 28px;border-radius:8px;background:#e9ad3f;color:#1c1405;font-weight:700;text-decoration:none}.b:hover{background:#f7c25c}a:focus-visible,button:focus-visible{outline:3px solid #e9ad3f;outline-offset:3px}.t small{display:block;margin-top:14px;font-size:15px;max-width:27em}
-#idioma{position:absolute;z-index:2;right:16px;top:14px;min-height:44px;min-width:44px;padding:0 14px;font:inherit;font-size:16px;color:#fbf5e4;background:#0c2a4099;border:1px solid #fbf5e466;border-radius:8px;cursor:pointer}
-main{max-width:1240px;margin:auto;padding:clamp(52px,9vw,110px) clamp(20px,4vw,40px)}h2{font-size:clamp(34px,4.6vw,58px);line-height:1.02}.f{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(20px,4vw,56px);align-items:center;margin-bottom:clamp(56px,9vw,112px)}.f:nth-child(even){grid-template-columns:1fr 1.6fr}.f:nth-child(even) img{order:2}.f img{height:auto;border:3px solid #152b3d;border-radius:4px}.f p{margin:14px 0 0;max-width:32em;text-wrap:pretty}
-footer{background:#152b3d;color:#f4ecd8;padding:40px clamp(20px,4vw,40px)}footer div{max-width:1160px;margin:auto;display:flex;flex-wrap:wrap;gap:12px 36px;align-items:center}footer a{display:inline-flex;min-height:44px;align-items:center}
-@media(max-width:800px){header{grid-template-columns:1fr}header img{object-position:50% 100%;transform:translateY(-17%)}header{background:#0c2a40}header picture:after{background:linear-gradient(0deg,#0c2a40 22%,#0c2a40b8 50%,#0c2a4000 72%)}.t{grid-column:1;padding:0 20px 32px}.t p{margin:14px 0 20px}.f,.f:nth-child(even){grid-template-columns:1fr}.f:nth-child(even) img{order:0}}
-</style></head><body>
-<header><picture><source media="(max-width:800px)" srcset="web/mar_movil.jpg"><img src="web/mar.jpg" alt="Un cúter navegando a toda vela" width="1920" height="1080"></picture><button id="idioma" lang="en">English</button>
-<div class="t"><h1>Kinhold 2.0<span data-t="sub">Mar abierto</span></h1><p data-t="que">Un juego de navegación en línea para el navegador, hacia 1710. Llevas un cúter de una isla a otra con tus amigos: uno gobierna, otro iza, otro baja a la bomba.</p><a class="b" href="jugar/demo/index.html" data-t="boton">Probar la primera demo</a><small data-t="aviso">Es una prueba temprana y, de momento, solo se entra con invitación. Va en ordenador y en móvil.</small></div></header>
-<main>
-<section class="f"><img src="web/temporal.jpg" alt="" width="1200" height="800" loading="lazy"><div><h2 data-t="a1">Un mar de verdad</h2><p data-t="a2">Calma, brisa o temporal. Las olas salen del viento, y cada uno ve la misma ola en el mismo momento.</p></div></section>
-<section class="f"><img src="web/cubierta.jpg" alt="" width="1200" height="800" loading="lazy"><div><h2 data-t="b1">El barco se anda</h2><p data-t="b2">Suelta las amarras, iza la mayor, haz el nudo y coge la caña. Cada faena la hace una persona y las demás la ven.</p></div></section>
-<section class="f"><img src="web/abajo.jpg" alt="" width="1200" height="800" loading="lazy"><div><h2 data-t="c1">Y tiene interior</h2><p data-t="c2">Por la escala se baja a la bodega a estibar los barriles o a achicar, sin pantallas de carga y sin que el barco deje de navegar.</p></div></section>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kinhold 2.0: Mar abierto. Beta cerrada</title>
+<meta name="description" content="Un juego de navegación en línea, hacia 1710, que se juega en el navegador. En beta cerrada: pide tu invitación.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Kinhold 2.0: Mar abierto">
+<meta property="og:description" content="Un juego de navegación en línea para el navegador. En beta cerrada: pide tu invitación.">
+<meta property="og:url" content="https://playkinhold.com/">
+<meta property="og:image" content="https://playkinhold.com/portada/compartir.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b2238">
+<link rel="canonical" href="https://playkinhold.com/">
+<link rel="icon" href="icono.png">
+<link rel="preload" href="portada/fell.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portada/portada.css">
+</head>
+<body data-hora="dia">
+<a class="salto" href="#beta" data-t="salto">Ir a la solicitud de acceso</a>
+
+<header class="barra">
+  <a class="marca" href="#arriba">Kinhold <b>2.0</b></a>
+  <span class="cerrada" data-t="cerrada">Beta cerrada</span>
+  <nav aria-label="Secciones" data-ta="secciones">
+    <a href="#viaje" data-t="n1">El viaje</a>
+    <a href="#barcos" data-t="n2">Los barcos</a>
+    <a href="#pueblo" data-t="n3">El pueblo</a>
+    <a href="#estado" data-t="n4">Qué hay ya</a>
+  </nav>
+  <button id="idioma" type="button" lang="en">English</button>
+  <a class="boton" href="#beta" data-t="pedir">Pedir acceso</a>
+</header>
+
+<main id="arriba">
+
+<section class="portada" aria-label="Kinhold 2.0">
+  <div class="escena" id="escena">
+    <div class="capa" data-de="alba"></div>
+    <div class="capa" data-de="dia"></div>
+    <div class="capa" data-de="tarde"></div>
+    <div class="capa" data-de="noche"></div>
+  </div>
+  <div class="titulo">
+    <h1>Kinhold <b>2.0</b><span data-t="sub">Mar abierto</span></h1>
+    <p class="que" data-t="que">Un juego de navegación en línea, hacia 1710, que se juega en el navegador. Embarca, haz tu faena y cobra al llegar a puerto.</p>
+    <div class="acceso">
+      <p><strong data-t="cerrada2">Estamos en beta cerrada.</strong> <span data-t="soloinv">Solo se entra con invitación.</span></p>
+      <a class="boton grande" href="#beta" data-t="pedir2">Pedir acceso a la beta</a>
+      <a class="tengo" href="jugar/demo/index.html" data-t="tengo">Ya tengo invitación</a>
+    </div>
+  </div>
+  <div class="horas">
+    <fieldset id="horas">
+      <legend data-t="legenda">Cambia la hora</legend>
+      <label><input type="radio" name="hora" value="alba"><span data-t="alba">Alba</span></label>
+      <label><input type="radio" name="hora" value="dia" checked><span data-t="dia">Día</span></label>
+      <label><input type="radio" name="hora" value="tarde"><span data-t="tarde">Tarde</span></label>
+      <label><input type="radio" name="hora" value="noche"><span data-t="noche">Noche</span></label>
+    </fieldset>
+    <button type="button" id="pausa" hidden data-t="parar">Parar el vídeo</button>
+  </div>
+</section>
+
+<section class="idea">
+  <h2 data-t="i1">El barco navega de verdad, y tú vas andando por la cubierta.</h2>
+  <p data-t="i2">De la cubierta se baja a la bodega por la escala, sin pantallas de carga y sin que el barco deje de moverse. Las velas que ves a lo lejos son barcos que van a alguna parte, y todos los que estáis en la mar veis la misma ola en el mismo momento.</p>
+</section>
+<img class="temporal" src="portada/temporal.webp" alt="La balandra cruzando un temporal" data-taa="at" width="1920" height="1000" loading="lazy">
+
+<section class="viaje" id="viaje">
+  <div class="cabeza"><h2 data-t="v0">Un viaje, de muelle a muelle</h2></div>
+  <div class="ruta">
+    <div class="vista" aria-hidden="true">
+      <img src="portada/v1.webp" alt="" width="1600" height="1200" data-paso="1" class="ve">
+      <img src="portada/v2.webp" alt="" width="1600" height="1200" data-paso="2" loading="lazy">
+      <img src="portada/v3.webp" alt="" width="1600" height="1200" data-paso="3" loading="lazy">
+      <img src="portada/v4.webp" alt="" width="1600" height="1200" data-paso="4" loading="lazy">
+      <img src="portada/v5.webp" alt="" width="1600" height="1200" data-paso="5" loading="lazy">
+    </div>
+    <ol class="pasos">
+      <li data-paso="1"><img src="portada/v1.webp" alt="El tablón de encargos, delante de la capitanía" data-taa="av1" width="1600" height="1200" loading="lazy">
+        <h3 data-t="p1">Te apuntas en el tablón</h3>
+        <p data-t="p1b">En cada muelle hay un tablón con las salidas. Zarpa un barco cada diez minutos, haya gente o no: eliges uno, te apuntas y esperas a que amarre.</p></li>
+      <li data-paso="2"><img src="portada/v2.webp" alt="Un estibador lleva la carga por el muelle" data-taa="av2" width="1600" height="1200" loading="lazy">
+        <h3 data-t="p2">Embarcas la carga</h3>
+        <p data-t="p2b">Barriles, cajas, sacos y fardos van del almacén a la bodega, uno a uno y en brazos. La primera vez, Anselmo te enseña el camino y carga con la mitad.</p></li>
+      <li data-paso="3"><img src="portada/v3.webp" alt="Una marinera tira del cabo para izar la vela" data-taa="av3" width="1600" height="1200" loading="lazy">
+        <h3 data-t="p3">Izas la vela y haces el nudo</h3>
+        <p data-t="p3b">Tú decides cuántas vueltas le das al cabo. Una aguanta la calma; en un temporal hacen falta tres, y si te quedas corto la vela se viene abajo.</p></li>
+      <li data-paso="4"><img src="portada/v4.webp" alt="La cubierta en alta mar, vista desde la popa" data-taa="av4" width="1600" height="1200" loading="lazy">
+        <h3 data-t="p4">Cruzas</h3>
+        <p data-t="p4b">Uno a la caña, otro a la bomba y otro mirando que la carga no se suelte. Si vais pocos, la tripulación del barco hace lo que falte.</p></li>
+      <li data-paso="5"><img src="portada/v5.webp" alt="El barco amarrado al llegar a puerto, de noche" data-taa="av5" width="1600" height="1200" loading="lazy">
+        <h3 data-t="p5">Lanzas el cabo, descargas y cobras</h3>
+        <p data-t="p5b">Cada tarea tiene su paga en reales, y la cobra quien la hizo. Luego vuelves al tablón, o te los juegas en la taberna.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="barcos" id="barcos">
+  <div class="cabeza"><h2 data-t="b0">Cuatro barcos, cuatro tripulaciones</h2>
+  <p data-t="b01">Vistos desde la misma distancia. En la beta navegas en los cuatro, y cada uno tiene su patrón.</p></div>
+  <ul class="flota" tabindex="0" aria-label="Los barcos" data-ta="flota">
+    <li style="--a:860"><img src="portada/b_cuter.webp" alt="El cúter, de un palo, navegando a toda vela" data-taa="ab1" width="860" height="1100" loading="lazy"><h3 data-t="b1">El cúter</h3><p data-t="b1b">Un palo y seis bultos como mucho. Es La Golondrina, y la lleva Mateo.</p></li>
+    <li style="--a:960"><img src="portada/b_balandra.webp" alt="La balandra, de un palo y más casco" data-taa="ab2" width="960" height="1100" loading="lazy"><h3 data-t="b2">La balandra</h3><p data-t="b2b">Seis cañones por ahora mudos, rancho y cámara bajo cubierta. La Santa Inés la manda Doña Brígida.</p></li>
+    <li style="--a:1300"><img src="portada/b_urca.webp" alt="La urca, de tres palos" data-taa="ab3" width="1300" height="1100" loading="lazy"><h3 data-t="b3">La urca</h3><p data-t="b3b">Tres palos y la bodega más grande: ocho bultos en dos pisos, cocina y cabrestante. Es La Tramontana, con Efraín.</p></li>
+    <li style="--a:1300"><img src="portada/b_bergantin.webp" alt="El bergantín, de dos palos" data-taa="ab4" width="1300" height="1100" loading="lazy"><h3 data-t="b4">El bergantín</h3><p data-t="b4b">Dos palos y ocho bultos. Es El Cormorán, con Tadeo: se trepa por los obenques y se aferra la vela mayor subido a la verga.</p></li>
+  </ul>
+  <div class="mover"><button type="button" id="atras" data-t="mv1">Anteriores</button><button type="button" id="adelante" data-t="mv2">Siguientes</button></div>
+</section>
+
+<section class="pueblo" id="pueblo">
+  <img class="ancha" src="portada/pueblo.webp" alt="Puerto Aldaba visto desde el agua, al caer la tarde" data-taa="ap1" width="1920" height="1200" loading="lazy">
+  <div class="texto">
+    <h2 data-t="u1">Puerto Aldaba</h2>
+    <p data-t="u2">Un pueblo de pescadores con dieciocho edificios, y en todos se entra andando: cruzas la puerta y el tejado se aparta para dejarte ver la sala. Los vecinos tienen su rutina, y es la misma para todos los que estáis allí.</p>
+  </div>
+  <div class="salas">
+    <figure><img src="portada/taberna.webp" alt="La taberna por dentro, de noche" data-taa="ap2" width="1920" height="1200" loading="lazy"><figcaption data-t="u3">La taberna, de noche</figcaption></figure>
+    <figure><img src="portada/plaza.webp" alt="La plaza del muelle, al caer la tarde" data-taa="ap3" width="1920" height="1200" loading="lazy"><figcaption data-t="u4">La plaza, al caer la tarde</figcaption></figure>
+  </div>
+</section>
+
+<section class="estado" id="estado">
+  <h2 data-t="e0">Qué hay ya y qué falta</h2>
+  <p class="entra" data-t="e01">Es una beta: vas a encontrar fallos, tirones y cosas a medio hacer. Lo que cuentes sirve para arreglarlas.</p>
+  <div class="dos">
+    <div><h3 data-t="e1">Ya se puede</h3>
+      <ul>
+        <li data-t="s1">Viajar entre Puerto Aldaba y Cala Garza, con otra gente o por tu cuenta</li>
+        <li data-t="s2">Trabajar a bordo: carga, cabos, nudos, caña, bomba y ancla</li>
+        <li data-t="s8">Trepar a la cofa de cualquiera de los barcos y mirar desde arriba</li>
+        <li data-t="s3">Recorrer Puerto Aldaba, con sus casas, su taberna y su almacén</li>
+        <li data-t="s4">Hacerte tu marinero o tu marinera: cuerpo, piel, pelo y barba</li>
+        <li data-t="s7">Jugarte los reales a los dados en la taberna, con la gente de allí o con otro jugador</li>
+        <li data-t="s5">Navegar con calma, con brisa o con temporal</li>
+        <li data-t="s6">Jugar en ordenador o en móvil, en español o en inglés</li>
+      </ul></div>
+    <div><h3 data-t="e2">Todavía no</h3>
+      <ul>
+        <li data-t="f1">Tener barco propio</li>
+        <li data-t="f2">El combate, que será en directo y con gente cargando los cañones</li>
+        <li data-t="f3">La piratería y quien la persiga</li>
+        <li data-t="f4">Comprar con lo que ganas: de momento los reales solo sirven para jugártelos</li>
+        <li data-t="f6">Más ropa: se empieza con la raída</li>
+        <li data-t="f5">El resto del mapa: un Caribe inventado, con más pueblos e islas donde asentarse</li>
+      </ul></div>
+  </div>
+</section>
+
+<section class="beta" id="beta">
+  <div class="fondo" aria-hidden="true"></div>
+  <div class="hoja">
+    <div class="intro">
+      <h2 data-t="q0">Pide sitio a bordo</h2>
+      <p data-t="q1">La beta es cerrada: solo se entra con invitación. Déjanos tus datos y, si hay plaza, te la mandamos por correo.</p>
+      <p data-t="q2">Las invitaciones se envían a mano, así que no hay una fecha fija.</p>
+      <p><a href="jugar/demo/index.html" data-t="q3">Ya tengo invitación: entrar a jugar</a></p>
+    </div>
+    <form id="solicitud" novalidate>
+      <div class="campo"><label for="nombre" data-t="c1">Nombre o apodo</label>
+        <input id="nombre" name="nombre" type="text" maxlength="40" autocomplete="nickname" required aria-describedby="m-nombre"><p class="mal" id="m-nombre" hidden></p></div>
+      <div class="campo"><label for="correo" data-t="c2">Correo</label>
+        <input id="correo" name="correo" type="email" maxlength="120" autocomplete="email" inputmode="email" required aria-describedby="m-correo"><p class="mal" id="m-correo" hidden></p></div>
+      <fieldset class="campo" id="c-donde" aria-describedby="m-donde"><legend data-t="c3">¿Dónde vas a jugar?</legend><div class="ops">
+        <label><input type="radio" name="donde" value="ordenador"><span data-t="c3a">Ordenador</span></label>
+        <label><input type="radio" name="donde" value="movil"><span data-t="c3b">Móvil</span></label>
+        <label><input type="radio" name="donde" value="ambos"><span data-t="c3c">Los dos</span></label></div><p class="mal" id="m-donde" hidden></p></fieldset>
+      <fieldset class="campo" id="c-con" aria-describedby="m-con"><legend data-t="c4">¿Con quién?</legend><div class="ops">
+        <label><input type="radio" name="con" value="solo"><span data-t="c4a">Por mi cuenta</span></label>
+        <label><input type="radio" name="con" value="acompanado"><span data-t="c4b">Con alguien</span></label></div><p class="mal" id="m-con" hidden></p></fieldset>
+      <div class="campo"><label for="nota" data-t="c5">Algo que quieras contarnos (opcional)</label>
+        <textarea id="nota" name="nota" rows="3" maxlength="500"></textarea></div>
+      <div class="trampa" aria-hidden="true"><label>Web <input name="web" type="text" tabindex="-1" autocomplete="off"></label></div>
+      <div class="campo"><label class="casilla"><input type="checkbox" id="acepta" name="acepta" aria-describedby="m-acepta"><span><span data-t="c6">Acepto que se guarden estos datos para gestionar la beta.</span> <a href="privacidad.html" data-t="c7">Qué se guarda y cómo se borra</a></span></label><p class="mal" id="m-acepta" hidden></p></div>
+      <button class="boton grande" type="submit" id="enviar" data-t="pedir2">Pedir acceso a la beta</button>
+      <p class="aviso" id="aviso" role="alert"></p>
+    </form>
+    <div class="hecho" id="cerrado" hidden>
+      <h3 data-t="z1">El formulario todavía no está abierto</h3>
+      <p data-t="z2">Mientras tanto, pide tu sitio en el Discord del juego.</p>
+      <p><a class="boton grande" href="https://discord.gg/frKTaM5NNY" data-t="z3">Pedirlo en el Discord</a></p>
+    </div>
+    <div class="hecho" id="hecho" tabindex="-1" hidden>
+      <h3 data-t="h1">Solicitud enviada</h3>
+      <p id="hecho-t"></p>
+      <p><a href="https://discord.gg/frKTaM5NNY" data-t="h2">Entrar en el Discord mientras tanto</a></p>
+    </div>
+  </div>
+</section>
+
+<section class="dudas" id="dudas">
+  <h2 data-t="d0">Dudas</h2>
+  <div>
+    <details><summary data-t="d1">¿Qué necesito para jugar?</summary><p data-t="d1b">Un navegador al día, en ordenador o en móvil. No se instala nada.</p></details>
+    <details><summary data-t="d2">¿Se puede jugar solo?</summary><p data-t="d2b">Sí. Los barcos llevan su propia tripulación, que hace lo que tú no hagas.</p></details>
+    <details><summary data-t="d3">¿Cuesta algo entrar en la beta?</summary><p data-t="d3b">No.</p></details>
+    <details><summary data-t="d4">¿Quién lo hace?</summary><p data-t="d4b">Valravn X Games: valravnx, un creador independiente, que diseña y dirige el juego asistido por IA.</p></details>
+    <details><summary data-t="d5">¿Y el Kinhold medieval?</summary><p data-t="d5b">Está archivado. Kinhold 2.0 es un juego nuevo, con otra época y otro mundo.</p></details>
+  </div>
+</section>
 </main>
-<footer><div><span>Valravn X Games</span><a href="https://discord.gg/frKTaM5NNY">Discord</a><a href="https://github.com/valravnxx/Kinhold/tree/archivo/kinhold-1" data-t="viejo">Kinhold 1, archivado</a></div></footer>
-<script>
-const EN={sub:"Open sea",que:"An online sailing game for the browser, set around 1710. Take a cutter from one island to the next with your friends: one steers, one hoists the sail, one mans the pump.",boton:"Try the first demo",aviso:"This is an early test and, for now, by invitation only. It runs on computers and phones, in English and Spanish.",a1:"A living sea",a2:"Calm, breeze or storm. The waves come from the wind, and everyone sees the same wave at the same moment.",b1:"Walk the ship",b2:"Cast off, hoist the mainsail, tie the knot and take the tiller. One person does each job, and everyone else sees it happen.",c1:"Go below",c2:"Take the ladder down to the hold to stow barrels or pump out water, with no loading screens, while the ship sails on.",viejo:"Kinhold 1, archived"},E=[...document.querySelectorAll("[data-t]")],ES=Object.fromEntries(E.map(e=>[e.dataset.t,e.textContent])),b=document.querySelector("#idioma");
-function pon(l){const T=l==="en"?EN:ES;E.forEach(e=>e.textContent=T[e.dataset.t]);document.documentElement.lang=l;b.textContent=l==="en"?"Español":"English";b.lang=l==="en"?"es":"en";try{localStorage.setItem("idioma",l)}catch{}}
-let l;try{l=localStorage.getItem("idioma")}catch{}pon(l==="en"||l==="es"?l:/^(es|ca|gl|eu)/.test(navigator.language)?"es":"en");b.onclick=()=>pon(document.documentElement.lang==="en"?"es":"en");
-</script></body></html>
+
+<footer>
+  <p><span>© 2026 Valravn X Games.</span> <span data-t="der">Todos los derechos reservados.</span></p>
+  <p data-t="capt">Todas las imágenes están sacadas del juego.</p>
+  <nav aria-label="Pie" data-ta="pie"><a href="https://discord.gg/frKTaM5NNY">Discord</a><a href="privacidad.html" data-t="priv">Privacidad</a></nav>
+</footer>
+<script src="portada/portada.js"></script>
+</body>
+</html>
