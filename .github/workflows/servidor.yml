@@ -23,6 +23,6 @@ jobs:
         if: always()
         run: export CODIGO="$(grep -v "^cifrado:" pedido.txt 2>/dev/null || true)"; for i in $(seq 40); do node herramientas/comprobar_servidor.mjs && exit 0; sleep 15; done; exit 1
       - name: El código corto
-        run: node herramientas/codigo_corto.mjs
+        run: for i in $(seq 25); do node herramientas/codigo_corto.mjs && exit 0; sleep 10; done; exit 1   # el servidor tarda hasta 5 min en ponerse al día
       - if: always()
         run: git push -q origin --delete "${{ github.ref_name }}" || true
