@@ -4,23 +4,23 @@
 import { PUERTOS, bocaDe } from './puertos.js';
 export const PLAZAS = 4, OFERTAS = 5, REPONE = 45;
 // reales por cada vez que se hace la tarea
-export const PAGA = { carga: 9, trinca: 10, amarra: 6, mayor: 12, cana: 12, bomba: 10, cabo: 10, descarga: 8 };
+export const PAGA = { carga: 9, trinca: 10, amarra: 6, mayor: 12, cana: 12, bomba: 10, cabo: 10, descarga: 8, carreta: 16, aparejo: 11 };
 // cada tipo: lo que se cobra por embarcar y cuántas veces se paga cada tarea
 export const TIPOS = {
   carga: { base: 26, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 } },
   mano: { base: 34, tareas: { trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1 }, barriles: true },
   balandra: { base: 46, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 }, nave: 'balandra' },
-  urca: { base: 58, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 }, nave: 'urca' },
-  bergantin: { base: 52, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1 }, nave: 'bergantin' },
+  urca: { base: 58, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 2 }, nave: 'urca' },
+  bergantin: { base: 52, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 2 }, nave: 'bergantin' },
   agua: { base: 38, tareas: { amarra: 1, mayor: 1, bomba: 3, cabo: 1 }, fuga: true } };
 // lo que se manda desde cada puerto y en qué va: b barril, c caja, s saco, f fardo. De cuatro a ocho bultos, según el viaje
 export const CLASES = ['barril', 'caja', 'saco', 'fardo'], MERCANCIAS = [[['Harina y vino', 'bbss'], ['Herramienta y brea', 'cbcbc'], ['Velas y jabón', 'ccsc']], [['Azúcar y ron', 'sbsb'], ['Tabaco y miel', 'fbffb'], ['Pescado en salazón y lana', 'bfbf']]];
 // la balandra lleva más
 export const MAYORES = [[['Paño, vino y clavos', 'ffbfbc'], ['Aceite, harina y loza', 'bsbscs']], [['Azúcar, ron y cacao', 'sbssbs'], ['Tabaco, sal y cueros', 'fbfsff']]];
-// y la urca, el doble que un cúter
-export const DOBLES = [[['Madera, vino y herramienta', 'cbcbcbcf'], ['Aceite, trigo y velamen', 'ssbbfsbf']], [['Azúcar, melaza y algodón', 'sbfbsfsb'], ['Cacao, ron y palo de tinte', 'csbbcsbc']]], CARGAS = { cuter: MERCANCIAS, balandra: MAYORES, urca: DOBLES, bergantin: DOBLES };
+// y los grandes, además de seis bultos, dos piezas que no se pueden llevar a mano: van en la carreta y las iza el barco (pesada.js)
+export const DOBLES = [[['Vino, madera y herramienta', 'cbcbcf', ['pipa', 'pipa']], ['Lana, aceite y velamen', 'ssbfsb', ['bala', 'pipa']]], [['Azúcar, melaza y algodón', 'sbfbsf', ['cajon', 'bala']], ['Cacao, ron y loza', 'csbbcs', ['pipa', 'loza']]]], CARGAS = { cuter: MERCANCIAS, balandra: MAYORES, urca: DOBLES, bergantin: DOBLES };
 // ---- la carga de un viaje. l: dónde está cada bulto, por orden de llegada (el último es el de arriba); lo que no está en ninguna lista va en brazos o suelto
-export const nuevoEncargo = (de, a, que, p, donde = 'muelle') => { const e = { de, a, que, p, n: p.length, l: { muelle: [], bodega: [], entregados: [] }, muelle: 0, bodega: 0, entregados: 0, ya: '' }; for (let i = 0; i < p.length; i++) mete(e, donde, i); return e; };
+export const nuevoEncargo = (de, a, que, p, donde = 'muelle', pes = null) => { const e = { de, a, que, p, ...(pes ? { pes: { t: pes.map(k => ['pipa', 'cajon', 'bala', 'loza'].indexOf(k)), e: (donde === 'muelle' ? 'a' : 'b').repeat(pes.length), g: pes.map(() => 0) } } : {}), n: p.length, l: { muelle: [], bodega: [], entregados: [] }, muelle: 0, bodega: 0, entregados: 0, ya: '' }; for (let i = 0; i < p.length; i++) mete(e, donde, i); return e; };
 export function mete(e, d, i) { e.l[d].push(i); e[d] = e.l[d].length; }
 export function saca(e, d) { if (!e.l[d].length) return null; const i = e.l[d].pop(); e[d] = e.l[d].length; return i; }
 export const claseDe = (e, i) => 'bcsf'.indexOf(e.p[i]), encima = (e, d) => claseDe(e, e.l[d].at(-1));
@@ -33,7 +33,7 @@ export const total = t => t.base + Object.entries(t.tareas).reduce((s, [k, n]) =
 export class Tablon {
   constructor() { this.l = PUERTOS.map(() => []); this.sig = 1; this.espera = PUERTOS.map(() => -1); this.vuelta = PUERTOS.map(() => 0); PUERTOS.forEach((_, p) => { while (this.l[p].length < OFERTAS) this.pone(p, []); }); }
   // siempre hay uno de cada tipo; el que falta es el que sale
-  pone(p, usados) { const tipo = Object.keys(TIPOS).filter(k => k !== 'bergantin').find(k => !this.l[p].some(o => o.tipo === k)) || 'carga', T = TIPOS[tipo], i = this.sig++, no = new Set([...usados, ...this.l.flat().map(o => o.barco)]), M = CARGAS[T.nave || 'cuter'][p], [que, bultos] = tipo === 'agua' ? [null, null] : M[(this.vuelta[p]++) % M.length], mitad = bultos ? Math.ceil(bultos.length / 2) : 0; let b = (i * 7) % BARCOS.length; for (let k = 0; k < BARCOS.length && no.has(BARCOS[b]); k++) b = (b + 1) % BARCOS.length; this.l[p].push({ id: 't' + i, tipo, nave: T.nave || 'cuter', que, bultos, barco: BARCOS[b], de: p, a: (p + 1) % PUERTOS.length, base: T.base, tareas: Object.fromEntries(Object.entries(T.tareas).map(([k, n]) => [k, k === 'carga' || k === 'descarga' ? mitad : n])) }); }
+  pone(p, usados) { const tipo = Object.keys(TIPOS).filter(k => k !== 'bergantin').find(k => !this.l[p].some(o => o.tipo === k)) || 'carga', T = TIPOS[tipo], i = this.sig++, no = new Set([...usados, ...this.l.flat().map(o => o.barco)]), M = CARGAS[T.nave || 'cuter'][p], [que, bultos, pes] = tipo === 'agua' ? [null, null] : M[(this.vuelta[p]++) % M.length], mitad = bultos ? Math.ceil(bultos.length / 2) : 0; let b = (i * 7) % BARCOS.length; for (let k = 0; k < BARCOS.length && no.has(BARCOS[b]); k++) b = (b + 1) % BARCOS.length; this.l[p].push({ id: 't' + i, tipo, nave: T.nave || 'cuter', que, bultos, barco: BARCOS[b], de: p, a: (p + 1) % PUERTOS.length, base: T.base, tareas: Object.fromEntries(Object.entries(T.tareas).filter(([k]) => !pes || (k !== 'carreta' && k !== 'aparejo')).map(([k, n]) => [k, k === 'carga' || k === 'descarga' ? mitad : n])) }); }
   quita(id, hora) { for (let p = 0; p < this.l.length; p++) { const k = this.l[p].findIndex(o => o.id === id); if (k < 0) continue; if (this.espera[p] < 0) this.espera[p] = hora + REPONE; return this.l[p].splice(k, 1)[0]; } return null; }
   // un trabajo dejado antes de salir deja su sitio a otro igual
   vuelve(p, usados) { if (this.l[p].length < OFERTAS) this.pone(p, usados); if (this.l[p].length >= OFERTAS) this.espera[p] = -1; }

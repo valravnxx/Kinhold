@@ -16,12 +16,12 @@ SITIOS.forEach((s, i) => Object.assign(PUERTOS[i], s));
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
 const plano = p => p.z > -2 ? YM : p.z > -7.5 ? YP + .015 : YP; export const sueloTierra = (p, P) => { if (!P?.pueblo) return plano(p); const h = P.pueblo.piso(p.x, p.z, (p.y ?? YM + .03) - YM); return h < -90 ? YM : YM + h; };
-export function andaTierra(P, p, dx, dz) {
-  if (P.pueblo) { const q = P.pueblo.andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
+export function andaTierra(P, p, dx, dz, carro) {   // carro: sin atravesar la carreta de bueyes
+  if (P.pueblo) { const q = P.pueblo.andaPueblo({ x: p.x, z: p.z, y: (p.y ?? YM + .03) - YM }, dx, dz, carro && P.carro ? [...P.circ, ...P.carro] : P.circ); return { x: q.x, z: q.z, y: q.y + YM }; }
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let x = p.x, z = p.z;
   for (let k = 0; k < n; k++) { x += dx / n; z += dz / n;
     for (const [a, b, ry, w, d] of P.cajas) { const c = Math.cos(ry), s = Math.sin(ry), u = c * (x - a) - s * (z - b), v = s * (x - a) + c * (z - b), W = w + R, D2 = d + R; if (Math.abs(u) < W && Math.abs(v) < D2) { const e = W - Math.abs(u), f = D2 - Math.abs(v); let q = u, t = v; if (e < f) q = Math.sign(u) * W; else t = Math.sign(v) * D2; x = a + c * q + s * t; z = b - s * q + c * t; } }
-    for (const [a, b, r] of P.circ) { const u = x - a, v = z - b, q = Math.hypot(u, v), m = r + R; if (q < m) { const k2 = q > 1e-4 ? m / q : 0; x = a + (q > 1e-4 ? u * k2 : m); z = b + v * k2; } }
+    for (const [a, b, r] of carro && P.carro ? [...P.circ, ...P.carro] : P.circ) { const u = x - a, v = z - b, q = Math.hypot(u, v), m = r + R; if (q < m) { const k2 = q > 1e-4 ? m / q : 0; x = a + (q > 1e-4 ? u * k2 : m); z = b + v * k2; } }
     // el muelle y la plaza
     if (z > -1.75) x = Math.max(-2.12, Math.min(2.12, x)); z = Math.min(69.4, z); if (z <= -1.75) { x = Math.max(-55, Math.min(55, x)); z = Math.max(-33, z); if (Math.abs(x) > 2.12) z = Math.min(z, -1.85); } }
   return { x, z, y: plano({ x, z }) };
