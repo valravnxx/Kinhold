@@ -5,7 +5,7 @@ import { afina, ponCara, caraFina } from './cara.js';
 import * as THREE from 'three'; import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js'; import { pinta } from './pintura.js'; import { vida } from './vida.js'; import { quijada } from './quijada.js'; import { caida } from './pelo.js'; import { tonos } from './piel.js'; import { crearOficio } from './oficio.js'; import { crearInercia } from './inercia.js'; import { crearPies, SALE } from './pies.js';  import { puestas, sueltas, PEINADOS, BARBAS, SOMBRA, BARBA, PIEL, CARA, CARAS, COLOR_PELO, LAZOS, deCasa, cuerpoDe, deSerie } from '../logica/aspecto.js'; import { cuerpo, pielBlanda } from './cuerpo.js'; import { aplasta, agranda, holgura, ata, embozada } from './sombrero.js'; import { vuelo } from './vuelo.js'; import { ampliada } from './giro.js';
 const AGARRE_ = [0, 10.15, 2.76], PASOS = new Set(['andar', 'correr', 'cargado_andar']), v = Array.from({ length: 8 }, () => new THREE.Vector3()), q = Array.from({ length: 4 }, () => new THREE.Quaternion());
 // los movimientos que no van de pie por el suelo: ahí los pies van por su cuenta
-const SUELTOS = /^(trepar|flotar|nadar|bracear|caer|saltar|aire|aterrizar|salto_corriendo|sentarse|sentado|levantarse|arrodillado|recoger|tendido|derriba_c|alza|alza_e|ayuda|ayuda_e|d_.*)$/;
+const SUELTOS = /^(trepar|flotar|nadar|bracear|caer|saltar|aire|aterrizar|salto_corriendo|sentarse|sentado|levantarse|arrodillado|agachado|clava_bajo|recoger|tendido|derriba_c|alza|alza_e|ayuda|ayuda_e|d_.*)$/;
 // los trabajos que llevan también los pies a su manera
 const DE_PIES = new Set(['presas', 'friega']);
 // posturas que se quedan: con qué movimiento se entra en cada una y con cuál se sale
