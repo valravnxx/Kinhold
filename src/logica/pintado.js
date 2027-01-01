@@ -5,7 +5,7 @@ export const ZONAS = ['costado', 'franja', 'amura', 'dentro', 'portas', 'popa', 
 // cuántos botes lleva cada parte en un cúter
 export const BOTES = { costado: 6, franja: 2, amura: 4, dentro: 4, portas: 1, popa: 1, regala: 2 };
 // los que había hacia 1710: su nombre, lo que cuesta el bote y el color. Los de tierra y de hollín, baratos; los que vienen de lejos o se hacen con veneno, caros
-export const PIGMENTOS = { almagre: ['Almagre', 12, '#8a3322'], ocre: ['Ocre', 12, '#b98332'], sombra: ['Tierra de sombra', 12, '#5b4130'], humo: ['Negro de humo', 14, '#232326'], tverde: ['Tierra verde', 18, '#56703f'], albayalde: ['Blanco de plomo', 24, '#d9d3c0'], anil: ['Añil', 34, '#333f58'], cardenillo: ['Cardenillo', 42, '#2f7464'], bermellon: ['Bermellón', 55, '#b5331f'], prusia: ['Azul de Prusia', 80, '#12448c'] };
+export const PIGMENTOS = { almagre: ['Almagre', 12, '#8a3322'], ocre: ['Ocre', 12, '#b98332'], sombra: ['Tierra de sombra', 12, '#5b4130'], humo: ['Negro de humo', 14, '#232326'], tverde: ['Tierra verde', 18, '#56703f'], albayalde: ['Blanco de plomo', 24, '#d9d3c0'], anil: ['Añil', 34, '#333f58'], cardenillo: ['Cardenillo', 42, '#2f7464'], bermellon: ['Bermellón', 55, '#b5331f'], prusia: ['Azul de Prusia', 80, '#104873'] };
 // con blanco, tal cual o con negro
 export const MEZCLAS = ['clara', 'pura', 'oscura'], DECAPA = 4;   // DECAPA: por bote, dejar la madera como estaba
 // al negro no se le echa más negro, ni al blanco más blanco
@@ -16,5 +16,6 @@ export const limpiaPinta = q => Object.fromEntries(ZONAS.filter(z => q && typeof
 // el color de verdad, en luz lineal: el pigmento y lo que se le eche
 const lin = h => [1, 3, 5].map(i => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; });
 const BLANCO = lin('#dcd6c6'), NEGRO = lin('#1b1a1b');
-export const colorDe = v => { const [p, m] = v.split(':'), c = lin(PIGMENTOS[p][2]), con = m === 'clara' ? BLANCO : NEGRO, k = m === 'pura' ? 0 : m === 'clara' ? .42 : p === 'albayalde' ? .45 : .5; return c.map((x, i) => x + (con[i] - x) * k); };
+// el blanco aclara sin apagar el color, como al mezclar pintura de verdad; el negro lo apaga
+export const colorDe = v => { const [p, m] = v.split(':'), c = lin(PIGMENTOS[p][2]), con = m === 'clara' ? BLANCO : NEGRO, k = m === 'pura' ? 0 : m === 'clara' ? .5 : p === 'albayalde' ? .45 : .5; return c.map((x, i) => m === 'clara' ? Math.max(.004, x) ** (1 - k) * con[i] ** k : x + (con[i] - x) * k); };
 export const cssDe = v => '#' + colorDe(v).map(x => Math.round(255 * (x <= .0031308 ? x * 12.92 : 1.055 * x ** (1 / 2.4) - .055)).toString(16).padStart(2, '0')).join('');

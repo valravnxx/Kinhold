@@ -10,7 +10,7 @@ K={k:lin(v) for k,v in dict(brasa='#b83e12',roble='#7a5232',roble2='#5d3d25',cla
 # las zonas que puede pintar el dueño de un cúter (src/logica/pintado.js, mismo orden). Van en el alfa del color: 1 - zona/16
 ZONA=dict(costado=1,franja=2,amura=3,dentro=4,portas=5,popa=6,regala=7);ZCOL=dict(casco='costado',ocre='franja',amura='amura',dentro='dentro',rojo='portas',crema='portas',regala='regala')
 class Barco:
-    zona=None   # 'popa' o 'portas' mientras se hacen sus piezas: sus colores son los mismos que los del costado
+    zona=None   # 'popa' o 'portas' mientras se hacen sus piezas: sus colores son los mismos que los del costado. '=franja': esa, sea cual sea el color
     def __init__(s,sem=1710):s.T=Taller(sem);s.p=[];s.r=np.random.default_rng(sem);s.pila=[(np.zeros(3),np.eye(3))];s.malas=[];s.g='casco'
     def en(s,o=(0,0,0),R=None,ry=0.):
         class C:
@@ -24,7 +24,7 @@ class Barco:
         return C()
     def __call__(s,m,mat,col='roble',var=.06,e=1.,soga=0.):
         zn=0
-        if LISO and s.g in('casco','lejos') and mat in('roble','pintada') and isinstance(col,str):zn=ZONA.get('popa' if s.zona=='popa' and col=='ocre' else 'portas' if s.zona=='portas' and col in('amura','rojo') else ZCOL.get(col),0)
+        if LISO and s.g in('casco','lejos') and mat in('roble','pintada') and isinstance(col,str):zn=ZONA.get(s.zona[1:] if (s.zona or '')[:1]=='=' else 'popa' if s.zona=='popa' and col=='ocre' else 'portas' if s.zona=='portas' and col in('amura','rojo','regala') else ZCOL.get(col),0)
         if LISO and mat=='pintada':mat='roble';col=dict(ocre='claro',amura='casco',dentro='forro',rojo='costilla',crema='claro').get(col,col)   # sin pintar: la madera tal cual
         O,R=s.pila[-1];V=m.V@R.T+O;F=m.F;U=m.U*1.;a,b,c=V[F[:,0]],V[F[:,1]],V[F[:,2]]
         if np.einsum('ij,ij->i',a-V.mean(0),np.cross(b-a,c-a)).sum()<0:F=F[:,::-1];U=U[:,::-1]

@@ -126,6 +126,8 @@ def popa(P):
     ysp=np.r_[np.linspace(-1.75,0.,9),.14,.28,.95,1.10,1.25,1.42,1.59,1.76,1.93,2.10,2.27,2.44,2.6]
     for y0,y1 in zip(ysp[:-1],ysp[1:]):
         mat,col=('brea','fondo') if y1<=-.2 else ('pintada','amura') if y0>=1.24 else ('roble','casco')
+        # la franja del costado sigue por el espejo, y lo de debajo es costado
+        if LISO and y0>=1.24:P.zona='=costado' if y1<1.5 else '=franja' if y1<1.8 else 'popa'
         if y0==.28:
             for a,b in((lambda w:-w,lad(-1.03)),(lad(-.31),lad(.31)),(lad(1.03),lambda w:w)):
                 for yy in np.linspace(.28,.95,4)[:-1]:espejo(P,yy,yy+.2233,a,b,'pintada','ocre')
@@ -133,6 +135,7 @@ def popa(P):
     zz=lambda y:float(zst((y-YK)/(yr(-8.5)-YK)))
     we=lambda y:float(ancho(0.,min((y-YK)/(float(yr(-8.5))-YK),1.)))
     # ventanas: vidrio, junquillos, guarnición con su alféizar y su frontón
+    P.zona='portas'
     for sx in(-.67,.67):
         z=zz(.6);P(caja((sx,.615,z+.012),(.60,.60,.016)),'vidrio','negro',0);P.p[-1]=('vidrios',*P.p[-1][1:6],.25);P(caja((sx,.615,z+.034),(.60,.60,.016)),'vidrio','negro',0);P.p[-1]=('vidrios',*P.p[-1][1:6],.75)
         for dx in(-.10,.10):P(caja((sx+dx,.615,z+.006),(.022,.62,.05),b=.006),'pintada','crema')
@@ -140,6 +143,7 @@ def popa(P):
         for d in(-.345,.345):P(caja((sx+d,.615,z-.005),(.085,.76,.13),b=.016),'roble','regala');LISO or P(torno(suave([(.024,-.3),(.032,-.27),(.020,-.24),(.028,0),(.020,.24),(.032,.27),(.024,.3)]),12).en((sx+d,.615,z-.085)),'pintada','ocre')
         P(caja((sx,.255,z-.03),(.84,.075,.19),b=.018),'roble','regala');P(caja((sx,.975,z-.03),(.82,.07,.17),b=.016),'roble','regala')
         t=np.linspace(-1,1,17);LISO or P(barre([[sx+.40*q,1.02+.10*(1-q*q),z-.05] for q in t],redondo(.10,.05,.014),(0,1,0)),'pintada','ocre',.02)
+    P.zona='popa'
     # molduras de lado a lado y coronamiento tallado
     for y,r in((1.12,.030),(1.245,.036),(2.02,.024)) if not LISO else ():
         q=np.linspace(-1,1,15);t=np.arange(10)*2*PI/10;P(barre([[we(y)*k*1.0,y,zz(y)-.045] for k in q],np.stack([np.cos(t)*r,np.sin(t)*r],1)),'pintada','ocre',.02)

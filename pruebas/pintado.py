@@ -2,7 +2,7 @@
 import sys;sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright
-A=sys.argv;mo='movil' in A;en='ingles' in A;W,H=(390,844) if mo else (1280,800);n=('m' if mo else 'p')+('e' if en else '');t=[500.]
+A=sys.argv;mo='movil' in A;en='ingles' in A;ap='apaisado' in A;W,H=(740,340) if ap else (390,844) if mo else (1280,800);n=('a' if ap else 'm' if mo else 'p')+('e' if en else '');t=[500.]
 LIB={'negra':dict(costado='ocre:pura',franja='humo:pura',amura='humo:pura',dentro='almagre:pura',portas='ocre:pura',popa='ocre:clara',regala='humo:clara'),'azul':dict(costado='albayalde:pura',franja='prusia:pura',amura='prusia:pura',dentro='almagre:clara',portas='albayalde:pura',popa='bermellon:pura',regala='ocre:pura'),'verde':dict(costado='cardenillo:oscura',franja='ocre:pura',amura='cardenillo:pura',dentro='ocre:clara',portas='bermellon:pura',popa='ocre:pura',regala='sombra:oscura')}
 import json
 with sync_playwright() as p:
@@ -34,4 +34,6 @@ with sync_playwright() as p:
         e("q=>{MUN.guardados.set('clave-Bea',{nombre:'Bea',reales:9,puerto:1,barcos:[{id:'o2',tipo:'cuter',nombre:'El Loro',puerto:1,pinta:q}]});MUN.entra({nombre:'Bea',clave:'clave-Bea',envia(){}});const T=K.PUERTOS[1].tablon,q2={tipo:'sitio',marco:'p1',x:T.x,z:T.z+1.5,nivel:'cubierta'};q2.y=K.PUERTOS[1].pueblo.alt(q2.x,q2.z)+1.68;K.al({...q2,x:q2.x+.3});K.al(q2);Object.assign(J_(),{marco:'p1',x:q2.x,z:q2.z,nivel:'cubierta',alto:null,pasa:0});return 0}",LIB['azul']);pasa(20);g.wait_for_function('K.pueblos[1].todo',timeout=300000);pasa(4)
         for i,d in ((0,14),(1,14),(2,14),(1,110),(2,520)):
             e("([i,d])=>{window.CAM=(cP,cO,up)=>{const v=K.co.naves.get('vo2').vista||K.PROPIOS.cuter_liso,q=v.grupo;for(let k=0;k<3;k++)q.children[k].visible=k===i;q.localToWorld(cP.set(-d*.9,3+d*.05,-d*.45));q.localToWorld(cO.set(0,2.2,0));cP.y=Math.max(cP.y,1);up.set(0,1,0)};return 0}",[i,d]);pasa(5);foto(f'7_nivel{i}_{d}m')
+    # cambiar de barco y volver no lo despinta; y al irse suelta lo suyo
+    print('sigue pintado',e("()=>{const v=K.PROPIOS.cuter_liso;v.tinta(null);return v.pintables.every(o=>o.geometry===o.userData.pintada)}"))
     print('errores',g.errores);b.close()
