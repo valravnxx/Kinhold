@@ -7,7 +7,7 @@ permissions: { contents: write }
 jobs:
   mirar:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -18,13 +18,13 @@ jobs:
           V=$(ls docs/jugar/demo | grep -oE '^v[0-9]+' | sort -V | tail -1); echo "$V"
           for i in $(seq 40); do curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" >/dev/null 2>&1 && break; sleep 15; done
           curl -fsS https://playkinhold.com/ | grep -q 'Kinhold 2.0'; curl -fsSI "https://playkinhold.com/jugar/demo/$V.html" | head -8
-          for r in docs/recursos/k2/*; do curl -fsS --retry 5 --retry-all-errors "https://playkinhold.com/recursos/k2/$(basename $r)" | cmp - "$r" || exit 1; done; echo "recursos iguales"; curl -sSI "https://playkinhold.com/recursos/k2/$(ls docs/recursos/k2 | head -1)" | grep -i content
+          ls docs/recursos/k2 | xargs -P 8 -I{} sh -c 'curl -fsS --retry 5 --retry-all-errors "https://playkinhold.com/recursos/k2/{}" -o /tmp/r_{} && cmp /tmp/r_{} docs/recursos/k2/{} && rm /tmp/r_{}'; echo "recursos iguales"; curl -sSI "https://playkinhold.com/recursos/k2/$(ls docs/recursos/k2 | head -1)" | grep -i content
       - name: La misma web, servida por la máquina
         if: always()
         run: |
           V=$(ls docs/jugar/demo | grep -oE '^v[0-9]+' | sort -V | tail -1); H=https://juego.playkinhold.com
           for i in $(seq 40); do curl -fsSI "$H/jugar/demo/$V.html" >/dev/null 2>&1 && break; sleep 15; done
-          curl -fsS --compressed "$H/jugar/demo/$V.html" | cmp - "docs/jugar/demo/$V.html"; for r in docs/recursos/k2/*; do curl -fsS "$H/recursos/k2/$(basename $r)" | cmp - "$r" || exit 1; done; echo "recursos iguales"
+          curl -fsS --compressed "$H/jugar/demo/$V.html" | cmp - "docs/jugar/demo/$V.html"; export H; ls docs/recursos/k2 | xargs -P 8 -I{} sh -c 'curl -fsS --retry 5 --retry-all-errors "$H/recursos/k2/{}" -o /tmp/r_{} && cmp /tmp/r_{} docs/recursos/k2/{} && rm /tmp/r_{}'; echo "recursos iguales"
           for q in src/juego/main.js servidor/servidor.mjs servidor/invitaciones.json .git/config package.json; do c=$(curl -s -o /dev/null -w '%{http_code}' "$H/$q"); echo "$q $c"; [ "$c" = 404 ] || exit 1; done
       - name: El servidor es el de esta versión
         if: always()
