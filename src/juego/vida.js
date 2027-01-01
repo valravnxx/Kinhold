@@ -31,5 +31,5 @@ export function vida(M,azar=Math.random){
   const s=1-Math.exp(-dt*38);y+=(lim(my,-24*G,24*G)-y)*s;x+=(lim(mx,-14*G,16*G)-x)*s;for(const b of oj)b.rotation.set(x,y,0);
   // parpadeo: baja en 0,07 s, se queda 0,04 y sube más despacio
   tp-=dt;if(tp<=0){parpadea();tp=espera()}let c=0;if(fp>=0){fp+=dt;c=fp<.07?fp/.07:fp<.11?1:fp<.27?1-(fp-.11)/.16:0;c=c*c*(3-2*c);if(fp>=.27){fp=-1;if(doble){doble=false;tp=entre(.12,.3)}}}
-  const ab=.13+lim(x/(16*G),-.7,1)*.20;for(const p of pa)p.rotation.x=(ab+(1.02-ab)*c)*p.userData.cierra*G}
+  const ab=.13+lim(x/(16*G),-.7,1)*.20;for(const p of pa){const a=ab+(p.userData.cae||0);p.rotation.x=(a+(1.02-a)*c)*p.userData.cierra*G}}
  return{paso,mira:p=>{punto=p},parpadea}}
