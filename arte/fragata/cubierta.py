@@ -313,44 +313,20 @@ def cabrestante(P):
             d=A([math.cos(t),0,math.sin(t)]);P(tubo([d*.30+[0,.833,0],d*.42+[0,.833,0],d*.80+[0,.833,0],d*(LBA-.02)+[0,.833,0],d*LBA+[0,.833,0]],[.036,.036,.030,.024,.014],12),'roble','claro',.05)
     for i,(h,o) in enumerate(((.0,.0),(.0,.085),(.0,.17),(.078,.045))):   # y guardadas, al pie de la brazola de proa
         a=A([1.42+o,float(yc(1.5,1.6))+.045+h,1.25]);P(tubo([a,a+A([0,0,.02]),a+A([0,0,.45]),a+A([0,0,LBA-.02]),a+A([0,0,LBA])],[.02,.036,.036,.026,.014],12),'roble','claro',.06)
-BOTE=(5.05,-9.55,-6.71);BY=3.62   # x del centro, z de popa y de proa, y alto de la quilla: va colgado de sus pescantes en la banda de babor
-def bote(P):
-    """el bote de remos, en sus calzos, con los remos dentro: para bajar a las playas sin muelle"""
-    x0,za,zb=BOTE;L=zb-za;n=26;y0=BY
-    def w(s,v):
-        pr=(1-np.clip((s-.45)/.55,0,1)**2.2)**.8;pp=1-.42*np.clip((.45-s)/.45,0,1)**2;return .60*pr*pp*(1-(1-np.clip(v,0,1))**2.1)**.62
-    h=lambda s:.50+.13*np.clip((s-.5)/.5,0,1)**2+.05*np.clip((.5-s)/.5,0,1)**2
-    zz=lambda s,v:za+L*s+(.16*v*(s-.5) if s>.5 else .10*v*(s-.5))-(.42*(1-v)**1.6*np.clip((s-.8)/.2,0,1)**1.5 if s>.8 else 0)
-    S_=np.linspace(0.001,.999,n)
-    with P.en((x0,y0,0)):
-        N=7
-        for i in range(N):   # tablas a tingladillo
-            a,b=i/N,(i+1)/N+(.02 if i<N-1 else 0);col=('claro','roble','claro','roble2','claro','roble','amura')[i];mt='pintada' if i==N-1 else 'roble'
-            for sg in(1,-1):
-                F=[]
-                for s in S_:
-                    va,vb=max(a,.02),b;o=.012;F.append([(sg*(w(s,va)+.004),va*h(s),zz(s,va)),(sg*(w(s,vb)+o),vb*h(s),zz(s,vb)),(sg*max(w(s,vb)+o-.022,.001*0+.0),vb*h(s),zz(s,vb)),(sg*max(w(s,va)-.018,0),va*h(s)+.006,zz(s,va))])
-                P(cose(F),mt,col,.07)
-        P(barre([[0,-.02,za+.02],[0,-.03,za+L*.4],[0,-.02,za+L*.78],[0,.10,za+L*.93],[0,.42,zb+.05],[0,.70,zb+.10]],redondo(.055,.10,.010),(1,0,0)),'roble','oscura')
-        q=[[w(0,v)*sg-0.,v*h(0),zz(0,v)-.012] for sg in(1,) for v in np.linspace(.04,1,9)];pol=[(p[0],p[1]) for p in q]+[(-p[0],p[1]) for p in q[::-1]];P(cose([[(a,b,za-.05+d-.10*b) for a,b in pol] for d in(0,.030)]),'pintada','amura')
-        for sg in(1,-1):   # regala, cuadernas y chumaceras
-            P(barre([[sg*(w(s,1.)),h(s)+.012,zz(s,1.)] for s in S_[:-1]],redondo(.060,.034,.010),(0,1,0)),'roble','regala',.04)
-            for s in np.linspace(.08,.88,10):P(barre([[sg*max(w(s,v)-.028,.012),v*h(s)+.008,zz(s,v)] for v in(.03,.12,.3,.6,.96)],redondo(.030,.026,.005),(0,0,1)),'roble','costilla',.06)
-            for s in(.36,.60):
-                for d in(-.05,.05):P(torno([(.013,0),(.015,.03),(.012,.12),(.004,.13)],9).en((sg*w(s,1.),h(s)+.02,zz(s,1.)+d)),'roble','oscura')
-        for s,an in((.12,.30),(.32,.22),(.54,.22),(.76,.20)):P(caja((0,h(s)*.68,zz(s,.7)),(2*w(s,.68)-.05,.030,an),b=.008),'roble','claro',.06)
-        for k in range(4):P(caja(((k-1.5)*.125,.075,za+L*.45),(.115,.018,L*.56),b=.005),'roble','forro',.08)
-        for i,(x,r_) in enumerate(((-.16,.010),(-.07,-.012),(.10,.012),(.19,-.008))):   # remos sobre los bancos
-            y=h(.4)*.68+.045;a=A([x,y,za+.36+.05*i]);b=A([x+r_*20*.2,y+.012,za+L*.90]);P(tubo([a,a+(b-a)*.06,a+(b-a)*.7,b],[.016,.021,.022,.018],9),'roble','claro',.06);d=nz(b-a);P(cose([[(-w_,-.007*g,l),(w_,-.007*g,l),(w_,.007*g,l),(-w_,.007*g,l)] for l,w_,g in((0,.020,2.4),(.12,.05,1.2),(.52,.068,1),(.60,.062,.8))]).en(a-d*.42+A([0,0,0]),np.stack([[1.,0,0],np.cross(d,[1.,0,0]),d],1)@rot(0,0,.2*i)),'roble','claro',.05)
-        cubo(P,.0,.10,za+L*.66,False,.8,.5)
-    for z,s in((za+.42,.15),(zb-.52,.82)):   # pescantes: suben de la mesa, se doblan por encima de la borda y de ellos cuelga el bote
-        y=float(yr(z));xb=media(z,y+.6);g=curva([(xb+.10,y-.10,z),(xb+.12,y+1.0,z),(xb+.20,y+1.95,z),(x0-.32,y+2.62,z),(x0+.05,y+2.68,z)],16);P(tubo(g,np.linspace(.070,.045,16),12,(0,0,1)),'hierro','hierro')
-        for h in(.25,1.35):P(caja((media(z,y+h)+.03,y+h,z),(.16,.06,.20),b=.012),'hierro','hierro')
-        P(caja((xb+.05,y-.14,z),(.30,.10,.26),b=.016),'roble','regala');a=A([x0+.05,y+2.62,z]);P(aro(.050,.013,14,8).en((x0+.05,y+2.665,z),rot(0,0,PI/2)),'hierro','hierro');b=A([x0,y0+h_(s)+.30,z]);d=nz(b-a);P(tubo([a+A([0,.03,0]),a+d*.06,a+d*.16],[.013,.013,.011],8,(0,0,1)),'hierro','hierro');motonera(P,a+d*.10,d,.95);motonera(P,b-d*.05,-d,.95)
-        for o in(-.026,0,.026):P(tubo([a+d*.16+A([o,0,0]),b-d*.10+A([o,0,0])],.0095,6,(0,0,1)),'cabo','cabo',soga=.0095)
-        P(tubo([b+A([0,.02,0]),b-A([0,.20,0]),b-A([0,.52,0])],[.014,.012,.012],8,(0,0,1)),'hierro','hierro')
-        for q in(-1,1):P(tubo([(x0,y0+h_(s)+.14,z),(x0+q*w(s,1.)*.96,y0+h_(s)+.02,z)],.012,6),'cabo','cabo2',soga=.012)
-def h_(s):return .50+.13*np.clip((s-.5)/.5,0,1)**2+.05*np.clip((.5-s)/.5,0,1)**2
+BOTE=(5.86,-6.65,-9.55)   # el bote (arte/bote) cuelga de aquí: x de su eje y z de cada pescante, el de proa y el de popa. Pasa por fuera de las portas abiertas
+def pescantes(P):
+    """los dos pescantes del bote en la banda de babor: pie en la mesa, brazo de hierro que lo saca lejos del costado, tornapunta, motón y pasteca. El bote y sus cabos los mueve el juego"""
+    x0,za,zb=BOTE
+    for z,s in((za,1),(zb,-1)):
+        y=float(yr(z));xb=media(z,y+.6);P(caja((xb+.07,y-.16,z),(.34,.12,.30),b=.018),'roble','regala')
+        g=curva([(xb+.13,y-.12,z),(xb+.15,y+1.0,z),(xb+.17,y+2.1,z),(xb+.20,y+2.95,z),(xb+.55,y+3.62,z),(x0-.55,y+3.98,z),(x0+.02,y+3.98,z),(x0+.20,y+3.90,z)],26);P(tubo(g,np.linspace(.082,.048,26),14,(0,0,1)),'hierro','hierro')
+        P(torno(suave([(.004,-.06),(.045,-.045),(.058,0),(.045,.045),(.004,.06)],2),14).en((x0+.22,y+3.885,z),rot(0,0,PI/2)),'hierro','hierro')
+        P(tubo(curva([(xb+.17,y+2.30,z),(xb+.60,y+2.95,z),(xb+1.02,y+3.85,z)],8),.030,10,(0,0,1)),'hierro','hierro')   # tornapunta
+        for h in(.20,1.30):P(caja((media(z,y+h)+.05,y+h,z),(.24,.07,.22),b=.014),'hierro','hierro');P(torno([(.018,-.13),(.018,.13)],9).en((xb+.15,y+h,z),rot(PI/2)),'hierro','hierro2')
+        P(aro(.052,.014,16,8).en((x0,y+3.90,z),rot(0,0,PI/2)),'hierro','hierro')
+        # el brazo de dentro, con la pasteca por donde baja la tira a cubierta
+        q=(3.16,y+3.02,z+(.04 if s>0 else .52));P(tubo(curva([(xb+.20,y+2.98,z),(xb-.20,y+3.10,z+(q[2]-z)*.35),(q[0]+.08,y+3.16,q[2])],9),np.linspace(.040,.026,9),10),'hierro','hierro');motonera(P,A(q),A([.05,-1,.0]),1.0);P(tubo([(q[0]+.03,q[1]+.17,q[2]),(q[0]+.01,q[1]+.08,q[2])],.012,8,(0,0,1)),'hierro','hierro')
+        zc=z-.02 if s>0 else z+.48;yq_=float(yq(3.35,zc));P(caja((3.43,yq_+.16,zc),(.07,.34,.12),b=.012),'roble','regala');cornamusa(P,3.385,yq_+.26,zc,rot(PI/2,0,PI/2)@rot(0,PI/2,0),.95)
 def campana(P):
     """el campanario del castillo: dos pies tallados, su tejadillo y la campana de bronce que da los cuartos"""
     z=ZP+.30;y=float(yf(0,z))
@@ -409,7 +385,7 @@ def cubierta(P):
     with P.grupo('casco'):
         beques(P)
     with P.grupo('altas'):
-        bote(P)
+        pescantes(P)
         for sg in(1,-1):
             pedrero(P,sg,-8.1) if sg<0 else None;pedrero(P,sg,-14.6);z,h=AMA['popa'];cornamusa(P,sg*(media(z,float(yr(z))+HA)-.08),float(yr(z))+h,z,None,1.75);z,h=AMA['proa'];cornamusa(P,sg*(media(z,float(yr(z))+HC)-.08),float(yr(z))+h,z,None,1.75)
 CABZ=(-4.38,-4.05,-3.72,-3.39);CABT=(9.35,9.70,10.05,10.40,10.75);ZPI=-8.55   # ZPI: la rueda del timón
