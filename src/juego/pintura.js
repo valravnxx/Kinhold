@@ -78,14 +78,17 @@ k/=1.+k*.45;c+=alb*mix(vec3(1.,.52,.18),vec3(1.,.62,.32),min(k*.5,1.))*k;}
 #endif
  return c;}
 `;
+// la mugre y el agua de quien friega (friega_vista.js): una textura por suelo, en las medidas del barco. R mugre, G agua, B limpio (hasta .5) o brea, A alto del suelo
+const nadaF = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1); nadaF.needsUpdate = true; const freg = () => ({ uFre: { value: nadaF }, uFreR: { value: new THREE.Vector4() }, uFreB: { value: new THREE.Vector4() }, uFreL: { value: new THREE.Vector3() }, uFreD: { value: new THREE.Vector4() }, uFreSi: { value: 0 } });   // uFreSi: cuántos suelos. uFreL: el suelo y la banda de lo que brilla. uFreD: qué suelos están a cubierto
+export const FRE = freg();
 // Convierte un material Lambert en pintura. que: { trazos: usa uv+uv1 de las piezas, terreno, mapa, clase propia… }
 export function pinta(mat, que = {}) {
   const antes = mat.onBeforeCompile; mat.customProgramCacheKey = () => 'p' + (MODO.simple ? 's' : '') + (MODO.sinSombra ? 'n' : '') + JSON.stringify(que); 
-  mat.onBeforeCompile = (s, r) => { antes?.call(mat, s, r); Object.assign(s.uniforms, PU, { uSub: { value: 0 } }, que.u ? mat.userData.u : {});
+  mat.onBeforeCompile = (s, r) => { antes?.call(mat, s, r); Object.assign(s.uniforms, PU, { uSub: { value: 0 } }, que.friega ? FRE : {}, que.u ? mat.userData.u : {});
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.tierra ? 'attribute float pesos;varying float vBo;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
+varying vec3 vPw;${que.friega ? 'varying vec3 vFr;' : ''}${que.moja ? 'varying vec3 vLo;' : ''}${que.trazos || que.obra ? 'attribute vec2 uv1;varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'attribute vec4 pesos;varying vec4 vPe;' : ''}${que.tierra ? 'attribute float pesos;varying float vBo;' : ''}${que.viento ? 'uniform float uT;' : ''}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-${que.moja ? 'vLo=position;' : ''}${que.trazos || que.obra ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.tierra ? 'vBo=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
+${que.friega ? 'vFr=position;' : ''}${que.moja ? 'vLo=position;' : ''}${que.trazos || que.obra ? 'vU=uv;vM=uv1;' : ''}${que.terreno ? 'vPe=pesos;' : ''}${que.tierra ? 'vBo=pesos;' : ''}${que.viento ? `{vec3 o=vec3(0.);
 #ifdef USE_INSTANCING
 o=instanceMatrix[3].xyz;
 #endif
@@ -102,7 +105,7 @@ vPw=(modelMatrix*q).xyz;}`);
     // en la tela, la cara que cuenta es la que miras, no la del triángulo: si no, el pujamen sale con un parche de otra luz
     if (que.vela) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif(dot(normal,vViewPosition)<0.)normal=-normal;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-varying vec3 vPw;${MODO.sinSombra && (que.piel || que.capa) ? 'uniform mat4 uCasaI;uniform vec4 uCasaC;uniform float uCasaD;' + (que.obra ? '' : 'uniform float uBajo;') : ''}${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}${que.tierra ? 'varying float vBo;' : ''}
+varying vec3 vPw;${que.friega ? 'varying vec3 vFr;uniform highp sampler2DArray uFre;uniform vec4 uFreR,uFreB,uFreD;uniform vec3 uFreL;uniform float uFreSi;' : ''}${MODO.sinSombra && (que.piel || que.capa) ? 'uniform mat4 uCasaI;uniform vec4 uCasaC;uniform float uCasaD;' + (que.obra ? '' : 'uniform float uBajo;') : ''}${que.moja ? 'varying vec3 vLo;' : ''}${que.obra ? 'uniform highp sampler2DArray uObC,uObN;uniform float uBajo;uniform vec3 cMedio;' : ''}${que.trazos || que.obra ? 'varying vec2 vU;varying vec2 vM;' : ''}${que.terreno ? 'varying vec4 vPe;' : ''}${que.tierra ? 'varying float vBo;' : ''}
 ${GLSL}${LUZ}
 const vec2 ES[14]=vec2[14](vec2(.42,.95),vec2(.40,.75),vec2(1.1),vec2(.62,.62),vec2(.45,.45),vec2(.36),vec2(.85),vec2(.60),vec2(.3),vec2(1.1),vec2(1.3),vec2(1.),vec2(1.),vec2(.8));
 const float LA[14]=float[14](0.,1.,2.,3.,4.,5.,6.,7.,8.,9.,2.,5.,5.,5.);
@@ -173,6 +176,18 @@ ${que.piel ? 'bri=.06;pul=14.;\n#ifdef USE_MAP\nalb*=mix(vec3(1.),texture(uTex,v
 ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', barba: 'bri=mix(.16,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=22.;ao=mix(.50,1.,smoothstep(.06,.50,kq.r));tra=.10;', pelo: 'bri=mix(.30,.05,kq.g)*smoothstep(.12,.45,kq.r);pul=26.;ao=mix(.45,1.,smoothstep(.06,.50,kq.r));tra=.10;', cuero: 'bri=.20;pul=24.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', hebilla: 'bri=kq.g>.6?.95:.28;pul=kq.g>.6?46.:30.;ao=mix(.6,1.,smoothstep(.04,.50,kq.r));', ojos: 'bri=1.1;pul=150.;ao=.86;' }[que.capa] || ''}
 ${que.moja && que.obra ? `// por fuera, el costado chorrea: hierro y tanino bajo cada herraje, y la franja de sal y verdín junto al agua
 if(ti<4&&abs(n.y)<.75&&abs(vLo.x)>.9){float c1=vn(vec2(vLo.z*5.3,vLo.y*.35+3.)),c2=vn(vec2(vLo.z*17.,vLo.y*.7)),ch=smoothstep(.56,.92,c1*.6+c2*.4+.10*vn(vLo.zy*vec2(41.,3.)));float fu=smoothstep(.2,.9,abs(n.x)+abs(n.z)*.6);alb*=mix(vec3(1.),vec3(.60,.50,.42),ch*.62*fu*smoothstep(3.4,1.2,vLo.y));float ola=vn(vLo.zz*vec2(1.3,.2))*.16+vn(vLo.zy*vec2(9.,5.))*.10,h=vLo.y-ola;alb=mix(alb,alb*vec3(.50,.58,.42),(1.-smoothstep(.02,.26,h))*.75*fu);alb=mix(alb,vec3(.55,.53,.48)*(.6+.4*c2),smoothstep(.20,.30,h)*(1.-smoothstep(.30,.52,h))*.26*fu*smoothstep(.3,.7,c2));}` : ''}
+${que.friega ? `if(uFreSi>.5&&n.y>.6&&ti<2){vec2 q=(vFr.xz-uFreR.xy)*uFreR.zw;vec4 f=vec4(0.);float en=0.,cu=0.,pi_=-1.;if(q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.)for(int i=0;i<4;i++){if(float(i)>=uFreSi)break;vec4 g=textureLod(uFre,vec3(q,float(i)),0.);if(abs(vFr.y-(g.a*10.-3.5))<.12){f=g;en=1.;cu=uFreD[i];pi_=float(i);}}if(en>.5){
+ float a1=vn(vFr.xz*7.)*.6+vn(vFr.xz*19.+3.)*.4,a2=vn(vFr.xz*vec2(38.,9.)+7.),a3=vn(vFr.xz*2.3+11.),m=f.r*3.,br=smoothstep(.52,.72,f.b+.10*(a1-.5)),li=smoothstep(.15,.5,min(f.b,.5))*(1.-smoothstep(.5,.55,f.b));
+ // limpia: la madera clarea y pierde el gris
+ alb=mix(alb,alb*mix(vec3(1.50,1.40,1.24),vec3(1.95,1.90,1.80),cu)+mix(vec3(.030,.024,.014),vec3(.075,.066,.050),cu),li*.85);
+ // mugre: barro seco, más cargado en las juntas y a corros
+ float k=smoothstep(.02,1.05,m*(.55+.9*a1)),su=dot(alb,vec3(.33));vec3 ba=mix(vec3(.205,.176,.140),vec3(.345,.300,.236),a3*.6+a2*.4);alb=mix(alb,ba*(.50+.35*a2+.30*a1)*(.55+smoothstep(.02,.22,su)*.75),k*.94);bri*=1.-k;
+ // brea: negra y con brillo de grasa
+ alb=mix(alb,vec3(.016,.013,.011),br);bri=mix(bri,.55,br);pul=mix(pul,60.,br);
+ // mojada: oscura, y brilla
+ float w=smoothstep(.12,.62,f.g+.22*(a1-.5))*(1.-br);alb*=mix(vec3(1.),mix(vec3(.64,.50,.38),vec3(.50,.37,.27),cu),w);bri=mix(bri,1.05,w*(.55+.45*a3));pul=mix(pul,120.,w);n=normalize(mix(n,vec3((a1-.5)*.10,1.,(a2-.5)*.06),w*.8));
+ // lo poco que falta, marcado
+ if(pi_!=uFreL.x||vFr.x*uFreL.y<-.03){}else if(uFreB.z>2.5){if(vFr.z>uFreB.x&&vFr.z<uFreB.y){float o=(vFr.z-mix(uFreB.x-.8,uFreB.y+.8,uFreB.w))/.55;float r=exp(-o*o);emi=max(emi,r*.55);alb=mix(alb,vec3(1.,.93,.74),r*.45);}}else if(uFreB.z>.5&&vFr.z>uFreB.x+.07&&vFr.z<uFreB.y-.07){float r=uFreB.z<1.5?smoothstep(.02,.10,f.r):smoothstep(.10,.40,f.g);emi=max(emi,r*(.10+.55*uFreB.w));alb=mix(alb,vec3(1.,.72,.22),r*(.18+.40*uFreB.w));}}}` : ''}
 ${que.moja ? `{float ch=vn(vLo.xz*.9)*.6+vn(vLo.xz*2.7+4.)*.4,mo=clamp(max(uMojado*smoothstep(-5.,5.,vLo.z),uLluvia),0.,1.),k=smoothstep(1.02-mo,1.30-mo,ch+.12*n.y)*smoothstep(.1,.7,n.y);alb*=mix(1.,.48,k);bri=mix(bri,.95,k);pul=mix(pul,95.,k);}` : ''}
 ${que.medio || ''}
 ${MODO.sinSombra && que.pue && que.pue !== 1 ? 'sol*=1.-casa*.85;' : ''}${MODO.sinSombra && (que.obra || que.piel || que.capa) ? 'sol*=1.-uBajo*.92;' : ''}${MODO.sinSombra && (que.piel || que.capa) ? '{vec3 q=(uCasaI*vec4(vPw,1.)).xyz;if(q.x>uCasaC.x&&q.z>uCasaC.y&&q.x<uCasaC.z&&q.z<uCasaC.w)sol*=1.-uCasaD*.85;}' : ''}
