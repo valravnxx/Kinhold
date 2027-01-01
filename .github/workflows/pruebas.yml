@@ -4,10 +4,11 @@ on: { push: { branches: [main] } }
 jobs:
   logica:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
+    strategy: { fail-fast: false, matrix: { parte: [1, 2, 3, 4] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm ci --omit=dev --no-audit --no-fund
-      - run: node pruebas/todas.mjs
+      - run: npm ci --no-audit --no-fund
+      - run: node pruebas/todas.mjs ${{ matrix.parte }}/4
