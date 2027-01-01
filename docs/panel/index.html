@@ -20,7 +20,7 @@ code{display:block;margin-top:14px;padding:14px;border-radius:6px;background:#06
 </main>
 <script>
 (()=>{const S=window.SERVIDOR||'wss://juego.playkinhold.com',$=s=>document.querySelector(s);let sesion=null,l=[],cu=[],ob=false,con=false,ver='nueva';try{sesion=localStorage.getItem('k2-sesion')}catch{}
-const AV={prisas:'corre de más',muros:'atraviesa cosas',carreta:'la carreta va demasiado deprisa',aparejo:'carga imposible con los aparejos',sinparar:'ocho horas sin parar'};
+const AV={prisas:'corre de más',muros:'atraviesa cosas',carreta:'la carreta va demasiado deprisa',aparejo:'carga imposible con los aparejos',sinparar:'ocho horas sin parar',astillero:'pieza de astillero que no cuadra'};
 const V={nueva:'Nuevas',invitada:'Aprobadas',espera:'En espera',cuentas:'Todas las cuentas'},D={ordenador:'Ordenador',movil:'Móvil',ambos:'Ordenador y móvil'},C={solo:'por su cuenta',acompanado:'con alguien'},DE={kinhold1:'De Kinhold 1','código':'Entró con un código',solicitud:'Pidió la beta','ya jugaba':'Ya jugaba'};
 const pide=o=>new Promise((ok,no)=>{const w=new WebSocket(S),p=setTimeout(()=>{w.close();no()},25000);w.onopen=()=>w.send(JSON.stringify(o));w.onclose=w.onerror=()=>{clearTimeout(p);no()};w.onmessage=e=>{const m=JSON.parse(e.data);if(m.tipo!==o.tipo)return;clearTimeout(p);ok(m);w.close()}});
 const E=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e},fecha=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}),B=(t,f)=>{const b=E('button',t,'otro');b.type='button';b.onclick=()=>f(b);return b};
