@@ -39,7 +39,7 @@ export function saca(e, d) { if (!e.l[d].length) return null; const i = e.l[d].p
 export const claseDe = (e, i) => 'bcsf'.indexOf(e.p[i]), encima = (e, d) => claseDe(e, e.l[d].at(-1));
 // lo que no aparece en ninguna lista (iba en brazos cuando se apagó el servidor) vuelve al montón o a la bodega
 export function cuadra(e, d) { const hay = new Set(Object.values(e.l).flat()), fuera = new Set(e.fuera || []); for (let i = 0; i < e.p.length; i++) if (!hay.has(i) && !fuera.has(i)) mete(e, d, i); }
-const BARCOS = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Pardela', 'El Charrán', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'Buena Pesca', 'La Paloma', 'El Albatros', 'Santa Marta', 'La Marea', 'San Elmo', 'El Cernícalo', 'La Bonanza', 'Santa Clara', 'El Alción', 'La Concha', 'El Pelícano', 'Santa Rosa', 'San Blas', 'La Estrella', 'El Rabihorcado'];
+const BARCOS = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Collalba', 'El Zarapito', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'San Simón', 'La Paloma', 'El Albatros', 'Santa Elvira', 'La Marea', 'San Elmo', 'El Cernícalo', 'La Bonanza', 'Santa Clara', 'El Alción', 'La Concha', 'El Pelícano', 'Santa Rosa', 'San Blas', 'La Estrella', 'El Rabihorcado'];
 // los trabajos que se cargan desde el almacén
 export const conAlmacen = t => t.tipo === 'carga' || t.tipo === 'balandra' || t.tipo === 'urca' || t.tipo === 'bergantin' || t.tipo === 'fragata' || t.tipo === 'pesca';
 export const total = t => t.base + Object.entries(t.tareas).reduce((s, [k, n]) => s + PAGA[k] * n, 0);
