@@ -11,6 +11,7 @@ for (const f of ['vecinos.json', 'pueblo_casas.json', 'pueblo_vanos.json', 'gavi
 for (const k of ['buey', 'carreta', 'carga_pesada']) { R[k] = k + '.glb'; APARTE.push(k); }   // la carga pesada: al estar en un puerto; la física de los aparejos, cuando la carreta llega al costado
 writeFileSync('rec/rapier.js', (await build({ stdin: { contents: "import R from '@dimforge/rapier3d-compat';globalThis.RAPIER_=R", resolveDir: '.' }, bundle: true, minify: true, format: 'iife', write: false, legalComments: 'none' })).outputFiles[0].text + ';var RAPIER=globalThis.RAPIER_;'); R.rapier = 'rapier.js'; APARTE.push('rapier');
 R.terreno_G = 'terreno_G.bin'; APARTE.push('terreno_G');   // el suelo de Los Hornos: con el juego ya abierto
+R.tablado = 'tablado.glb'; R.sable = 'sable.glb'; R.duelo_clips = 'duelo_clips.json'; APARTE.push('tablado', 'sable', 'duelo_clips');   // el duelo: el tablado, al llegar al puerto; lo demás, al acercarse
 R.duende_piezas = 'duende_piezas.glb'; R.caidas = 'caidas.bin'; APARTE.push('duende_piezas', 'caidas');   // la mesa de dados: al acercarse a la taberna
 for (const f of readdirSync('rec/mundo')) { const k = 'mundo/' + f.slice(0, -4); R[k] = 'mundo/' + f; APARTE.push(k); }   // el terreno fino, por hojas de 4 km
 for (const f of readdirSync('rec/carta')) { const k = 'carta/' + f.slice(0, -5); R[k] = 'carta/' + f; APARTE.push(k); }
