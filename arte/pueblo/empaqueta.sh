@@ -14,6 +14,7 @@ cp arte/pueblo/separa.mjs $N/
 if [[ $ID = [CK] ]]; then cp arte/pueblo/hojas.mjs arte/pueblo/separa.mjs $N/; Q="-kn -km -kv -ke -vtf -noq"; [ $ID = C ] && { r=0.42; q=".22 .16 1.8"; m="-si 0.08 -se 0.004"; } || { r=0.3; q=".3 .28 1.75"; m="-si 0.08 -se 0.004"; }
  (cd $N; J="node --max-old-space-size=5000 hojas.mjs $T/c_plantas.glb"; $J $T/ph.glb $T/pr.glb .55 .4 1.25; npx gltfpack -i $T/pr.glb -o $T/pr2.glb $Q -si $r -se 0.003 -sp; node separa.mjs junta $T/ph.glb $T/pr2.glb $T/pj.glb; npx gltfpack -i $T/pj.glb -o $R/pueblo_plantas$U.glb $K -vp 16
   $J $T/mh.glb $T/mr.glb $q; npx gltfpack -i $T/mr.glb -o $T/mr2.glb $Q $m -sp; node separa.mjs junta $T/mh.glb $T/mr2.glb $T/mj.glb; npx gltfpack -i $T/mj.glb -o $R/pueblo_plantas${U}_m.glb $K -vp 16); fi
+[[ $ID = [CK] ]] && for f in $R/pueblo/${ID,}_*.glb; do [[ $f = *_[mlx].glb ]] || rm "$f"; done   # la de calidad alta era casi igual que la _m
 gzip -9 -n -f $R/pueblo/*.glb   # los .gz son los mismos que se publican: git guarda uno solo
 python3 - $S $R <<'P'
 import sys,glob,os
