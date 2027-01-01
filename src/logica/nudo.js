@@ -43,8 +43,10 @@ const GRUESO = v => { const q = (v - .065) / .325; return Math.abs(q) < 1 ? .050
 export function queda(r, mano) {
   const { P, I } = ENTERO, a = Math.min(8, Math.max(0, r + .5 * lisa(r))), k = Math.min(7, Math.floor(a)), x = I[k] - 1 + (I[k + 1] - I[k]) * (a - k), i = Math.floor(x), t = x - i, l = P.slice(0, i + 1).map(p => [...p]); if (t > .02 && P[i + 1]) l.push(P[i].map((v, c) => v + (P[i + 1][c] - v) * t));
   // del corte a la mano va recto. Si en medio está la madera, el lazo se corre hacia la punta y sale por ella
-  const c = [...l.at(-1)], dx = mano[0] - c[0], dz = mano[2] - c[2], u = Math.min(1, Math.max(0, -(c[0] * dx + c[2] * dz) / (dx * dx + dz * dz || 1))), cerca = Math.hypot(c[0] + dx * u, c[2] + dz * u), sale = (1 - lisa((cerca - .005) / .085)) * (r > .02 ? lisa(r * 3) : 0), lejos = PUNTAS[c[1] > .065 ? 1 : 0], n = 9;
+  const c = [...l.at(-1)], dx = mano[0] - c[0], dz = mano[2] - c[2], u = Math.min(1, Math.max(0, -(c[0] * dx + c[2] * dz) / (dx * dx + dz * dz || 1))), cerca = Math.hypot(c[0] + dx * u, c[2] + dz * u), sale = (1 - lisa((cerca - .005) / .085)) * (r > .02 ? lisa(r * 3) : 0), lejos = PUNTAS[r >= 1 && c[1] > .065 ? 1 : 0], n = 16;
   let d = 0; for (let q = l.length - 1; q > 2; q--) { if (q < l.length - 1) d += Math.hypot(...l[q].map((v, e) => v - l[q + 1][e])); const w = sale * (1 - lisa(d / .22)); if (w <= 0) break; l[q] = [l[q][0], l[q][1] + (lejos - l[q][1]) * w, l[q][2]]; }
   for (let q = 1; q < n; q++) { const e = q / n, w = sale * (1 - lisa((e - u) / (1.02 - u))), v = c[1] + (mano[1] - c[1]) * e; l.push([c[0] + dx * e, v + (lejos - v) * w, c[2] + dz * e]); }
+  // con la última vuelta fuera, el cabo solo puede pasar por encima
+  if (r < 1) for (const p of l.slice(3)) { const R = GRUESO(p[1]) + .016; if (R > .016 && p[0] > -R && p[0] < .14) p[2] = Math.max(p[2], p[0] > 0 ? R : Math.sqrt(R * R - p[0] * p[0])); }
   for (const p of l.slice(3)) { const h = Math.hypot(p[0], p[2]), R = GRUESO(p[1]); if (R > 0 && h < R + .016 && h > 1e-4) { const f = (R + .016) / h; p[0] *= f; p[2] *= f; } }
   return l; }
