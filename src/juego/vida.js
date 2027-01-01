@@ -9,7 +9,9 @@ export function vida(M,azar=Math.random){
  let tp=entre(1,3),fp=-1,doble=false,ts=.4,ax=0,ay=0,x=0,y=0,y0=null,x0=0,vy=0,vx=0,punto=null,peso=0,hx=0,hy=0;
  const espera=()=>{const u=azar();return u<.2?entre(1.2,2.4):u<.85?entre(2.4,5.2):entre(5.2,8)};
  const parpadea=()=>{if(fp<0){fp=0;doble=azar()<.125}};
- function paso(dt){if(dt<=0)return;
+ // un dato malo en un solo cuadro (un sitio o un punto que no es un número) se quedaba aquí para siempre, y la persona sin cabeza (valravnx, 1 ene 2027)
+ const vale=p=>p&&Number.isFinite(p.x+p.y+p.z);
+ function paso(dt){if(!(dt>0))return;if(!Number.isFinite(hx+hy+x+y+vx+vy+peso+x0+(y0||0))){hx=hy=x=y=vx=vy=peso=x0=0;y0=null}if(!vale(punto))punto=null;
   M.updateWorldMatrix(true,true);
   // hacia dónde lleva la cabeza la animación, respecto al cuerpo
   q.copy(M.getWorldQuaternion(q)).invert().multiply(ca.getWorldQuaternion(q2));e.setFromQuaternion(q,'YXZ');
