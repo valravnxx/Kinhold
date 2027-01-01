@@ -18,7 +18,7 @@ try:
         for vez,(ruta,fin) in enumerate((('pique','El corsario se va a pique'),('apique','Tu barco se va a pique'))):
             pre('dinero') if vez==0 else 0;haz(a,'Salir a por');time.sleep(1.5);print('meta',meta(a),ac(a));haz(b,'Embarcar con');time.sleep(1.5);print('meta',meta(b),ac(b));foto(f'{vez}2_apuntados');haz(a,'Zarpar ya');time.sleep(2.2)
             for g in G:g.wait_for_function("K.act&&K.act.l.cm&&!!K.cn&&!document.querySelector('#negro').classList.contains('si')",timeout=60000)
-            time.sleep(2);foto(f'{vez}3_a_bordo');ok(all(g.evaluate("K.pos.marco==='barco'&&K.act.id===K.co.mia?.id") for g in G),'los dos a bordo');print('meta',meta(a),'|',meta(b),'|',ac(a),ac(b))
+            time.sleep(2);foto(f'{vez}3_a_bordo');ok(all(g.evaluate("K.pos.marco==='barco'&&K.act.id===K.co.mia?.id") for g in G),'los dos a bordo');vn=[g.evaluate("[...document.querySelectorAll('#bocas .nombre')].filter(e=>e.style.display!=='none').map(e=>e.textContent)") for g in G];ok(all(set(v)<={'Valravn','Berta'} for v in vn),'nombre encima solo en jugadores '+str(vn));print('meta',meta(a),'|',meta(b),'|',ac(a),ac(b))
             if vez==0:
                 # quien va en PC saca el cañón de babor, ceba y tira; quien va en el móvil está mirando
                 s=pre();n=[q for q in s['naves'] if q.get('cm')];print('naves',[(q['nombre'],q['cm']) for q in n])
