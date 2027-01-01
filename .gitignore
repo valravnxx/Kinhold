@@ -9,10 +9,3 @@ arte/cuter2/tex/
 arte/balandra/tex/
 docs/jugar/demo/local.html
 rec/suelo_*.bin
-
-arte/**/*_nuevo.glb
-arte/**/*_medio.glb
-arte/**/*_ligero.glb
-arte/**/*_lejos.glb
-arte/**/_b.py
-arte/**/__pycache__
