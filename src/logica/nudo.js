@@ -47,6 +47,6 @@ export function queda(r, mano) {
   let d = 0; for (let q = l.length - 1; q > 2; q--) { if (q < l.length - 1) d += Math.hypot(...l[q].map((v, e) => v - l[q + 1][e])); const w = sale * (1 - lisa(d / .22)); if (w <= 0) break; l[q] = [l[q][0], l[q][1] + (lejos - l[q][1]) * w, l[q][2]]; }
   for (let q = 1; q < n; q++) { const e = q / n, w = sale * (1 - lisa((e - u) / (1.02 - u))), v = c[1] + (mano[1] - c[1]) * e; l.push([c[0] + dx * e, v + (lejos - v) * w, c[2] + dz * e]); }
   // con la última vuelta fuera, el cabo solo puede pasar por encima
-  if (r < 1) for (const p of l.slice(3)) { const R = GRUESO(p[1]) + .016; if (R > .016 && p[0] > -R && p[0] < .14) p[2] = Math.max(p[2], p[0] > 0 ? R : Math.sqrt(R * R - p[0] * p[0])); }
+  if (a < 1) for (const p of l.slice(3)) { const R = GRUESO(p[1]) + .016; if (R > .016 && p[0] > -R && p[0] < .14) p[2] = Math.max(p[2], p[0] > 0 ? R : Math.sqrt(R * R - p[0] * p[0])); }
   for (const p of l.slice(3)) { const h = Math.hypot(p[0], p[2]), R = GRUESO(p[1]); if (R > 0 && h < R + .016 && h > 1e-4) { const f = (R + .016) / h; p[0] *= f; p[2] *= f; } }
   return l; }
