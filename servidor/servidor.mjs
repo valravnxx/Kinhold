@@ -5,8 +5,8 @@
 // Entrada: si servidor/invitaciones.json tiene códigos (su huella sha256, nunca el código), hace falta uno para entrar.
 // Además hay un código corto (cuatro números) que solo está en la carpeta del servidor: en un repositorio público, la huella de cuatro
 // números se adivina al momento. Se cambia con herramientas/codigo_corto.mjs, que lo manda cifrado con la clave pública del servidor.
-// Las cuentas, con usuario, contraseña y correo, están en servidor/cuentas.mjs. Mientras no sean obligatorias (se decide en el panel), también se
-// entra como antes, con código o con la ficha de este aparato.
+// Las cuentas, con usuario, contraseña y correo, están en servidor/cuentas.mjs. Todos entran con cuenta; solo las
+// pruebas (cuentas: { sueltas: true }) dejan entrar con el código o con la ficha de este aparato.
 // Uso: node servidor/servidor.mjs [puerto] [archivo]     (del archivo solo se usa su carpeta)
 import { WebSocketServer } from 'ws'; import { createHash, randomBytes, generateKeyPairSync, createPublicKey, privateDecrypt } from 'crypto'; import { mkdirSync, readFileSync, writeFileSync, renameSync, appendFileSync, statSync } from 'fs'; import { gunzipSync } from 'zlib';
 import { dirname, resolve, join } from 'path'; import { fileURLToPath } from 'url'; import { Limitador, LIMITES } from '../src/logica/limites.js'; import { Mundo, PROTOCOLO, TIC, CABEN, limpiaNombre } from '../src/logica/mundo.js'; import { limpiaAspecto } from '../src/logica/aspecto.js'; import { arreglaNombre } from '../src/logica/personaje.js'; import { lectorCosta } from '../src/logica/costa.js';
