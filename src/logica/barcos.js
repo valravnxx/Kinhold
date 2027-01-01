@@ -24,7 +24,7 @@ export const BARCOS = {
     cuchilla: true, TIRAN: 2, brega: 1.2, BRAZAS: (i, l) => i < 3 ? { x: l * [1.12, 1.78, 1.78][i], z: [1.42, 1.62, 1.62][i] } : { x: l * 1.72, z: .30 }, ALTO: (i, l) => [l * (.26 + .07 * i), 8.1, 1.95], separa: 5.72, medio: 1.35, via: viaCuter,
     TIMON: { x: .56, z: -6.32 }, BITACORA: { x: .62, z: -5.3 }, DRIZA: { x: 0, z: 1.04 }, POPA: { x: -1.05, z: -7.0 }, PROA: { x: -.95, z: 6.7 }, PORTALON: { x: -1.85, z: -2.55 }, BOMBA: { x: .62, z: 1.28 }, BOMBA2: { x: .60, z: 2.30 }, MOLINETE: { x: -1.02, z: 5.15 }, MOLINETE2: { x: 1.02, z: 5.15 },
     // por dónde se entra desde la pasarela, dónde espera Mateo, desde dónde iza los foques, de qué sitio sale el cabo que se lanza y dónde se deja a quien no tiene sitio
-    DENTRO: { x: -1.35, z: -2.55 }, ESPERA: { x: -1.05, z: -3.4 }, FOQUES: { x: -.95, z: 3.0 }, MANO_PROA: { x: -1.15, z: 6.7 }, RESPIRO: { x: .98, z: -4 }, ANCLA: [1.86, 6.85],
+    DENTRO: { x: -1.35, z: -2.55 }, ESPERA: { x: -1.05, z: -3.4 }, PESCA: { cala: { x: .62, z: -7.2 }, cobra: { x: 1.20, z: -2.55 } }, FOQUES: { x: -.95, z: 3.0 }, MANO_PROA: { x: -1.15, z: 6.7 }, RESPIRO: { x: .98, z: -4 }, ANCLA: [1.86, 6.85],
     // de la pasarela a la bodega
     A_BODEGA: [[-1.35, -2.55], [-1.05, -2.95], [0, -2.95], [0, .3], [.74, .46]],
     ARGOLLAS: { a: [1.05, -.03], b: [1.05, .97], c: [1.93, -.03], d: [1.93, .97] }, PUNTA: [.8, .5], LIMP: [.6, 2.1, -.4, 1.3], SUELTA: [.80, .46, -1.2],
@@ -32,7 +32,7 @@ export const BARCOS = {
   balandra: ficha('balandra', balandra, { M: balandra.NAVE, nombre: 'balandra', un: 'una balandra',
     cuchilla: true, TIRAN: 2, brega: 1.74, BRAZAS: (i, l) => i < 3 ? { x: l * [1.25, 1.95, 1.95][i], z: [2.10, 2.22, 2.22][i] } : { x: l * 2.0, z: .85 }, ALTO: (i, l) => [l * (.28 + .07 * i), 11.4, 3.15], separa: 6.55, medio: 2.0, via: viaBalandra,
     TIMON: { x: .56, z: -8.9 }, BITACORA: { x: .80, z: -7.05 }, DRIZA: { x: 0, z: 2.24 }, POPA: { x: -1.65, z: -9.05 }, PROA: { x: -2.0, z: 7.3 }, PORTALON: { x: -2.6, z: -1.62 }, BOMBA: { x: .62, z: 1.98 }, BOMBA2: { x: .60, z: 3.0 }, MOLINETE: { x: -1.32, z: 7.0 }, MOLINETE2: { x: 1.32, z: 7.0 },
-    DENTRO: { x: -2.40, z: -1.62 }, ESPERA: { x: -1.2, z: -4.8 }, FOQUES: { x: -.95, z: 2.90 }, MANO_PROA: { x: -2.2, z: 7.3 }, RESPIRO: { x: 1.0, z: -4.7 }, ANCLA: [balandra.NAVE.ancla[0], balandra.NAVE.ancla[2]],
+    DENTRO: { x: -2.40, z: -1.62 }, ESPERA: { x: -1.2, z: -4.8 }, PESCA: { cala: { x: .92, z: -9.6 }, cobra: { x: 1.55, z: -1.62 } }, FOQUES: { x: -.95, z: 2.90 }, MANO_PROA: { x: -2.2, z: 7.3 }, RESPIRO: { x: 1.0, z: -4.7 }, ANCLA: [balandra.NAVE.ancla[0], balandra.NAVE.ancla[2]],
     A_BODEGA: null, ARGOLLAS: { a: [-1.15, -.10], b: [-1.15, 1.0], c: [-.27, -.10], d: [-.27, 1.0] }, PUNTA: [-1.40, .48], LIMP: [-1.6, -.1, -.42, 1.28], SUELTA: [-1.42, .44, -1.2],
     enHuecoB: (x, z) => !!balandra.enHueco(x, z), baja: z => balandra.pendiente(z), LARGO: 9.9, enPortal: w => Math.abs(w + 1.62) < .46, BORDE: -2.6, SC: .075 }),
   // la urca: tres palos y la bodega más grande. Lleva ocho bultos: cuatro abajo y cuatro encima
