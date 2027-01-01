@@ -27,7 +27,7 @@ function empuja(p, cajas, circ) {
   for (const [x, z, r] of circ) { const dx = p.x - x, dz = p.z - z, q = Math.hypot(dx, dz), R = r + RADIO; if (q < R) { const k = q > 1e-4 ? R / q : 0; p.x = q > 1e-4 ? x + dx * k : x + R; p.z = z + dz * k; } }
 }
 // los huecos son cajas cerradas menos por donde se entra: por ahí se puede uno arrimar hasta el borde
-const boca = (e, arriba) => { const s = sg(e), a = arriba ? e.a + s * RADIO : e.b - s * RADIO, b = arriba ? e.b : e.a; return [-.58, Math.min(a, b), .58, Math.max(a, b)]; };
+const boca = (e, arriba) => { const s = sg(e), a = arriba ? e.a + s * RADIO : e.b - s * RADIO, b = arriba ? e.b : e.a; const w = e.hx + .28; return [-w, Math.min(a, b), w, Math.max(a, b)]; };
 const ARR = [boca(ESC.bodega, 1), boca(ESC.proa, 1), [SUB.x - .46, ZA, SUB.x + .46, SUB.a - RADIO], [-SUB.x - .46, ZA, -SUB.x + .46, SUB.a - RADIO]], ABA = [boca(ESC.bodega, 0), boca(ESC.proa, 0)], ABC = [boca(ESC.camara, 0), [PEL.x - .46, PEL.a + RADIO, PEL.x + .46, ZA]];
 // Da un paso (dx, dz) desde p = { x, z, nivel } y devuelve dónde se queda. nivel: 'cubierta' | 'escala' | 'sollado'
 export function anda(p, dx, dz) {
