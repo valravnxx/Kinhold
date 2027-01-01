@@ -102,7 +102,7 @@ export const DePesada = {
   // la carreta que está al costado de ese barco, si está
   alCostado(n) { const c = this.carretas?.[n.puerto]; return c && c.est === 'costado' && c.n === n ? c : null; },
   // hace falta gente de a bordo en los cabos
-  pideAparejo(n) { const c = this.alCostado(n), e = n.encargo, h = this.hora; if (!c || n.fase !== 'amarrado' || n.maneja) return false; if (n.iz) return true; return c.modo === 'baja' ? cuantas(e, 'b') > 0 && (c.npc || !n.haySuya || h > n.tMuelle + 150 || h - Math.max(c.tC, n.tMuelle, n.tMan || 0) > 40) : c.l.length > 0 && (c.npc || !n.haySuya || h > n.sale - 115 || h - Math.max(c.tC, n.tMan || 0) > 40); },
+  pideAparejo(n) { const c = this.alCostado(n), e = n.encargo, h = this.hora; if (!c || n.fase !== 'amarrado' || n.maneja) return false; if (n.iz) return true; return c.modo === 'baja' ? cuantas(e, 'b') > 0 && (c.npc || !n.hayQuien('aparejo') || h > n.tMuelle + 150 || h - Math.max(c.tC, n.tMuelle, n.tMan || 0) > 40) : c.l.length > 0 && (c.npc || !n.hayQuien('aparejo') || h > n.sale - 115 || h - Math.max(c.tC, n.tMan || 0) > 40); },
   // cada paso: la izada que llevan ellos
   ticAparejo(n) { const c = this.alCostado(n), e = n.encargo, h = this.hora, z = n.iz; n.ap2 ||= [null, null]; if (n.maneja) { const j = this.gente.get(n.maneja); if (!c || !j?.envia || j.marco !== n.id || h > (c.modo === 'baja' ? n.tMuelle + 175 : n.sale + 20) || h - (n.tMan || h) > 75) this.dejaAparejo(j || { id: n.maneja }, !c ? null : 'Ya sigue la tripulación.'); }
     if (!c) { if (z) { n.iz = null; if (e?.pes?.e[z.i] === 'g') pon(e, z.i, z.modo === 'baja' ? 't' : 'b'); this.cambio(n); } return; }

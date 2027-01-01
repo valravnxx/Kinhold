@@ -25,4 +25,6 @@ with sync_playwright() as p:
     va('f0','cuter',0);pon('TIMON');ve('cuter_grumete')
     e("document.querySelector('#bperfil')&&K.perfil.abre();document.querySelector('#peayuda').click();0");pasa(4);ve('ayuda');e("K.perfil.sal();0")
     e("()=>{const c=JSON.parse(JSON.stringify(J().carrera));K.al({tipo:'cobra',c:80,l:[['base',1,58],['bomba',1,22]],t:'',barco:'La Tramontana',reales:80,carrera:{...c,p:{es:92}},r:{patron:'Efraín',nave:'urca',antes:26,ahora:92,pAntes:0,pAhora:2,nuevas:[],tono:'bien'}});return 0}");pasa(4);g.wait_for_timeout(1500);ve('ascenso')
+    # el tablón, con lo que no puede marcado
+    e("document.querySelector('#cobro').hidden=true;0");e("()=>{const j=J();MUN.sale(j,MUN.naveDe(j));j.carrera.p.es=0;K.co.carrera=j.carrera;K.al({tipo:'sitio',marco:'p0',x:0,z:0,nivel:'cubierta'});return 0}");pasa(4);e("K.tabl?.abre();0");pasa(3);e("()=>{const h=[...document.querySelectorAll('#tlista .hoja')].find(h=>h.querySelector('.veda'));h?.scrollIntoView();return 0}");ve('tablon')
     print('errores',g.errores);b.close()
