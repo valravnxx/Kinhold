@@ -41,7 +41,7 @@ function hueco(x, z, y, dx, dz, l) { for (let d = .5; d <= l; d += .25) { const 
 return { D, CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco };
 }
 export const PUEBLOS = {
-  A: crea(DA, [-80, -76, 80, 69.4], (x, z) => (z > -1.7 && Math.abs(x) < 2.3 ? 'Muelle' : x > 44 ? 'Batería' : z < -36.4 ? Math.abs(x) < 18.5 ? 'Plazuela de la ermita' : 'Las huertas' : x < -40 ? 'Playa de los pescadores' : z > -14.6 ? x > 28 ? 'Varadero' : 'Plaza del muelle' : z < -24.6 ? 'Calle de atrás' : Math.abs(x) < 4 ? 'Calle de la Ermita' : 'Pueblo')),
+  A: crea(DA, [-205, -76, 80, 108], (x, z) => (x < -149.5 && z > 0 ? 'Barrio pesquero' : x < -106 && z > 40 && z < 62 ? 'Muelle de los pescadores' : x < -140 && z > 0 ? 'Playa de poniente' : x < -66 ? 'Senda de la ensenada' : z > -1.7 && Math.abs(x) < 2.3 ? 'Muelle' : x > 44 ? 'Batería' : z < -36.4 ? Math.abs(x) < 18.5 ? 'Plazuela de la ermita' : 'Las huertas' : x < -40 ? 'Playa de los pescadores' : z > -14.6 ? x > 28 ? 'Varadero' : 'Plaza del muelle' : z < -24.6 ? 'Calle de atrás' : Math.abs(x) < 4 ? 'Calle de la Ermita' : 'Pueblo')),
   D: crea(DD, [-148, -100, 86, 69.4], (x, z) => DD.lugares.find(l => x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Cala Garza'),
   G: crea(DG, [-96, -84, 84, 69.4], (x, z) => (z < -3.5 && z > -36 && x > -9 && x < 15 ? 'Plaza' : DG.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Los Hornos')) };
 export const { CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco } = PUEBLOS.A; export { RADIO };
