@@ -5,7 +5,7 @@ export function conectar({ url, nombre, aspecto, codigo, sesion, retoque = () =>
   if (!url) {   // solo: el mundo avanza con cada cuadro
     const q = new URLSearchParams(location.search), M = new Mundo({ costaEn, hora: 400, flota: !window.PRUEBA_BARCOS && (!q.has('foto') || q.has('flota')) }), T0 = performance.now() / 1000 - 400; let h = 400, j = null; const cola = [], pasa = () => { while (cola.length) al(JSON.parse(cola.shift())); };
     const R = { solo: true, en: true, retraso: .1, rtt: 0, mundo: M, get yo() { return j; }, hora: () => window.HORA ?? performance.now() / 1000 - T0, manda(m) { M.mensaje(j, JSON.parse(JSON.stringify(m))); pasa(); }, avanza(t) { if (t - h > 3 && !window.MARCHA) h = t - TIC; while (h + TIC <= t) { h += TIC; M.tic(h); } pasa(); }, cierra() {} };
-    setTimeout(() => { j = M.entra({ nombre, aspecto: aspecto(), clave: null, envia: m => cola.push(JSON.stringify(m)) }); pasa(); }, 0); return R; }
+    setTimeout(() => { j = M.entra({ nombre, aspecto: aspecto(), prueba: true, clave: null, envia: m => cola.push(JSON.stringify(m)) }); pasa(); }, 0); return R; }
   let ws = null, fin = false, porque = '', fallos = 0, ecos = [], des = Date.now() / 1000 - 1.798e9 - performance.now() / 1000;
   const R = { solo: false, en: false, retraso: .16, rtt: null, hora: () => performance.now() / 1000 + des, manda(m) { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); }, avanza() {}, cierra() { fin = true; ws?.close(); } }, eco = () => R.manda({ tipo: 'eco', t: performance.now() });
   setInterval(() => { if (R.en) eco(); }, 2500);
