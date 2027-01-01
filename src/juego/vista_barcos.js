@@ -93,3 +93,5 @@ export const VISTA = {
     pisa: (v, n) => (x, z) => W.pisada(x, z, n), enPeldanos: p => W.enPeldanos(p), sueloDebajo: p => W.sueloDebajo(p), za: WM.za,
     // lo que queda por encima en cada piso: 1, la batería; 2, el entrepuente; 3, la bodega
     pisos: PISOS } };
+// el cúter que compra un jugador: el mismo barco, sin fogón (ni chimenea, ni humo, ni su luz)
+VISTA.cuter_liso = { ...VISTA.cuter, F: BARCOS.cuter_liso, modelos: ['cuter_liso', 'cuter_liso_medio', 'cuter_liso_ligero', 'cuter_liso_lejos'], faroles: ['farolA', 'farolB'], chimenea: null, lumbre: [...VISTA.cuter.lumbre.slice(0, 2), [99, 0, 99, 0]] };

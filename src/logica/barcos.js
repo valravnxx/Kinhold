@@ -2,7 +2,7 @@
 // más guarda un sitio de un barco concreto: para un barco nuevo, su suelo (como barco.js o balandra.js) y una ficha aquí.
 import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' }; import BERGANTIN from './bergantin.json' with { type: 'json' }; import { plantas } from './plantas.js'; import FRAGATA from './fragata.json' with { type: 'json' }; import { crearJarcia } from './jarcia.js'; import { crearArriba } from './arriba.js';
 // la clase de cada barco, para decirla siempre junto a su nombre: «el cúter La Golondrina»
-const CLASE = { cuter: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'], fragata: ['la', 'fragata'] }, alta = t => t[0].toUpperCase() + t.slice(1);
+const CLASE = { cuter: ['el', 'cúter'], cuter_liso: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'], fragata: ['la', 'fragata'] }, alta = t => t[0].toUpperCase() + t.slice(1);
 export const claseDeBarco = tipo => alta(CLASE[tipo][1]), conClase = (tipo, nombre) => `${CLASE[tipo].join(' ')} ${nombre}`, ConClase = (tipo, nombre) => alta(conClase(tipo, nombre));
 const urca = suelos(URCA), UP = URCA.puestos, bergantin = suelos(BERGANTIN), GP = BERGANTIN.puestos, GZ = BERGANTIN.carga.z, fragata = plantas(FRAGATA), FP = FRAGATA.puestos, FZ = FRAGATA.carga.z;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -56,6 +56,8 @@ export const BARCOS = {
     DENTRO: FP.DENTRO, ESPERA: FP.ESPERA_MATEO, FOQUES: FP.FOQUES, MANO_PROA: FP.MANO_PROA, RESPIRO: FP.RESPIRO, ANCLA: [FRAGATA.ancla[0], FRAGATA.ancla[2]],
     ESTIBA: [[-.94, FZ - .25], [-.94, FZ + .23], [-.48, FZ - .23], [-.48, FZ + .25], [-.92, FZ - .23], [-.92, FZ + .22], [-.49, FZ - .22], [-.49, FZ + .23]], APOYO: [[4, 0, 0], [5, 1, 1], [6, 2, 2], [7, 3, 3]], A_BODEGA: null, ARGOLLAS: { a: [-1.15, FZ - .55], b: [-1.15, FZ + .55], c: [-.27, FZ - .55], d: [-.27, FZ + .55] }, PUNTA: [-1.40, FZ + .03], LIMP: [-1.6, -.1, FZ - .87, FZ + .83], SUELTA: [-1.42, FZ - .01, -1.2],
     enHuecoB: (x, z) => !!fragata.enHueco(x, z), baja: z => fragata.pendiente(z), LARGO: 15.6, enPortal: w => Math.abs(w - FP.PORTALON.z) < .46, BORDE: FP.DENTRO.x - .12, SC: .075 })  };
+// el cúter que compra un jugador: las mismas medidas y los mismos puestos, sin cañones ni muebles. Lo demás lo pone él
+{ const { tipo, SITIO, TRINCA, ATRAQUES, JARCIA, ...s } = BARCOS.cuter, base = { ...cuter, anda: cuter.andaLiso, valido: cuter.validoLiso }; for (const k in base) delete s[k]; BARCOS.cuter_liso = ficha('cuter_liso', base, { ...s, camino: crearCamino(cuter.andaLiso) }); }
 // el camino a la bodega de la balandra y de la urca se busca una vez
 for (const k of ['balandra', 'urca', 'bergantin', 'fragata']) { const B = BARCOS[k], l = B.camino({ ...B.DENTRO, nivel: 'cubierta' }, { ...B.BODEGA, nivel: 'sollado' }); if (!l) throw Error('no hay camino a la bodega: ' + k); BARCOS[k] = Object.freeze({ ...B, A_BODEGA: l.map(q => [q.x, q.z]) }); }
 export const fichaDe = t => BARCOS[t] || BARCOS.cuter;
