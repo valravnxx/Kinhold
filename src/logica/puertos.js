@@ -34,7 +34,7 @@ export function atraqueDe(F, i, k) { const id = F.tipo + i + ',' + k; let a = AT
 export const enMuelle = (P, x, z) => { if (Math.abs(x) < 2.6 && z < 70) return true; const M = P.muelle2; if (!M) return false; const c = Math.cos(M.giro), s = Math.sin(M.giro), a = x - M.x, b = z - M.z, u = c * a - s * b, w = s * a + c * b; return Math.abs(u) < 2.6 && w > M.z0 && w < M.z1 + .6; };
 // de la carga al barco, por tierra
 // la romana de la lonja: de sus medidas a las del puerto. Mira a quien pesa, que se pone delante
-export const enRomana = (P, x, z) => { const R = P.muelle2.romana, c = Math.cos(R.giro), s = Math.sin(R.giro); return { x: R.x + c * x + s * z, z: R.z - s * x + c * z }; };
+export const LONJERO = { x: -1.24, z: -.10, giro: .30 }, enRomana = (P, x, z) => { const R = P.muelle2.romana, c = Math.cos(R.giro), s = Math.sin(R.giro); return { x: R.x + c * x + s * z, z: R.z - s * x + c * z }; };
 export const rutaA = (P, k) => k === 2 && P.muelle2 ? [...P.muelle2.ruta, ...[Math.max(P.muelle2.z0, 2), 28, 42].map(z => P.muelle2.p(0, z))] : P.ruta;
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
@@ -86,4 +86,4 @@ const SALE1 = [[[-5.72, 46], [-6, 62], [-6.6, 80], ...arco(-36.6, 92, 30, 90, 0)
 export const salir = (F, k, P) => k === 2 && P?.muelle2 ? sale2(F, P) : k === 0 ? recorrido(cerca(F, [[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]], 0, 2)) : tramos([cerca(F, SALE1[0], 0, 2), true], [SALE1[1]]);
 export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
 // el tablón de anuncios, de punta a punta, y el montón de la carga ocupan sitio
-for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); for (const a of p.acopios) p.circ.push([a.x, a.z, .6]); if (p.muelle2?.romana) for (const [x, z, r] of [[-.74, -.42, .08], [.74, -.42, .08], [0, -.95, .08], [-.16, 0, .36]]) { const q = enRomana(p, x, z); p.circ.push([q.x, q.z, r]); } }
+for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); for (const a of p.acopios) p.circ.push([a.x, a.z, .6]); if (p.muelle2?.romana) for (const [x, z, r] of [[-.74, -.42, .08], [.74, -.42, .08], [0, -.95, .08], [-.16, 0, .36], [.35, 0, .14], [.65, 0, .14], [.95, 0, .14], [LONJERO.x, LONJERO.z, .24]]) { const q = enRomana(p, x, z); p.circ.push([q.x, q.z, r]); } }
