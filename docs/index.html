@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kinhold 2.0: Mar abierto. Beta cerrada</title>
-<meta name="description" content="Un juego de navegación en línea, hacia 1710, que se juega en el navegador. En beta cerrada: pide tu invitación.">
+<meta name="description" content="Un mundo en línea de barcos y oficios, en un Caribe inventado de 1710. Se juega en el navegador. En beta cerrada: pide tu invitación.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Kinhold 2.0: Mar abierto">
-<meta property="og:description" content="Un juego de navegación en línea para el navegador. En beta cerrada: pide tu invitación.">
+<meta property="og:description" content="Un mundo en línea de barcos y oficios, en un Caribe inventado de 1710. En beta cerrada: pide tu invitación.">
 <meta property="og:url" content="https://playkinhold.com/">
 <meta property="og:image" content="https://playkinhold.com/portada/compartir.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -16,7 +16,7 @@
 <link rel="canonical" href="https://playkinhold.com/">
 <link rel="icon" href="icono.png">
 <link rel="preload" href="portada/fell.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="portada/portada.css?v=4">
+<link rel="stylesheet" href="portada/portada.css?v=5">
 </head>
 <body data-hora="dia">
 <a class="salto" href="#beta" data-t="salto">Ir a la solicitud de acceso</a>
@@ -25,9 +25,9 @@
   <a class="marca" href="#arriba">Kinhold <b>2.0</b></a>
   <span class="cerrada" data-t="cerrada">Beta cerrada</span>
   <nav aria-label="Secciones" data-ta="secciones">
-    <a href="#viaje" data-t="n1">El viaje</a>
-    <a href="#barcos" data-t="n2">Los barcos</a>
-    <a href="#pueblo" data-t="n3">El pueblo</a>
+    <a href="#carta" data-t="n1">La carta</a>
+    <a href="#oficios" data-t="n2">Los oficios</a>
+    <a href="#barcos" data-t="n3">Los barcos</a>
     <a href="#estado" data-t="n4">Qué hay ya</a>
   </nav>
   <button id="idioma" type="button" lang="en">English</button>
@@ -46,13 +46,14 @@
   </div>
   <div class="titulo">
     <h1>Kinhold <b>2.0</b><span data-t="sub">Mar abierto</span></h1>
-    <p class="que" data-t="que">Un juego de navegación en línea, hacia 1710, que se juega en el navegador. Embarca, haz tu faena y cobra al llegar a puerto.</p>
+    <p class="que"><span data-t="que">Un mundo en línea de barcos y oficios, en un Caribe inventado de 1710. Empiezas de grumete en barco ajeno; adónde llegas lo decides tú.</span><span data-t="que2"> Con barco propio, con casa en tierra o con mala fama.</span></p>
     <div class="acceso">
       <p><strong data-t="cerrada2">Estamos en beta cerrada.</strong> <span data-t="soloinv">Solo se entra con invitación.</span></p>
       <a class="boton grande" href="jugar/demo/index.html" data-t="jugar">Jugar</a>
       <a class="boton grande hueco" href="#beta" data-t="pedir2">Pedir acceso a la beta</a>
     </div>
   </div>
+  <a class="sale" id="sale" href="#carta" hidden></a>
   <div class="horas">
     <fieldset id="horas">
       <legend data-t="legenda">Cambia la hora</legend>
@@ -65,91 +66,68 @@
   </div>
 </section>
 
-<section class="idea">
-  <h2 data-t="i1">El barco navega de verdad, y tú vas andando por la cubierta.</h2>
-  <p data-t="i2">De la cubierta se baja a la bodega por la escala, sin pantallas de carga y sin que el barco deje de moverse. Las velas que ves a lo lejos son barcos que van a alguna parte, y todos los que estáis en la mar veis la misma ola en el mismo momento.</p>
-</section>
-<img class="temporal" src="portada/temporal.webp" alt="La balandra cruzando un temporal" data-taa="at" width="1920" height="1000" loading="lazy">
-
-<section class="viaje" id="viaje">
-  <div class="cabeza"><h2 data-t="v0">Un viaje, de muelle a muelle</h2></div>
-  <div class="ruta">
-    <div class="vista" aria-hidden="true">
-      <img src="portada/v1.webp" alt="" width="1600" height="1200" data-paso="1" class="ve">
-      <img src="portada/v2.webp" alt="" width="1600" height="1200" data-paso="2" loading="lazy">
-      <img src="portada/v3.webp" alt="" width="1600" height="1200" data-paso="3" loading="lazy">
-      <img src="portada/v4.webp" alt="" width="1600" height="1200" data-paso="4" loading="lazy">
-      <img src="portada/v5.webp" alt="" width="1600" height="1200" data-paso="5" loading="lazy">
+<section class="carta" id="carta">
+  <div class="mapa" id="mapa">
+    <canvas id="lienzo" role="img" aria-label="Carta del archipiélago, con los barcos donde están ahora" data-ta="c_al"></canvas>
+    <div id="puertos"></div>
+    <div class="vistas" role="group" aria-label="Qué parte de la carta se ve" data-ta="c_vi"><button type="button" id="cerca" aria-pressed="true" data-t="c_ce">Lo que ya se navega</button><button type="button" id="lejos" aria-pressed="false" data-t="c_le">El archipiélago entero</button></div>
+  </div>
+  <div class="lado">
+    <h2 data-t="ca0">Los barcos salen a su hora, estés o no</h2>
+    <p class="entra" data-t="ca1">Son catorce, cada uno con su patrón y su ruta, y están en la carta donde les toca ahora mismo. Elige un puerto y mira qué sale.</p>
+    <div class="puerto" id="puerto">
+      <img id="pu-img" src="portada/p0.webp" alt="" width="1000" height="625" loading="lazy">
+      <h3 id="pu-n">Puerto Aldaba</h3>
+      <p id="pu-t"></p>
+      <ol id="pu-s"></ol>
     </div>
-    <ol class="pasos">
-      <li data-paso="1"><img src="portada/v1.webp" alt="El tablón de encargos, delante de la capitanía" data-taa="av1" width="1600" height="1200" loading="lazy">
-        <h3 data-t="p1">Te apuntas en el tablón</h3>
-        <p data-t="p1b">En cada muelle hay un tablón con las salidas. Zarpa un barco cada diez minutos, haya gente o no: eliges uno, te apuntas y esperas a que amarre.</p></li>
-      <li data-paso="2"><img src="portada/v2.webp" alt="Un estibador lleva la carga por el muelle" data-taa="av2" width="1600" height="1200" loading="lazy">
-        <h3 data-t="p2">Embarcas la carga</h3>
-        <p data-t="p2b">Barriles, cajas, sacos y fardos van del almacén a la bodega, uno a uno y en brazos. La primera vez, Anselmo te enseña el camino y carga con la mitad.</p></li>
-      <li data-paso="3"><img src="portada/v3.webp" alt="Una marinera tira del cabo para izar la vela" data-taa="av3" width="1600" height="1200" loading="lazy">
-        <h3 data-t="p3">Izas la vela y haces el nudo</h3>
-        <p data-t="p3b">Tú decides cuántas vueltas le das al cabo. Una aguanta la calma; en un temporal hacen falta tres, y si te quedas corto la vela se viene abajo.</p></li>
-      <li data-paso="4"><img src="portada/v4.webp" alt="La cubierta en alta mar, vista desde la popa" data-taa="av4" width="1600" height="1200" loading="lazy">
-        <h3 data-t="p4">Cruzas</h3>
-        <p data-t="p4b">Uno a la caña, otro a la bomba y otro mirando que la carga no se suelte. Si vais pocos, la tripulación del barco hace lo que falte.</p></li>
-      <li data-paso="5"><img src="portada/v5.webp" alt="El barco amarrado al llegar a puerto, de noche" data-taa="av5" width="1600" height="1200" loading="lazy">
-        <h3 data-t="p5">Lanzas el cabo, descargas y cobras</h3>
-        <p data-t="p5b">Cada tarea tiene su paga en reales, y la cobra quien la hizo. Luego vuelves al tablón, o te los juegas en la taberna.</p></li>
-    </ol>
   </div>
 </section>
 
-<section class="barcos" id="barcos">
-  <div class="cabeza"><h2 data-t="b0">Cuatro barcos, cuatro tripulaciones</h2>
-  <p data-t="b01">Vistos desde la misma distancia. En la beta navegas en los cuatro, y cada uno tiene su patrón.</p></div>
-  <ul class="flota" tabindex="0" aria-label="Los barcos" data-ta="flota">
-    <li style="--a:860"><img src="portada/b_cuter.webp" alt="El cúter, de un palo, navegando a toda vela" data-taa="ab1" width="860" height="1100" loading="lazy"><h3 data-t="b1">El cúter</h3><p data-t="b1b">Un palo y seis bultos como mucho. Es La Golondrina, y la lleva Mateo.</p></li>
-    <li style="--a:960"><img src="portada/b_balandra.webp" alt="La balandra, de un palo y más casco" data-taa="ab2" width="960" height="1100" loading="lazy"><h3 data-t="b2">La balandra</h3><p data-t="b2b">Seis cañones por ahora mudos, rancho y cámara bajo cubierta. La Santa Inés la manda Doña Brígida.</p></li>
-    <li style="--a:1300"><img src="portada/b_urca.webp" alt="La urca, de tres palos" data-taa="ab3" width="1300" height="1100" loading="lazy"><h3 data-t="b3">La urca</h3><p data-t="b3b">Tres palos y la bodega más grande: ocho bultos en dos pisos, cocina y cabrestante. Es La Tramontana, con Efraín.</p></li>
-    <li style="--a:1300"><img src="portada/b_bergantin.webp" alt="El bergantín, de dos palos" data-taa="ab4" width="1300" height="1100" loading="lazy"><h3 data-t="b4">El bergantín</h3><p data-t="b4b">Dos palos y ocho bultos. Es El Cormorán, con Tadeo: se trepa por los obenques y se aferra la vela mayor subido a la verga.</p></li>
-  </ul>
-  <div class="mover"><button type="button" id="atras" data-t="mv1">Anteriores</button><button type="button" id="adelante" data-t="mv2">Siguientes</button></div>
+<section class="oficios" id="oficios">
+  <div class="fotos"><img src="portada/v3.webp" alt="Una marinera tira del cabo para izar la vela" data-taa="o_marineroa" data-o="marinero" width="1600" height="1000" loading="lazy" class=ve><img src="portada/o_pesca.webp" alt="Un marinero cobra la red, con dos peces en la malla" data-taa="o_pescadora" data-o="pescador" width="1600" height="1000" loading="lazy"><img src="portada/o_ribera.webp" alt="El costillar de una balandra en la grada de El Carenero" data-taa="o_riberaa" data-o="ribera" width="1600" height="1000" loading="lazy"><img src="portada/o_marina.webp" alt="La cubierta de la fragata, con sus cañones en batería" data-taa="o_marinaa" data-o="marina" width="1600" height="1000" loading="lazy"><img src="portada/t_urca.webp" alt="La urca navega cargada al caer la tarde" data-taa="o_mercantea" data-o="mercante" width="1600" height="1000" loading="lazy"><img src="portada/o_pirata.webp" alt="Un cúter dispara su cañón al caer la tarde" data-taa="o_pirataa" data-o="pirata" width="1600" height="1000" loading="lazy"><img src="portada/o_colono.webp" alt="Una playa vacía, con otras islas en el horizonte" data-taa="o_colonoa" data-o="colono" width="1600" height="1000" loading="lazy"></div>
+  <div class="dentro">
+    <h2 data-t="o0">¿De qué vas a vivir?</h2>
+    <div class="lista" role="tablist" aria-orientation="vertical" aria-label="Los oficios" data-ta="n2"><button type="button" role="tab" id="t-marinero" aria-controls="o-marinero" aria-selected="true" data-o="marinero" data-t="o_marinero">Marinero</button><button type="button" role="tab" id="t-pescador" aria-controls="o-pescador" aria-selected="false" tabindex=-1 data-o="pescador" data-t="o_pescador">Pescador</button><button type="button" role="tab" id="t-ribera" aria-controls="o-ribera" aria-selected="false" tabindex=-1 data-o="ribera" data-t="o_ribera">Carpintero de ribera</button><button type="button" role="tab" id="t-marina" aria-controls="o-marina" aria-selected="false" tabindex=-1 data-o="marina" data-t="o_marina">Artillero</button><button type="button" role="tab" id="t-mercante" aria-controls="o-mercante" aria-selected="false" tabindex=-1 data-o="mercante" data-t="o_mercante">Mercante</button><button type="button" role="tab" id="t-pirata" aria-controls="o-pirata" aria-selected="false" tabindex=-1 data-o="pirata" data-t="o_pirata">Pirata</button><button type="button" role="tab" id="t-colono" aria-controls="o-colono" aria-selected="false" tabindex=-1 data-o="colono" data-t="o_colono">Colono</button></div>
+    <div class="paneles"><div role="tabpanel" id="o-marinero" aria-labelledby="t-marinero" tabindex="0"><p data-t="o_marinerot">Te apuntas a una salida en el tablón del muelle y embarcas en barco ajeno. Cargas, izas, anudas, llevas la caña, le das a la bomba. Cada faena la cobra quien la hace.</p><ul><li><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_marinero0">Ir con más gente paga mejor que ir solo</span></li><li class="rep"><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_marinero1">Subir de grumete a patrón, con faenas que se abren por el camino</span></li><li class="rep"><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_marinero2">Contratos para fregar barcos, si no quieres embarcar</span></li></ul></div><div role="tabpanel" id="o-pescador" aria-labelledby="t-pescador" tabindex="0" hidden><p data-t="o_pescadort">Sales con la red a bordo, la calas en el caladero y esperas a la deriva. Luego se cobra a mano, y cada pez hay que sacarlo de la malla.</p><ul><li><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_pescador0">Salidas de pesca desde Puerto Aldaba y Cala Garza</span></li><li class="rep"><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_pescador1">Remendar la red, salar la captura y venderla al volver</span></li></ul></div><div role="tabpanel" id="o-ribera" aria-labelledby="t-ribera" tabindex="0" hidden><p data-t="o_riberat">Los barcos se hacen en la grada, pieza a pieza: labras la costilla con la azuela, doblas la tabla al calor y calafateas las juntas con estopa y brea.</p><ul><li><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_ribera0">Las tres faenas, en el astillero de El Carenero</span></li><li><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_ribera1">Construir entre varios el barco que ha encargado otro jugador</span></li></ul></div><div role="tabpanel" id="o-marina" aria-labelledby="t-marina" tabindex="0" hidden><p data-t="o_marinat">Los cañones se cargarán a mano: pólvora, bala, atacador y mecha. Cuando el capitán ofrezca el costado, apuntarás tú.</p><ul><li><span class="est s" data-t="e_s">Ya se juega</span><span data-t="o_marina0">Sable propio, duelos de entrenamiento e instrucción con la Marina</span></li><li><span class="est c" data-t="e_c">En construcción</span><span data-t="o_marina1">Combate a cañonazos en directo, con vías de agua y heridos</span></li><li><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_marina2">Salir de campaña en los barcos de la Marina</span></li></ul></div><div role="tabpanel" id="o-mercante" aria-labelledby="t-mercante" tabindex="0" hidden><p data-t="o_mercantet">Con barco propio elegirás el flete. Si quitas cañones ganarás bodega; si los dejas, dormirás mejor. En cada isla faltará algo distinto.</p><ul><li><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_mercante0">Barco propio, armado y pintado a tu gusto</span></li><li class="rep"><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_mercante1">Precios que se mueven con lo que llega y lo que falta</span></li></ul></div><div role="tabpanel" id="o-pirata" aria-labelledby="t-pirata" tabindex="0" hidden><p data-t="o_piratat">Toda vela que ves a lo lejos lleva la carga de alguien. Podrás ir a por ella, y otros podrán ir a por ti.</p><ul><li><span class="est c" data-t="e_c">En construcción</span><span data-t="o_pirata0">El combate entre dos barcos</span></li><li><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_pirata1">Abordaje, rendición y reparto del botín</span></li><li class="rep"><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_pirata2">Una guarida pirata, lejos de los puertos del rey</span></li></ul></div><div role="tabpanel" id="o-colono" aria-labelledby="t-colono" tabindex="0" hidden><p data-t="o_colonot">Hay 158 islas en la carta y casi todas están vacías. Elegirás la tuya, levantarás el muelle y venderás lo que dé.</p><ul><li><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_colono1">Fundar tu asentamiento, solo o en familia</span></li><li class="rep"><span class="est m" data-t="e_m">Más adelante</span><span data-t="o_colono2">Casa propia en los puertos</span></li></ul></div></div>
+  </div>
 </section>
 
-<section class="pueblo" id="pueblo">
-  <img class="ancha" src="portada/pueblo.webp" alt="Puerto Aldaba visto desde el agua, al caer la tarde" data-taa="ap1" width="1920" height="1200" loading="lazy">
+<section class="flota" id="barcos">
+  <div class="cabeza"><h2 data-t="b0">Cinco clases de barco, a la misma escala</h2>
+  <p data-t="b01">Se recorren de la bodega a la cofa mientras navegan, sin pantallas de carga. Hoy trabajas en ellos; más adelante podrás tener el tuyo.</p></div>
+  <div class="perfil" role="tablist" aria-label="Los barcos" data-ta="n3"><button type="button" role="tab" id="t-cuter" aria-controls="ficha" aria-selected="false" tabindex=-1 data-b="cuter" style="--m:23.03"><i></i><span data-t="b_cuter">Cúter</span></button><button type="button" role="tab" id="t-balandra" aria-controls="ficha" aria-selected="false" tabindex=-1 data-b="balandra" style="--m:30.06"><i></i><span data-t="b_balandra">Balandra</span></button><button type="button" role="tab" id="t-bergantin" aria-controls="ficha" aria-selected="false" tabindex=-1 data-b="bergantin" style="--m:38.03"><i></i><span data-t="b_bergantin">Bergantín</span></button><button type="button" role="tab" id="t-urca" aria-controls="ficha" aria-selected="false" tabindex=-1 data-b="urca" style="--m:35.6"><i></i><span data-t="b_urca">Urca</span></button><button type="button" role="tab" id="t-fragata" aria-controls="ficha" aria-selected="true" data-b="fragata" style="--m:45.03"><i></i><span data-t="b_fragata">Fragata</span></button></div>
+  <div class="ficha" id="ficha" role="tabpanel" tabindex="0" aria-labelledby="t-fragata"><div data-b="cuter" hidden><img src="portada/t_cuter.webp" alt="" width="1600" height="1100" loading="lazy"><div class="dato"><h3 data-t="b_cuter">Cúter</h3><p data-t="b_cutert">El más pequeño y el que entra en cualquier sitio. Un patrón y dos marineros bastan para llevarlo.</p><dl><div><dt data-t="b_e">Eslora</dt><dd>17 m</dd></div><div><dt data-t="b_p">Palos</dt><dd>1</dd></div><div><dt data-t="b_c">Cañones</dt><dd data-t=b_cc>2 y 4 pedreros</dd></div><div><dt data-t="b_g">Tripulación fija</dt><dd>3</dd></div></dl></div></div><div data-b="balandra" hidden><img src="portada/t_balandra.webp" alt="" width="1600" height="1100" loading="lazy"><div class="dato"><h3 data-t="b_balandra">Balandra</h3><p data-t="b_balandrat">Más casco, con rancho y cámara bajo cubierta. Junto al cúter, la única que atraca en los puertos pequeños.</p><dl><div><dt data-t="b_e">Eslora</dt><dd>22 m</dd></div><div><dt data-t="b_p">Palos</dt><dd>1</dd></div><div><dt data-t="b_c">Cañones</dt><dd>6</dd></div><div><dt data-t="b_g">Tripulación fija</dt><dd>4</dd></div></dl></div></div><div data-b="bergantin" hidden><img src="portada/t_bergantin.webp" alt="" width="1600" height="1100" loading="lazy"><div class="dato"><h3 data-t="b_bergantin">Bergantín</h3><p data-t="b_bergantint">Dos palos de velas cuadras. Se trepa por los obenques y se sale a la verga a aferrar la vela.</p><dl><div><dt data-t="b_e">Eslora</dt><dd>27 m</dd></div><div><dt data-t="b_p">Palos</dt><dd>2</dd></div><div><dt data-t="b_c">Cañones</dt><dd>8</dd></div><div><dt data-t="b_g">Tripulación fija</dt><dd>5</dd></div></dl></div></div><div data-b="urca" hidden><img src="portada/t_urca.webp" alt="" width="1600" height="1100" loading="lazy"><div class="dato"><h3 data-t="b_urca">Urca</h3><p data-t="b_urcat">Barco de carga. Lo pesado se iza con aparejo entre varios y baja a una bodega de dos pisos.</p><dl><div><dt data-t="b_e">Eslora</dt><dd>28 m</dd></div><div><dt data-t="b_p">Palos</dt><dd>3</dd></div><div><dt data-t="b_c">Cañones</dt><dd>4</dd></div><div><dt data-t="b_g">Tripulación fija</dt><dd>5</dd></div></dl></div></div><div data-b="fragata"><img src="portada/t_fragata.webp" alt="" width="1600" height="1100" loading="lazy"><div class="dato"><h3 data-t="b_fragata">Fragata</h3><p data-t="b_fragatat">Cuatro cubiertas, con cirujano, carpintería y pañol de pólvora. No cabe en los puertos pequeños: lleva un bote para ir a tierra.</p><dl><div><dt data-t="b_e">Eslora</dt><dd>33 m</dd></div><div><dt data-t="b_p">Palos</dt><dd>3</dd></div><div><dt data-t="b_c">Cañones</dt><dd>24</dd></div><div><dt data-t="b_g">Tripulación fija</dt><dd>6</dd></div></dl></div></div></div>
+</section>
+
+<section class="tuyo" id="tuyo">
+  <img class="casco" src="portada/fragata_noche.webp" alt="La popa de la fragata de noche, con las ventanas de la cámara encendidas" data-taa="y_a1" width="1600" height="1000" loading="lazy">
   <div class="texto">
-    <h2 data-t="u1">Puerto Aldaba</h2>
-    <p data-t="u2">Un pueblo de pescadores con dieciocho edificios, y en todos se entra andando: cruzas la puerta y el tejado se aparta para dejarte ver la sala. Los vecinos tienen su rutina, y es la misma para todos los que estáis allí.</p>
+    <h2 data-t="y0">Y un día, el tuyo</h2>
+    <p class="entra"><span class="est m" data-t="e_m">Más adelante</span> <span data-t="y1">Lo encargas en un puerto y se levanta en la grada, a la vista de todos y con las manos de quien quiera trabajar en él. Te lo entregan pelado: lo demás lo pones tú.</span></p>
   </div>
-  <div class="salas">
-    <figure><img src="portada/taberna.webp" alt="La taberna por dentro, de noche" data-taa="ap2" width="1920" height="1200" loading="lazy"><figcaption data-t="u3">La taberna, de noche</figcaption></figure>
-    <figure><img src="portada/plaza.webp" alt="La plaza del muelle, al caer la tarde" data-taa="ap3" width="1920" height="1200" loading="lazy"><figcaption data-t="u4">La plaza, al caer la tarde</figcaption></figure>
-  </div>
+  <figure><img src="portada/camara.webp" alt="La cámara del capitán, con la carta sobre la mesa y un farol" data-taa="y_a2" width="1280" height="800" loading="lazy"></figure>
+  <dl>
+    <div><dt data-t="y2">Cañones o bodega</dt><dd data-t="y2b">Eliges el tipo de cañón y cuántos montas. Cada uno que quitas deja sitio para más carga.</dd></div>
+    <div><dt data-t="y3">La cámara del capitán</dt><dd data-t="y3b">La amueblas a tu manera, con recuerdos de lo que has hecho, maquetas de los barcos en los que has servido y piezas únicas que hayas ganado.</dd></div>
+    <div><dt data-t="y4">Hundirse no es perderlo</dt><dd data-t="y4b">Si te lo mandan a pique pagas la reparación, pero el barco sigue siendo tuyo.</dd></div>
+  </dl>
 </section>
 
-<section class="estado" id="estado">
-  <h2 data-t="e0">Qué hay ya y qué falta</h2>
-  <p class="entra" data-t="e01">Es una beta: vas a encontrar fallos, tirones y cosas a medio hacer. Lo que cuentes sirve para arreglarlas.</p>
-  <div class="dos">
-    <div><h3 data-t="e1">Ya se puede</h3>
-      <ul>
-        <li data-t="s1">Viajar entre Puerto Aldaba y Cala Garza, con otra gente o por tu cuenta</li>
-        <li data-t="s2">Trabajar a bordo: carga, cabos, nudos, caña, bomba y ancla</li>
-        <li data-t="s8">Trepar a la cofa de cualquiera de los barcos y mirar desde arriba</li>
-        <li data-t="s3">Recorrer dos pueblos enteros, Puerto Aldaba y Cala Garza, y entrar en sus casas</li>
-        <li data-t="s4">Hacerte tu marinero o tu marinera: cuerpo, piel, pelo y barba</li>
-        <li data-t="s7">Jugarte los reales a los dados en la taberna, con la gente de allí o con otro jugador</li>
-        <li data-t="s5">Navegar con calma, con brisa o con temporal</li>
-        <li data-t="s6">Jugar en ordenador o en móvil, en español o en inglés</li>
-      </ul></div>
-    <div><h3 data-t="e2">Todavía no</h3>
-      <ul>
-        <li data-t="f1">Tener barco propio</li>
-        <li data-t="f2">El combate, que será en directo y con gente cargando los cañones</li>
-        <li data-t="f3">La piratería y quien la persiga</li>
-        <li data-t="f4">Comprar con lo que ganas: de momento los reales solo sirven para jugártelos</li>
-        <li data-t="f6">Más ropa: se empieza con la raída</li>
-        <li data-t="f5">Bajar a tierra en las demás islas y asentarte en una</li>
-      </ul></div>
+<section class="tierra" id="tierra">
+  <figure class="una"><img src="portada/taberna.webp" alt="La taberna por dentro, de noche" data-taa="g_a1" width="1920" height="1200" loading="lazy"></figure>
+  <div class="texto">
+    <h2 data-t="g0">En tierra se gasta el sueldo</h2>
+    <p data-t="g1">En los pueblos se entra andando: cruzas la puerta y el tejado se aparta para dejarte ver la sala. Los reales se van en ropa, o en los dados, contra la gente de allí o contra otro jugador.</p>
+    <p data-t="g2">Te haces tu marinero o tu marinera, con cuerpo, piel, pelo y barba, y lo vistes prenda a prenda.</p>
   </div>
+  <figure class="otra"><img src="portada/plaza.webp" alt="La plaza del muelle de Puerto Aldaba, al caer la tarde" data-taa="g_a2" width="1920" height="1200" loading="lazy"></figure>
+</section>
+
+<section class="ruta" id="estado">
+  <div class="cabeza"><h2 data-t="hh0">Qué hay ya y qué falta</h2>
+  <p data-t="hh1">Es una beta: vas a encontrar fallos y cosas a medio hacer. No damos fechas; cada parte entra cuando está probada.</p></div>
+  <div class="tres"><div class="s"><h3 data-t="e_s">Ya se juega</h3><ul><li data-t="h_s0">Cinco puertos unidos por catorce barcos que salen a su hora</li><li data-t="h_s1">Trabajar a bordo en cinco clases de barco, solo o con otros</li><li data-t="h_s2">Salidas de pesca completas: calar, cobrar, salar y vender</li><li data-t="h_s3">Labrar costillas, poner tablas y calafatear en el astillero</li><li data-t="h_s4">Prestigio, de grumete a patrón</li><li data-t="h_s5">Ropa a la venta, dados en la taberna y duelos de entrenamiento</li><li data-t="h_s6">Botes, nado y la vista desde la cofa</li></ul></div><div class="c"><h3 data-t="e_c">En construcción</h3><ul><li data-t="h_c0">El combate a cañonazos, con daño y heridos</li><li data-t="h_c2">San Telmo del Abrigo, la capital</li></ul></div><div class="m"><h3 data-t="e_m">Más adelante</h3><ul><li data-t="h_m0">Barco propio: encargarlo, armarlo y amueblarlo</li><li data-t="h_m1">Casas, comercio y precios vivos</li><li data-t="h_m2">Abordaje, piratería y campañas con la Marina</li><li data-t="h_m3">Los puertos ingleses y la guarida pirata</li><li data-t="h_m4">Fundar un asentamiento</li><li data-t="h_m5">Amigos, grupos y familias</li><li data-t="h_m6">Sonido y música</li></ul></div></div>
 </section>
 
 <section class="beta" id="beta">
@@ -178,7 +156,7 @@
         <label><input type="radio" name="con" value="acompanado"><span data-t="c4b">Con alguien</span></label></div><p class="mal" id="m-con" hidden></p></fieldset>
       <div class="campo"><label for="nota" data-t="c5">¿Por qué quieres entrar en la beta?</label>
         <textarea id="nota" name="nota" rows="3" maxlength="500" required aria-describedby="m-nota"></textarea><p class="mal" id="m-nota" hidden></p></div>
-      <div class="campo"><label for="de" data-t="c9">¿De dónde has conocido el juego?</label>
+      <div class="campo"><label for="de" data-t="c9">¿Cómo has conocido el juego?</label>
         <input id="de" name="de" type="text" maxlength="120" autocomplete="off" required aria-describedby="m-de"><p class="mal" id="m-de" hidden></p></div>
       <div class="trampa" aria-hidden="true"><label>Web <input name="web" type="text" tabindex="-1" autocomplete="off"></label></div>
       <div class="campo"><label class="casilla"><input type="checkbox" id="acepta" name="acepta" aria-describedby="m-acepta"><span><span data-t="c6">Acepto que se guarden estos datos para mi cuenta y para gestionar la beta.</span> <a href="privacidad.html" data-t="c7">Qué se guarda y cómo se borra</a></span></label><p class="mal" id="m-acepta" hidden></p></div>
@@ -197,7 +175,7 @@
         <input id="correo2" type="email" maxlength="120" autocomplete="email" inputmode="email"><button class="otroboton" type="button" id="guardacorreo" data-t="k6">Mandar el código aquí</button></div>
     </form>
     <div class="hecho" id="cerrado" hidden>
-      <h3 data-t="z1">El formulario todavía no está abierto</h3>
+      <h3 data-t="z1">Ahora mismo no podemos recoger solicitudes</h3>
       <p data-t="z2">Mientras tanto, pide tu sitio en el Discord del juego.</p>
       <p><a class="boton grande" href="https://discord.gg/frKTaM5NNY" data-t="z3">Pedirlo en el Discord</a></p>
     </div>
@@ -222,10 +200,11 @@
 </main>
 
 <footer>
-  <p><span>© 2026 Valravn X Games.</span> <span data-t="der">Todos los derechos reservados.</span></p>
-  <p data-t="capt">Todas las imágenes están sacadas del juego.</p>
+  <p><span>© 2027 Valravn X Games.</span> <span data-t="der">Todos los derechos reservados.</span></p>
+  <p data-t="capt">Todas las imágenes son del propio juego; algunas, de partes que aún se están construyendo.</p>
   <nav aria-label="Pie" data-ta="pie"><a href="https://discord.gg/frKTaM5NNY">Discord</a><a href="privacidad.html" data-t="priv">Privacidad</a></nav>
 </footer>
-<script src="portada/portada.js?v=4"></script>
+<script src="portada/datos.js?v=5"></script>
+<script src="portada/portada.js?v=6"></script>
 </body>
 </html>

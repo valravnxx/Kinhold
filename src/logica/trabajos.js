@@ -4,7 +4,7 @@
 import { PUERTOS, bocaDe } from './puertos.js';
 export const PLAZAS = 4, OFERTAS = 5, REPONE = 45;
 // reales por cada vez que se hace la tarea
-export const PAGA = { carga: 9, trinca: 10, amarra: 6, mayor: 12, cana: 12, bomba: 10, cabo: 10, descarga: 8, carreta: 16, aparejo: 11, braza: 11, calar: 14, pez: 3 };
+export const PAGA = { carga: 9, trinca: 10, amarra: 6, mayor: 12, cana: 12, bomba: 10, cabo: 10, descarga: 8, carreta: 16, aparejo: 11, braza: 11, calar: 14, pez: 3, remendar: 10, salar: 2, pesar: 8 };
 // cada tipo: lo que se cobra por embarcar y cuántas veces se paga cada tarea
 export const TIPOS = {
   carga: { base: 26, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, braza: 2, cana: 1, bomba: 1, cabo: 1, descarga: 1 } },
@@ -14,11 +14,11 @@ export const TIPOS = {
   bergantin: { base: 52, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, braza: 3, cana: 1, bomba: 1, cabo: 1, descarga: 1, carreta: 1, aparejo: 4 }, nave: 'bergantin' },
   // la fragata es de guerra: no lleva mercancía, se abastece para la patrulla
   fragata: { base: 64, tareas: { carga: 1, trinca: 1, amarra: 1, mayor: 1, braza: 3, cana: 1, bomba: 1, cabo: 1, descarga: 1 }, nave: 'fragata' },
-  // la pesca (pesca.js): sale con sal y cestos, cala la red, la cobra y vuelve al mismo puerto. Un sueldo pequeño y, aparte, lo que se saque de la red
-  pesca: { base: 32, tareas: { carga: 1, amarra: 1, mayor: 1, cana: 1, calar: 1, pez: 7, bomba: 1, cabo: 1, descarga: 1 } },
+  // la pesca (pesca.js): sale con sal y cestos, cala la red, la cobra, de vuelta remienda y sala, y vende en la lonja. Un sueldo pequeño y, aparte, cada faena. Lo que dé la venta es del dueño del barco
+  pesca: { base: 32, tareas: { carga: 1, amarra: 1, mayor: 1, cana: 1, calar: 1, pez: 7, remendar: 1, salar: 7, bomba: 1, cabo: 1, descarga: 1, pesar: 1 } },
   agua: { base: 38, tareas: { amarra: 1, mayor: 1, bomba: 3, cabo: 1 }, fuga: true } };
-// lo que se manda desde cada puerto y en qué va: b barril, c caja, s saco, f fardo. De cuatro a ocho bultos, según el viaje
-export const CLASES = ['barril', 'caja', 'saco', 'fardo'], MERCANCIAS = [[['Harina y vino', 'bbss'], ['Herramienta y brea', 'cbcbc'], ['Velas y jabón', 'ccsc']], [['Azúcar y ron', 'sbsb'], ['Tabaco y miel', 'fbffb'], ['Pescado en salazón y lana', 'bfbf']]];
+// lo que se manda desde cada puerto y en qué va: b barril, c caja, s saco, f fardo; de la pesca, p cesto de pescado fresco, j cajón de salado. De cuatro a ocho bultos, según el viaje
+export const LETRAS = 'bcsfpj', CLASES = ['barril', 'caja', 'saco', 'fardo', 'cesto', 'cajon'], MERCANCIAS = [[['Harina y vino', 'bbss'], ['Herramienta y brea', 'cbcbc'], ['Velas y jabón', 'ccsc']], [['Azúcar y ron', 'sbsb'], ['Tabaco y miel', 'fbffb'], ['Pescado en salazón y lana', 'bfbf']]];
 // la balandra lleva más
 export const MAYORES = [[['Paño, vino y clavos', 'ffbfbc'], ['Aceite, harina y loza', 'bsbscs']], [['Azúcar, ron y cacao', 'sbssbs'], ['Tabaco, sal y cueros', 'fbfsff']]];
 // y los grandes, además de seis bultos, dos piezas que no se pueden llevar a mano: van en la carreta y las iza el barco (pesada.js)
@@ -36,7 +36,7 @@ export const cargasDe = (barco, de, a) => RUTAS[de + '-' + a]?.[barco] || (a ===
 export const nuevoEncargo = (de, a, que, p, donde = 'muelle', pes = null) => { const e = { de, a, que, p, ...(pes ? { pes: { t: pes.map(k => ['pipa', 'cajon', 'bala', 'loza'].indexOf(k)), e: (donde === 'muelle' ? 'a' : 'b').repeat(pes.length), g: pes.map(() => 0) } } : {}), n: p.length, l: { muelle: [], bodega: [], entregados: [] }, muelle: 0, bodega: 0, entregados: 0, ya: '' }; for (let i = 0; i < p.length; i++) mete(e, donde, i); return e; };
 export function mete(e, d, i) { e.l[d].push(i); e[d] = e.l[d].length; }
 export function saca(e, d) { if (!e.l[d].length) return null; const i = e.l[d].pop(); e[d] = e.l[d].length; return i; }
-export const claseDe = (e, i) => 'bcsf'.indexOf(e.p[i]), encima = (e, d) => claseDe(e, e.l[d].at(-1));
+export const claseDe = (e, i) => LETRAS.indexOf(e.p[i]), encima = (e, d) => claseDe(e, e.l[d].at(-1));
 // lo que no aparece en ninguna lista (iba en brazos cuando se apagó el servidor) vuelve al montón o a la bodega
 export function cuadra(e, d) { const hay = new Set(Object.values(e.l).flat()), fuera = new Set(e.fuera || []); for (let i = 0; i < e.p.length; i++) if (!hay.has(i) && !fuera.has(i)) mete(e, d, i); }
 const BARCOS = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Collalba', 'El Zarapito', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'San Simón', 'La Paloma', 'El Albatros', 'Santa Elvira', 'La Marea', 'San Elmo', 'El Cernícalo', 'La Bonanza', 'Santa Clara', 'El Alción', 'La Concha', 'El Pelícano', 'Santa Rosa', 'San Blas', 'La Estrella', 'El Rabihorcado'];
