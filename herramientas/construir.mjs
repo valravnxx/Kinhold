@@ -12,7 +12,7 @@ for (const k of ['buey', 'carreta', 'carga_pesada']) { R[k] = k + '.glb'; APARTE
 writeFileSync('rec/rapier.js', (await build({ stdin: { contents: "import R from '@dimforge/rapier3d-compat';globalThis.RAPIER_=R", resolveDir: '.' }, bundle: true, minify: true, format: 'iife', write: false, legalComments: 'none' })).outputFiles[0].text + ';var RAPIER=globalThis.RAPIER_;'); R.rapier = 'rapier.js'; APARTE.push('rapier');
 for (const i of ['G', 'C', 'K']) { R['terreno_' + i] = `terreno_${i}.bin`; APARTE.push('terreno_' + i); }   // el suelo de los puertos pequeños: con el juego ya abierto
 R.tablado = 'tablado.glb'; R.sable = 'sable.glb'; R.duelo_clips = 'duelo_clips.json'; APARTE.push('tablado', 'sable', 'duelo_clips');   // el duelo: el tablado, al llegar al puerto; lo demás, al acercarse
-R.duende_piezas = 'duende_piezas.glb'; R.caidas = 'caidas.bin'; APARTE.push('duende_piezas', 'caidas'); for (const k of ['peces', 'peces_m', 'aparejo_red', 'calar_red']) { R[k] = k + '.glb'; APARTE.push(k); }   // la pesca: la primera vez que se cala una red
+R.duende_piezas = 'duende_piezas.glb'; R.caidas = 'caidas.bin'; APARTE.push('duende_piezas', 'caidas'); for (const k of ['peces', 'peces_m', 'aparejo_red', 'calar_red', 'remienda_red', 'sal_red', 'abiertos', 'lonja']) { R[k] = k + '.glb'; APARTE.push(k); }   // la pesca: la primera vez que se cala una red
    // la mesa de dados: al acercarse a la taberna
 for (const f of readdirSync('rec/mundo')) { const k = 'mundo/' + f.slice(0, -4); R[k] = 'mundo/' + f; APARTE.push(k); }   // el terreno fino, por hojas de 4 km
 for (const f of readdirSync('rec/carta')) { const k = 'carta/' + f.slice(0, -5); R[k] = 'carta/' + f; APARTE.push(k); }
