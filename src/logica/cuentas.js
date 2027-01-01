@@ -7,8 +7,8 @@
 //   el autor es el de la conexión (el personaje que ya llevas pasa a tu cuenta); al entrar con ella, vuelves a ese autor.
 // - La contraseña nunca se guarda ni se apunta en claro: solo su resumen lento con su sal.
 // - El usuario se compara sin mayúsculas (Ana y ana son la misma cuenta) y se guarda tal como lo escribió.
-// - Demasiados intentos: tras FALLOS_USUARIO contraseñas mal seguidas a una cuenta desde una dirección, no deja probar más
-//   desde ahí durante ESPERA ms (y tras FALLOS_CUENTA desde todas, desde ninguna); tras FALLOS_ORIGEN fallos desde la misma dirección (a cualquier cuenta) en ESPERA ms, esa dirección tampoco.
+// - Demasiados intentos: tras FALLOS_USUARIO contraseñas mal seguidas a una cuenta desde una dirección, hay que esperar unos segundos
+//   entre una y otra (PAUSA, el doble cada vez, hasta PAUSA_TOPE). Eran 15 minutos, y quien no se acuerda de su contraseña no vuelve (valravnx, 1 ene 2027). (Y tras FALLOS_CUENTA desde todas, desde ninguna); tras FALLOS_ORIGEN fallos desde la misma dirección (a cualquier cuenta) en ESPERA ms, esa dirección tampoco.
 //   Crear cuentas (cuentas más seguras, valravnx, 2 nov: «ahora puedes hacer mil sin problema»): como mucho ALTAS_ORIGEN
 //   por dirección en ALTAS_VENTANA ms y ALTAS_TOTAL en total (de todas las direcciones) en ALTAS_VENTANA ms; y entre una
 //   alta y la siguiente desde la misma dirección, una espera que crece: ESPERA_ALTA ms tras la primera del día, el doble
@@ -40,6 +40,7 @@ export const FALLOS_CUENTA = 100;   // a una cuenta desde todas: así nadie cier
 export const FALLOS_ORIGEN = 20;
 export const FALLOS_RED = 40;       // desde una red IPv6 entera (/48), a cualquier cuenta
 export const ESPERA = 15 * 60 * 1000;
+export const PAUSA = 10 * 1000, PAUSA_TOPE = 60 * 1000;   // a quien falla muchas veces seguidas su contraseña
 export const ALTAS_ORIGEN = 3;
 export const ALTAS_TOTAL = 30;
 export const ALTAS_VENTANA = 60 * 60 * 1000;
@@ -132,7 +133,14 @@ export class Contador {
   falta(k, ahora) { const l = this._vivas(k, ahora); return l.length >= this.maximo ? Math.max(0, l[l.length - this.maximo] + this.ventana - ahora) : 0; }
 }
 
+// Como el contador, pero al llegar al máximo no cierra: hace esperar cada vez un poco más desde el último fallo.
+export class Freno extends Contador {
+  falta(k, ahora) { const l = this._vivas(k, ahora), n = l.length - this.maximo; return n < 0 ? 0 : Math.max(0, l[l.length - 1] + Math.min(PAUSA_TOPE, PAUSA * 2 ** n) - ahora); }
+}
+
 const minutos = (ms) => Math.max(1, Math.ceil(ms / 60000));
+// lo que se le dice a quien tiene que esperar: en segundos si es poco
+export const motivoEspera = ms => ms <= 90000 ? `Demasiados intentos seguidos. Espera ${Math.max(1, Math.ceil(ms / 1000))} s o cambia la contraseña.` : `Demasiados intentos; prueba dentro de ${minutos(ms)} min.`;
 
 // El registro de cuentas. resumir(clave, sal) → Promise<texto> (lento); sal() → texto nuevo; iguales(a, b) → compara en
 // tiempo fijo. Lo que se guarda de cada cuenta: { usuario, autor, sal, hash, t } (nunca la contraseña).
@@ -143,7 +151,7 @@ export class Cuentas {
     this.resumir = resumir; this.sal = sal; this.iguales = iguales;
     this.porUsuario = new Map(); this.porAutor = new Map();
     this.porCorreo = new Map();   // clave del correo (confirmado o no) → clave del usuario
-    this.fallosUsuario = new Contador(FALLOS_USUARIO, ESPERA);   // por lo que se escribió y la dirección
+    this.fallosUsuario = new Freno(FALLOS_USUARIO, ESPERA);   // por lo que se escribió y la dirección
     this.fallosCuenta = new Contador(FALLOS_CUENTA, ESPERA);
     this.fallosRed = new Contador(FALLOS_RED, ESPERA);
     this.fallosOrigen = new Contador(FALLOS_ORIGEN, ESPERA);
@@ -254,7 +262,7 @@ export class Cuentas {
     const k = claveDeUsuario(c.usuario);
     origen = claveDeOrigen(origen);
     const { espera, bien } = this._intento(k, k, origen, ahora);
-    if (espera > 0) return { ok: false, motivo: `Demasiados intentos; prueba dentro de ${minutos(espera)} min.`, bloqueado: true };
+    if (espera > 0) return { ok: false, motivo: motivoEspera(espera), bloqueado: true };
     if (typeof clave === 'string' && clave && clave.length <= CLAVE_MAX * 4 && this.iguales(await this.resumir(clave, c.sal), c.hash)) { bien(); return { ok: true }; }
     return { ok: false, motivo: 'La contraseña actual no es correcta.' };
   }
@@ -335,7 +343,7 @@ export class Cuentas {
     origen = claveDeOrigen(origen);
     let c = this.porUsuario.get(k);
     const q = claveDeUsuario(String(quien).trim().slice(0, 300)), { espera, bien } = this._intento(q, c ? k : '?' + q, origen, ahora);
-    if (espera > 0) return { ok: false, motivo: `Demasiados intentos; prueba dentro de ${minutos(espera)} min.`, bloqueado: true };
+    if (espera > 0) return { ok: false, motivo: motivoEspera(espera), bloqueado: true };
     if (!c) { if (!this.falsa) { const sal = this.sal(); this.falsa = { sal, hash: await this.resumir(this.sal(), sal) }; } }
     const ref = c || this.falsa;
     const hash = await this.resumir(clave, ref.sal);
