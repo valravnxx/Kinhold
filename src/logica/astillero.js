@@ -1,8 +1,8 @@
 // Kinhold 2 — los trabajos del astillero (lógica pura): qué faenas hay en cada puerto, dónde está el maestro que las da y dónde se hacen, cuánto se paga y qué se comprueba.
 // valravnx, 1 ene 2027: labrar la costilla, poner la tabla y calafatear, aprobadas las tres; en El Carenero, todas; en Puerto Aldaba, la costilla. Se cobra por pieza.
-// El casco de la grada no crece todavía: eso llega con los barcos de encargo. LA PAGA ES PROVISIONAL: sale de 1 min 54 s por costilla a lo que dejan los viajes, unos 7,5 reales el minuto.
+// Siempre hay trabajo; si la pieza es para un barco encargado (obra.js) se cobra más (valravnx, 1 ene, 11:47). LA PAGA ES PROVISIONAL: sale de 1 min 54 s por costilla a lo que dejan los viajes, unos 7,5 reales el minuto.
 import { PUERTOS, YM } from './puertos.js'; import { nuevaPieza, golpea, L as LARGO, N as PUNTOS } from './talla.js';
-export const PAGA_PIEZA = { costilla: 15, tabla: 15, calafate: 15 };
+export const PAGA_PIEZA = { costilla: 15, tabla: 15, calafate: 15 }, SIN_ENCARGO = { costilla: 10, tabla: 10, calafate: 10 };
 export const FAENAS = { costilla: 'Labrar la costilla', tabla: 'Poner la tabla', calafate: 'Calafatear' };
 // maestro: dónde atiende. banco: dónde están los caballetes de labrar. grada: el centro del casco en el que se trabaja
 export const ASTILLEROS = [
@@ -31,4 +31,4 @@ export const DeAstillero = {
       const u = q.u[m.f], tipo = u === undefined ? 0 : (u + 1 + (Math.random() < .5 ? 0 : 1)) % 3, facil = m.f === 'costilla' && !q.n.costilla; q.u[m.f] = tipo; j.ob = { f: m.f, sem: 1 + Math.floor(Math.random() * 1e9), tipo, facil, t0: this.hora, p: a.puerto }; return this.a(j, { tipo: 'astillero', v: 'empieza', f: m.f, sem: j.ob.sem, t: tipo, facil }); }
     if (m.v !== 'hecho') return; const o = j.ob; if (!o) return; j.ob = null; const a = this.enAstillero(j), t = this.hora - o.t0; if (!a || a.puerto !== o.p || t > AGUANTA) return no('Te has alejado, y esa pieza la ha acabado otro.');
     let mal = t < MINIMO[o.f]; if (!mal && o.f === 'costilla') { const k = m.k; mal = !Number.isInteger(k) || k < 0 || k > PERDIDAS || t < 10 + (Array.isArray(m.g) ? m.g.length * .35 : 0) || !repiteCostilla(o.tipo, semDe(o.sem, k), o.facil, m.g); } if (mal) { this.sospecha(j, 'astillero'); return no('Esa pieza no ha valido. Prueba otra vez.'); }
-    const c = PAGA_PIEZA[o.f], q = this.cuentaAst(j); q.h.push(this.hora); q.n[o.f] = (q.n[o.f] || 0) + 1; j.reales += c; this.guardaJ(j); this.a(j, { tipo: 'astillero', v: 'cobra', f: o.f, c, reales: j.reales }); } };
+    const enc = this.piezaObra(a.puerto, o.f), c = (enc ? PAGA_PIEZA : SIN_ENCARGO)[o.f], q = this.cuentaAst(j); q.h.push(this.hora); q.n[o.f] = (q.n[o.f] || 0) + 1; j.reales += c; this.guardaJ(j); this.a(j, { tipo: 'astillero', v: 'cobra', f: o.f, c, enc, reales: j.reales }); } };

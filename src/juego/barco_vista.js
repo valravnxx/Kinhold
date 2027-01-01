@@ -36,7 +36,7 @@ export function crearBarcoVista({ cerca, medio, ligero, lejos }, mio = false, ti
   const ap_ = V.aparejo({ lona: mio ? lonaMia : lona, cabo: mio ? jarcia : obra, pieza: mio ? mataMia : obra, moton: mio ? motonMio : obra }, medio, mio); g.add(ap_.grupo); if (!mio) for (const q of p) for (const n of ['entre', 'interior', 'mecha', 'alto', ...V.faroles, 'palanca', 'rosa']) if (q?.[n]) q[n].visible = false; if (p[0].interior) p[0].interior.receiveShadow = true;
   const e = { y: 0, cab: 0, bal: 0, bota: 0, mayor: 0, foques: 0, panza: 1, cana: 0, gual: 0 }; let vieja = 0, dentro = false; const eCana = new THREE.Vector3(...V.cana.eje), PC = V.pico, y0 = p[0].pico?.position.clone();
   const atada = mio ? V.rueda ? [crearCabo(obra, 64, .014)] : [crearCabo(obra, 18, .015), crearCabo(obra, 18, .015)] : []; if (mio) g.add(...atada); for (const c of atada) c.visible = false;
-  const O = { V, ap_, grupo: g, piezas: p[0], e, tic: Math.floor(Math.random() * 4), x: 0, z: 0, rumbo: 0, v: 0, nivel: 0, atada: false, cabo: 0,
+  const O = { V, ap_, grupo: g, piezas: p[0], niveles: p, e, tic: Math.floor(Math.random() * 4), x: 0, z: 0, rumbo: 0, v: 0, nivel: 0, atada: false, cabo: 0,
     // b: { x, z, rumbo, v, w, cana }; a: { mayor, foques, escota, flamea, dura }; quieto: amarrado (no escora)
     cuadro(b, a, mar, viento, dt, dist = 0, seco = false) {
       Object.assign(O, { x: b.x, z: b.z, rumbo: b.rumbo, v: b.v }); const c = Math.cos(b.rumbo), s = Math.sin(b.rumbo), at = (x, z) => mar.agua(b.x + c * x + s * z, b.z - s * x + c * z);

@@ -6,7 +6,7 @@ from forma import *
 CAPA=dict(roble=0,cubierta=1,pintada=2,brea=3,hierro=4,bronce=5,cabo=6,lona=7,lana=8,ladrillo=9,liso=10,cobre=11,vidrio=12,luz=13)
 ES=dict(roble=.75,cubierta=.75,pintada=1.05,brea=1.5,hierro=.55,bronce=.4,cabo=1.,lona=1.1,lana=.45,ladrillo=.72,liso=.9,cobre=.5,vidrio=1.,luz=1.)
 def lin(h):h=[int(h[i:i+2],16)/255 for i in(1,3,5)];return A([c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4 for c in h])
-K={k:lin(v) for k,v in dict(roble='#7a5232',roble2='#5d3d25',claro='#a67c50',oscura='#4a3020',cub='#bd9668',cub2='#a48a66',forro='#8a6440',costilla='#775233',casco='#ad6c3a',fondo='#b9ab86',brea='#2a241f',cinta='#1c1d20',ocre='#b4853a',amura='#24333f',dentro='#8c3a2f',regala='#7e5230',palo='#b07c45',hierro='#3a3b40',hierro2='#5a5a5e',bronce='#b0853c',cabo='#bfa370',cabo2='#a58a58',alq='#352a21',lona='#d9ccb0',lona2='#cbbb99',papel='#d9c79a',rojo='#8c3026',azul='#34506a',verde='#3f5a45',crema='#d6cbb2',cuero='#5a3520',loza='#d8d2c2',cera='#e0cfa0',cobre='#96654a',plomo='#7d8085',negro='#17171a',blanco='#d8d4c8',teja='#a4624a').items()}
+K={k:lin(v) for k,v in dict(brasa='#b83e12',roble='#7a5232',roble2='#5d3d25',claro='#a67c50',oscura='#4a3020',cub='#bd9668',cub2='#a48a66',forro='#8a6440',costilla='#775233',casco='#ad6c3a',fondo='#b9ab86',brea='#2a241f',cinta='#1c1d20',ocre='#b4853a',amura='#24333f',dentro='#8c3a2f',regala='#7e5230',palo='#b07c45',hierro='#3a3b40',hierro2='#5a5a5e',bronce='#b0853c',cabo='#bfa370',cabo2='#a58a58',alq='#352a21',lona='#d9ccb0',lona2='#cbbb99',papel='#d9c79a',rojo='#8c3026',azul='#34506a',verde='#3f5a45',crema='#d6cbb2',cuero='#5a3520',loza='#d8d2c2',cera='#e0cfa0',cobre='#96654a',plomo='#7d8085',negro='#17171a',blanco='#d8d4c8',teja='#a4624a').items()}
 class Barco:
     def __init__(s,sem=1710):s.T=Taller(sem);s.p=[];s.r=np.random.default_rng(sem);s.pila=[(np.zeros(3),np.eye(3))];s.malas=[];s.g='casco'
     def en(s,o=(0,0,0),R=None,ry=0.):
@@ -20,6 +20,7 @@ class Barco:
             def __exit__(c,*a):s.g=c.a
         return C()
     def __call__(s,m,mat,col='roble',var=.06,e=1.,soga=0.):
+        if LISO and mat=='pintada':mat='roble';col=dict(ocre='claro',amura='casco',dentro='forro',rojo='costilla',crema='claro').get(col,col)   # sin pintar: la madera tal cual
         O,R=s.pila[-1];V=m.V@R.T+O;F=m.F;U=m.U*1.;a,b,c=V[F[:,0]],V[F[:,1]],V[F[:,2]]
         if np.einsum('ij,ij->i',a-V.mean(0),np.cross(b-a,c-a)).sum()<0:F=F[:,::-1];U=U[:,::-1]
         n=abiertas(F)
