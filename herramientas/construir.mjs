@@ -17,6 +17,7 @@ for (const k of ['costilla', 'tabla', 'calafate']) { R['astillero_' + k] = `asti
    // la mesa de dados: al acercarse a la taberna
 for (const f of readdirSync('rec/mundo')) { const k = 'mundo/' + f.slice(0, -4); R[k] = 'mundo/' + f; APARTE.push(k); }   // el terreno fino, por hojas de 4 km
 for (const f of readdirSync('rec/carta')) { const k = 'carta/' + f.slice(0, -5); R[k] = 'carta/' + f; APARTE.push(k); }
+for (const f of readdirSync('rec').filter(f => /^cara_/.test(f))) { const k = f.replace(/\.\w+$/, ''); R[k] = f; APARTE.push(k); }   // las caras: cada una, cuando alguien la lleva
 for (const f of readdirSync('rec').filter(f => /^ropa_.*\.glb$/.test(f))) { const k = f.slice(0, -4); R[k] = f; APARTE.push(k); }   // las prendas sueltas: solo se bajan las que alguien lleva puestas
 for (const k of FUERA) delete R[k]; if (modo === 'fragata' && process.env.MEDIOS) for (const k of ['cuter', 'balandra', 'urca', 'bergantin']) R[k] = k + '_medio.glb';   // MEDIOS=1: la fragata, entera; los demás barcos, con el modelo del móvil, para que la página suelta no pase de 400 MB
 if (modo === 'brazas' || modo === 'friega') for (const k in R) if (/^(pueblo\/(?!t_(tierra|arena|hierba|roca)_)|pueblo_|duende|caidas|vecinos_D)/.test(k)) delete R[k];   // «Maniobra de velas.html» y «Fregar el barco.html»: los cinco barcos, en la mar

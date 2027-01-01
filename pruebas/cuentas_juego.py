@@ -9,5 +9,5 @@ try:
             s=g.evaluate("[document.querySelector('#empieza').textContent,document.querySelector('#emal').textContent,document.querySelector('#ecuenta').innerText]");di(s)
             if s[0]=='Entrar' and 'Capitan' in s[2]:break
             time.sleep(2)
-        g.evaluate("document.querySelector('#empieza').click()");g.wait_for_function("document.documentElement.classList.contains('juega')&&K.co.yo");n=g.evaluate("[...K.co.gente.values()].find(p=>p.id===K.co.yo)?.nombre");di('dentro como',n);assert n=='Capitan';print('errores',[x for x in g.errores if 'ERR_' not in x][:3]);b.close()
+        g.evaluate("document.querySelector('#empieza').click()");g.wait_for_function("!document.querySelector('#vestidor').hidden");g.evaluate("(()=>{const q=s=>document.querySelector(s);q('#vnombre').value='Capitan';q('#vlisto').click();q('#vsi').click()})()");g.wait_for_function("!document.querySelector('#elenco').hidden");g.evaluate("document.querySelector('#elentra').click()");g.wait_for_function("document.documentElement.classList.contains('juega')&&K.co.yo");n=g.evaluate("[...K.co.gente.values()].find(p=>p.id===K.co.yo)?.nombre");di('dentro como',n);assert n=='Capitan';print('errores',[x for x in g.errores if 'ERR_' not in x][:3]);b.close()
 finally:P.kill()

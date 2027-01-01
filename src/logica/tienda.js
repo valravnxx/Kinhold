@@ -48,6 +48,8 @@ export const PLAN = {
 // las tiendas abiertas (puede haber más de una en un puerto): su sitio en el plan, la casa, quién atiende y dónde se pone uno para comprar (medidas de la casa). Un puerto nuevo solo tiene que añadirse aquí
 export const TIENDAS = [{ id: 'A', plan: 1, casa: 'sastreria', nombre: 'Sastrería', ante: [-1.4, -3.05] }, { id: 'A', plan: 'armas', casa: 'herreria', nombre: 'Herrería', rotulo: 'Comprar un sable', ante: [2.3, -3.75] }, { id: 'D', plan: 2, casa: 'g_abaceria', nombre: 'Abacería', ante: [-1.2, -1.65] }, { id: 'G', plan: 'g', casa: 'h_pulperia', nombre: 'Pulpería', ante: [2.45, -2.75] }, { id: 'C', plan: 'a', casa: 'c_pertrechos', nombre: 'Casa de pertrechos', ante: [-1.0, -2.25] }, { id: 'K', plan: 'h', casa: 'k_pulperia', nombre: 'Pulpería', ante: [-2.9, -2.55] }].map(t => {
   const puerto = PUERTOS.findIndex(p => p.id === t.id), c = PUERTOS[puerto].pueblo.CASAS.find(c => c.c === t.casa), [a, b] = t.ante; return { ...t, puerto, x: c.x + a * c.co + b * c.si, z: c.z - a * c.si + b * c.co, y: c.y, giro: c.ry }; });
+// dónde se puede uno cambiar de ropa: por ahora, donde la venden (valravnx, 1 ene 2027). Tu casa y la taberna, cuando estén, se añaden aquí. En la herrería, solo lo del cinto
+export const vestidorEn = (p, q) => { const t = p < 0 ? null : tiendaDe(p, q); return t && Math.hypot(t.x - q.x, t.z - q.z) < LEJOS + .4 ? t.plan === 'armas' ? 'cinto' : 'todo' : null; };
 export const LEJOS = 2.1, tiendasDe = p => TIENDAS.filter(t => t.puerto === p),
   // la de ese puerto; con varias, la que quede más cerca de donde se está
   tiendaDe = (p, q = null) => { const l = tiendasDe(p); return q && l.length > 1 ? l.reduce((a, b) => Math.hypot(b.x - q.x, b.z - q.z) < Math.hypot(a.x - q.x, a.z - q.z) ? b : a) : l[0] || null; };
