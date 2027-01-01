@@ -1,8 +1,8 @@
 // Kinhold 2 — la carrera de cada marinero (lógica pura): viajes cumplidos, incidentes y cuánto arrima el hombro. De ahí salen el prestigio y la paga.
 // No puntúa la habilidad en ninguna faena (valravnx, 31 dic, 17:26). Todo lo que se puede ajustar está en AJUSTE. Se guarda tal cual, en JSON.
 import { PAGA, TIPOS } from './trabajos.js';
-// gana: prestigio de un viaje bien trabajado en cada barco. flojo: lo que baja ir mirando. cortes: viajes seguidos sin conexión que se perdonan. mitad: con hacer esta parte de las faenas libres, se ha cumplido; por debajo de «vago», ha ido mirando
-export const AJUSTE = { gana: { cuter: 4, balandra: 6, urca: 9, bergantin: 10, fragata: 12 }, mitad: .5, vago: .25, deja: 12, flojo: 3, cortes: 2, parte: .5, salvado: .3 };
+// gana: prestigio de un viaje bien trabajado en cada barco. flojo: lo que baja ir mirando. cortes: viajes seguidos sin conexión que se perdonan. companero: lo que sube la paga por cada compañero que trabaja; rinde: qué parte de las faenas hay que hacer entre todos para cobrar el viaje entero; toca: se trabaja si se hace esta parte de lo que a uno le tocaría a partes iguales. mitad: con hacer esta parte de las faenas libres, se ha cumplido; por debajo de «vago», ha ido mirando
+export const AJUSTE = { gana: { cuter: 4, balandra: 6, urca: 9, bergantin: 10, fragata: 12 }, mitad: .5, vago: .25, deja: 12, flojo: 3, cortes: 2, parte: .5, salvado: .3, companero: .2, rinde: .9, toca: .5 };
 // los puestos: desde qué prestigio
 export const PUESTOS = [['grumete', 0], ['marinero', 30], ['timonel', 90], ['contramaestre', 220], ['patron', 450]];
 // los incidentes. cuesta: reales, si es fijo; los de carga cuestan parte de lo que valía la pieza. p: prestigio
@@ -20,7 +20,11 @@ export function leFalta(c, barco, k) { const p = GRANDES.has(barco) && Object.ha
 // a quien lleva dos viajes sin dar golpe, media paga por embarcar
 export const aMedias = c => c.flojos >= 2;
 const suma = o => Object.values(o).reduce((a, b) => a + b, 0);
-// v: { barco, patron, base, tareas: { faena: cuántas había }, hechas: { faena: veces }, otros: faenas que hizo otro jugador, vetadas: las que nadie hizo y a él no le dejaban hacer, inc: [{ k, vale, salvado }], deja, corte: no estaba conectado, antes: se fue sin llegar a salir }
+// las primas por ir con gente (valravnx, 1 ene, 11:08). Quien solo mira ni cuenta ni cobra; los peones van aparte. l: [{ c: clave, carrera }], todos los que van. Devuelve, de cada clave, cuántos compañeros suyos han trabajado y si entre todos lo han hecho casi todo
+export function primas(n, l) { const A = AJUSTE, nave = n.trabajo?.nave || 'cuter', ks = Object.keys(n.tareas || {}), puede = (q, k) => !leFalta(q.carrera, nave, k), T = (q, f) => ks.filter(k => q.some(w => puede(w, k))).reduce((s, k) => s + f(k), 0);
+  const hizo = q => ks.reduce((s, k) => s + Math.min(n.tareas[k][1], n.gana[q.c]?.[k] || 0), 0) + Math.floor((n.fregadas?.[q.c] || 0) + .05), van = new Set(l.filter(q => { const h = hizo(q); return h > 0 && h >= T([q], k => n.tareas[k][1]) / l.length * A.toca; }).map(q => q.c)), rinde = T(l, k => n.tareas[k][0]) >= T(l, k => n.tareas[k][1]) * A.rinde - 1e-9;
+  return c => van.has(c) && van.size > 1 ? { k: van.size - 1, rinde } : null; }
+// v: { barco, patron, base, tareas: { faena: cuántas había }, hechas: { faena: veces }, otros: faenas que hizo otro jugador, vetadas: las que nadie hizo y a él no le dejaban hacer, inc: [{ k, vale, salvado }], prima: lo que da primas() para él, deja, corte: no estaba conectado, antes: se fue sin llegar a salir }
 export function cierra(c0, v) {
   const c = JSON.parse(JSON.stringify(c0)), A = AJUSTE, T = { base: v.base ?? TIPOS[TIPO_DE[v.barco]].base, tareas: v.tareas || TIPOS[TIPO_DE[v.barco]].tareas }, l = [], total = suma(T.tareas), hechas = {}; for (const k in T.tareas) { const n = Math.min(T.tareas[k], v.hechas[k] || 0); if (n) hechas[k] = n; } const limpias = Math.floor((v.fregado || 0) + .05) /* cada zona fregada en el viaje es una faena más */, mias = suma(hechas) + limpias, libres = Math.max(0, total - (v.otros || 0) - (v.vetadas || 0));
   // el hombro: de lo que quedaba por hacer, qué parte. Si los compañeros lo hicieron todo antes, nadie es un vago
@@ -32,6 +36,8 @@ export function cierra(c0, v) {
   if (v.antes) { c.p.es = Math.max(0, antes - pMe - pGr); c.limpios = 0; return { c, r: { l: [], c: 0, antes, ahora: c.p.es, pAntes, pAhora: puestoDe(c.p.es), hombro, nuevas: [], tono: 'antes' } }; }
   if (v.deja) { c.p.es = Math.max(0, antes - A.deja - pGr); c.dejados++; c.limpios = 0; return { c, r: { deja: true, l: [], c: 0, antes, ahora: c.p.es, pAntes, pAhora: puestoDe(c.p.es), hombro, nuevas: [], tono: 'deja' } }; }
   if (!v.peon) l.push(['base', 1, media ? Math.round(T.base / 2) : T.base]); for (const k in hechas) l.push([k, hechas[k], hechas[k] * PAGA[k]]);
+  // las dos primas no se suman: se cobra la que dé más. El viaje entero es el que él podría haber hecho solo, con su prestigio
+  let prima = null; if (v.prima && !v.peon) { const mio = l.reduce((s, q) => s + q[2], 0), gente = Math.round(mio * A.companero * v.prima.k), rinde = v.prima.rinde ? l[0][2] + Object.entries(T.tareas).reduce((s, [k, n]) => s + (leFalta(c0, v.barco, k) ? 0 : n * PAGA[k]), 0) - mio : 0, x = Math.max(gente, rinde); if (x > 0) { prima = rinde > gente ? 'rinde' : 'gente'; l.push([prima, 1, x]); } }
   const cobra = l.reduce((s, q) => s + q[2], 0); l.push(...malas);
   // con algo grave no se gana nada; los golpes, como mucho, se comen lo ganado
   const paga = Math.max(0, cobra - quita), poco = hombro !== null && hombro < A.vago, corte = poco && !!v.corte && c.cortes < A.cortes, vago = poco && !corte, cumple = hombro === null || poco ? 0 : Math.min(1, hombro / A.mitad), gana = gr ? 0 : Math.round(A.gana[GRANDES.has(v.barco) && leFalta(c0, v.barco, 'mayor') ? 'cuter' : v.barco] * cumple); c.cortes = corte ? c.cortes + 1 : 0; if (!corte) c.flojos = vago ? c.flojos + 1 : 0;
@@ -39,7 +45,7 @@ export function cierra(c0, v) {
   c.viajes++; c.ganado += paga; c.barcos[v.barco] = (c.barcos[v.barco] || 0) + 1; if (v.patron) c.patrones[v.patron] = (c.patrones[v.patron] || 0) + 1; for (const k in hechas) c.faenas[k] = (c.faenas[k] || 0) + hechas[k];
   c.limpios = me + gr ? 0 : c.limpios + (poco ? 0 : 1); if (!gr) c.sinGrave++; if (!corte) c.de = [c.de[0] + Math.min(mias, Math.max(libres, suma(hechas))), c.de[1] + libres];
   const pAhora = puestoDe(c.p.es), nuevas = []; for (const [k, si] of HAZANAS) if (!c.hazanas[k] && si(c, { todas: suma(hechas) === total, me, gr, salvados: (v.inc || []).some(i => i.salvado) })) { c.hazanas[k] = c.viajes; nuevas.push(k); }
-  return { c, r: { l, c: paga, quita, antes, ahora: c.p.es, pAntes, pAhora, hombro, nuevas, media, me, gr, tono: gr ? 'grave' : vago ? c.flojos >= 2 ? 'vago2' : 'vago' : corte ? 'corte' : me ? (v.inc || []).some(i => i.salvado) ? 'rescate' : (v.inc || []).every(i => i.k === 'tumba') ? 'tumba' : 'golpes' : hombro === null ? 'nada' : hombro !== null && hombro < A.mitad ? 'justo' : 'bien' } };
+  return { c, r: { l, c: paga, quita, antes, ahora: c.p.es, pAntes, pAhora, hombro, nuevas, media, me, gr, ...(prima ? { prima } : {}), tono: gr ? 'grave' : vago ? c.flojos >= 2 ? 'vago2' : 'vago' : corte ? 'corte' : me ? (v.inc || []).some(i => i.salvado) ? 'rescate' : (v.inc || []).every(i => i.k === 'tumba') ? 'tumba' : 'golpes' : hombro === null ? 'nada' : hombro !== null && hombro < A.mitad ? 'justo' : 'bien' } };
 }
 // lo que se queda para siempre, aunque baje el prestigio
 export const HAZANAS = [['primero', c => c.viajes >= 1], ['limpios10', c => c.limpios >= 10], ['todas', (c, r) => r.todas], ['rescate', (c, r) => r.salvados], ['tres', c => ['balandra', 'urca', 'bergantin'].every(b => c.barcos[b])], ['cincuenta', c => c.viajes >= 50]];
