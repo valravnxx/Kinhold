@@ -136,7 +136,7 @@ export function crearGente(gltf, { pelo, mapas = {}, datos, camara, cerca = 9, e
       // que se pase de un movimiento a otro con inercia; media: en cuánto se gasta la mitad del cambio. Hay que decirlo en cada imagen. otro: un segundo movimiento con el que se mezcla, { a, s, k }
       suave(media, otro = null) { if (faena) { faena.h = media; faena.o = otro; } }, sacude(...a) { (sac ??= crearSacudida(H)).empuja(...a); for (const h of sac.huesos) if (!toca.some(t => t[0] === h)) toca.push([h, h.quaternion.clone()]); },
       // trabajar un cabo con las dos manos: lo mueve oficio.js, no un movimiento grabado. Hay que decirlo en cada imagen
-      labora(j) { labor = j; if (j) { if (!oficio) empleado(); if (j.f === 'presas') j.alz = alzado * (C ? C.escala : 1); faena = j.f === 'friega' ? { a: 'quieto', s: 0 } : j.f === 'presas' ? j.base : { a: j.f === 'nudo' ? 'atar' : 'tirar', s: j.f === 'nudo' ? 0 : .30 }; } }, get oficio() { return oficio; }, mira(p) { cara.mira(p); },
+      labora(j) { labor = j; if (j) { if (!oficio) empleado(); if (j.f === 'presas') j.alz = alzado * (C ? C.escala : 1); faena = j.f === 'friega' || j.f === 'pulso' ? { a: 'quieto', s: 0 } : j.f === 'presas' ? j.base : { a: j.f === 'nudo' ? 'atar' : 'tirar', s: j.f === 'nudo' ? 0 : .30 }; } }, get oficio() { return oficio; }, mira(p) { cara.mira(p); },
       get ocupado() { return sale > 0 && post === null; }, get postura() { return post; },
       // suelo: función (x, z) del suelo que pisa cada pie, en las medidas del padre; null en llano
       suelo: null,
