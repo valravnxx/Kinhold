@@ -15,14 +15,14 @@ def bola(x,y,rx,ry,dos=True):
 CF={
 'viejo':dict(pliegue=1.0,rincon=1.0,rubor=.55,nariz=.62,mejilla=.45,pecas=0,manchas=1,curtido=.55,venas=1,ojeras=.8,sombra_barba=.55,labio=(.90,.70,.66),labio_f=.62,borde=.35,
   ceja=dict(pts=[(7,837.5),(20,843),(36,846.5),(52,842.5),(60,838)],alto=[5.4,7.4,7.2,5.6,2.6],n=430,largo=8.5,rev=.5,grosor=.85)),
-'joven':dict(pliegue=.55,rincon=.8,rubor=.6,nariz=.36,mejilla=.55,pecas=1,manchas=0,curtido=.12,venas=0,ojeras=.3,sombra_barba=.12,labio=(1.0,.70,.66),labio_f=.66,borde=.15,
+'joven':dict(pliegue=.12,rincon=.8,rubor=.6,nariz=.2,mejilla=.6,pecas=1,manchas=0,curtido=.05,venas=0,ojeras=0,sombra_barba=.12,labio=(1.0,.70,.66),labio_f=.66,borde=.15,
   ceja=dict(pts=[(9,841),(22,845.5),(36,848),(49,845),(57,840)],alto=[5.0,6.2,5.4,3.8,1.6],n=400,largo=6.0,rev=.24,grosor=.75))}
 _b=dict(pliegue=.9,rincon=.95,rubor=.5,nariz=.4,mejilla=.4,pecas=0,manchas=0,curtido=.3,venas=0,ojeras=.4,sombra_barba=.5,labio=(.96,.68,.64),labio_f=.66,borde=.2)
 CF.update({
 # bronco: barba de dos días, nariz castigada y una cicatriz que le parte la ceja
 'ancho':dict(_b,curtido=.5,nariz=.6,mejilla=.35,ojeras=.55,sombra_barba=.85,labio=(.92,.68,.63),labio_f=.55,h=(4.8,5.4),cicatrices=[[(-27,856),(-31,848),(-33.5,839),(-35,834)],[(-39,811),(-42,803),(-46,797)],[(16,729),(20,723),(21,716)]],corte=(-32.5,2.0),puente=.85,
   ceja=dict(pts=[(7,837.5),(20,841.5),(34,845.5),(48,845.5),(58,842)],alto=[6.0,7.6,7.4,5.8,2.6],n=520,largo=6.5,rev=.42,grosor=.95)),
-'labios':dict(_b,pliegue=.6,rubor=.35,nariz=.2,mejilla=.25,curtido=.12,ojeras=.25,sombra_barba=.22,labio=(.90,.56,.55),labio_f=.72,h=(11.0,10.5),ancho_boca=30.5,raya=2.1,
+'labios':dict(_b,pliegue=.6,rubor=.35,nariz=.2,mejilla=.25,curtido=.12,ojeras=.25,sombra_barba=.22,labio=(.90,.62,.60),labio_f=.62,h=(11.0,10.5),ancho_boca=30.5,raya=2.1,
   ceja=dict(pts=[(9,841),(22,844),(36,846),(49,844.5),(58,840.5)],alto=[4.8,5.6,5.2,3.8,1.4],n=520,largo=4.6,rev=.2,grosor=.8)),
 # seco y ojeroso: cejas finas que suben, un lunar
 'aguileno':dict(_b,pliegue=.8,nariz=.45,mejilla=.15,curtido=.25,ojeras=1.,sombra_barba=.75,manchas=.45,labio=(.90,.68,.66),labio_f=.5,h=(4.2,4.6),lunares=[(-31,770,1.5),(41,806,.9)],
@@ -46,6 +46,11 @@ def ceja(c,sem):
     f=cv2.resize(im,(W,H),interpolation=cv2.INTER_AREA)/255.
     return f
 FI={'viejo':(1.25,9.5,.95,1.0),'joven':(.86,6.6,.72,.8),'ancho':(1.15,7.4,1.0,1.1),'labios':(.90,5.2,.85,1.0),'aguileno':(.92,7.2,.80,.9),'redondo':(1.0,6.0,.85,.95)}   # alto, largo del pelo, grosor, cuántos
+# cuánto bajan las cejas desde la cresta del hueso, de dentro a fuera, y cuánto caen las comisuras: es lo que da el ceño de cada escultura
+CAE={'viejo':(np.array([8.6,6.6,4.2,3.0,3.6]),1.0),'joven':(np.array([6.8,5.6,4.6,4.2,5.0]),0.),'ancho':(np.array([10.4,8.2,5.4,3.8,3.8]),1.2),'labios':(np.array([8.8,6.8,4.6,3.6,4.2]),0.),'aguileno':(np.array([8.4,6.4,4.2,3.2,3.6]),.8),'redondo':(np.array([6.0,4.8,3.8,3.6,4.6]),-.6)}
+def boca(h):
+    f=G(h['fino'],1.2);h_,w_=f.shape;Y=Y1-(np.arange(h_)+.5)/h_*(Y1-Y0);X=X0+(np.arange(w_)+.5)/w_*(X1-X0);m=(Y<753)&(Y>744);x=np.arange(0,31,3.);v=[Y[m][(f[m][:,abs(X-a).argmin()]+f[m][:,abs(X+a).argmin()]).argmax()] for a in x]
+    return np.polyval(np.polyfit(x[1:-1],v[1:-1],2),x)
 def hueso(k,c):
     h=np.load(f'/tmp/caras/h_{k}.npz');n=h['n'];h_,w_=n.shape[:2];ny=G(n[...,1],2.5);Y=Y1-(np.arange(h_)+.5)/h_*(Y1-Y0);X=X0+(np.arange(w_)+.5)/w_*(X1-X0);m=(Y<866)&(Y>829);cr=[]
     for x in np.arange(10,62,2.):
@@ -53,7 +58,7 @@ def hueso(k,c):
         for s in (-1,1):
             q=ny[m,abs(X-s*x).argmin()];j=np.where(q<0)[0];v.append(Y[m][j[0]] if len(j) else 846)
         cr.append(np.mean(v))
-    cr=G(np.array(cr),2.2);x=np.arange(10,62,2.);f=FI[k];xs=np.array([8.5,19,32,45,56.5]);baja=np.array([5.4,3.9,2.7,2.5,3.6])
+    cr=G(np.array(cr),2.2);x=np.arange(10,62,2.);f=FI[k];xs=np.array([8.5,19,32,45,56.5]);baja=CAE[k][0]
     return dict(pts=[(a,np.interp(a,x,cr)-b) for a,b in zip(xs,baja)],alto=list(np.array([3.4,7.4,7.0,4.9,1.6])*f[0]),n=int(470*f[3]),largo=f[1]*.9,rev=.26 if k!='viejo' else .42,grosor=f[2]*.7)
 def hace(k):
     c=CF[k];h=np.load(f'/tmp/caras/h_{k}.npz');up=lambda a,o=1:cv2.resize(a.astype(np.float32),(W,H),interpolation=cv2.INTER_CUBIC)
@@ -108,9 +113,10 @@ def hace(k):
         for a_,b_,w_ in zip(q[:-1],q[1:],np.sin(np.linspace(.25,2.9,39))):cv2.line(m_,(int((a_[0]-X0)*9.6),int((Y1-a_[1])*9.6)),(int((b_[0]-X0)*9.6),int((Y1-b_[1])*9.6)),255,max(2,int(13*w_)),cv2.LINE_AA)
         cic=np.maximum(cic,cv2.resize(m_,(W,H),interpolation=cv2.INTER_AREA)/255.)
     # relieve pintado: rincones cargados de color, lomos claros
-    mul(ss(722,700,yy+.10*ax)*.8,(.93,.84,.80));bor=(1-ss(850,860,yy))*ss(708,722,yy);ra_=G(1-ao,2.2)*(.25+.75*bor);fino=np.where(fino>0,fino*bor,fino);ancho=np.where(ancho>0,ancho*bor,ancho);mul(ss(.04,.62,ra_)*.95,(.50,.33,.27));mul(ss(.05,.60,G(fino,2.0))*.55*c['pliegue'],(.70,.52,.45));mul(ss(1.0,4.6,G(ancho,3))*.30*c['pliegue'],(.80,.66,.59));mul(ss(-.10,-.85,G(fino,1.5))*.30,(1.08,1.07,1.04))
+    mul(ss(722,700,yy+.10*ax)*.8,(.93,.84,.80));bor=(1-ss(850,860,yy))*ss(708,722,yy);ra_=G(1-ao,2.2)*(.25+.75*bor);ra_=ra_*(1-.7*(k=='joven')*(1-ss(2.2,3.2,np.sqrt(((ax-34.5)/21)**2+((yy-823.5)/9.5)**2))));fino=np.where(fino>0,fino*bor,fino);ancho=np.where(ancho>0,ancho*bor,ancho);mul(ss(.04,.62,ra_)*.95,(.50,.33,.27));mul(ss(.05,.60,G(fino,2.0))*.85*c['pliegue'],(.62,.42,.35));mul(ss(1.0,4.6,G(ancho,3))*.42*c['pliegue'],(.76,.60,.53));mul(ss(-.10,-.85,G(fino,1.5))*.30,(1.08,1.07,1.04))
     # labios: dos formas suaves, apenas más rojas que la piel, y la raya de la boca a pluma
-    m=c.get('ancho_boca',27.5);u=np.clip(ax/m,0,1);ra=748.6+1.2*np.exp(-(xx/5)**2)*-.6+1.6*u**2;sup=ra+c['h'][0]*(1-u**1.9)*(1-.24*np.exp(-(xx/3.6)**2));inf=ra-c['h'][1]*(1-u**2.3)
+    m=c.get('ancho_boca',27.5);u=np.clip(ax/m,0,1);ra=np.interp(ax,np.arange(0,31,3.),boca(h))-CAE[k][1]*u**3;   # la raya va por donde la tiene la escultura
+    sup=ra+c['h'][0]*(1-u**1.9)*(1-.24*np.exp(-(xx/3.6)**2));inf=ra-c['h'][1]*(1-u**2.3)
     la=ss(-.7,.8,sup-yy)*ss(-1.0,1.2,yy-inf)*(ax<m);la=G(la,1.6);estr=1+.10*np.sin(xx*3.1+1.5*n3)*ss(2,5,np.abs(yy-ra)*1.5)
     mul(G(la,2.2)*c['labio_f']*.62,np.array(c['labio']));P*=(1+la*.05*(estr-1)*10)[...,None]*1;mul(la*(yy>ra)*.28,(.86,.78,.78));mul(bola(0,745,10,1.6,0)*.35,(1.10,1.06,1.05))
     d=np.abs(yy-ra);mul(np.exp(-(d/((.55+.35*(1-u))*c.get('raya',1.)))**2)*(ax<m+1.5)*ss(1.06,.9,ax/m)*.72,(.46,.28,.24));mul(bola(28.5,750,2.6,2.2)*.22,(.70,.52,.46));mul(bola(0,739.5,13,2.2,0)*.35,(.80,.66,.60))
