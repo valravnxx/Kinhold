@@ -85,7 +85,7 @@ try:
         r=min(mb,key=lambda w:abs(w[0]-q[0]))
         if abs(r[0]-q[0])<.02:ds.append(math.hypot(q[1]-r[1],q[2]-r[2]));giros.append(abs(q[6]-r[6]))
     v=[math.hypot(y[1]-x[1],y[2]-x[2])/max(.001,y[0]-x[0]) for x,y in zip(ma,ma[1:]) if y[0]-x[0]>.02];print('barco visto por los dos: separación media %.2f m, máxima %.2f m; altura sobre la ola %.3f m; velocidad entre cuadros %.1f a %.1f m/s'%(sum(ds)/len(ds),max(ds),sum(giros)/len(giros),min(v),max(v)));print('compañero en cubierta: se mueve',round(max(math.hypot(q[4]-ma[0][4],q[5]-ma[0][5]) for q in ma),3),'m estando quieto; red',a.e('K.red.rtt'),'ms, margen',round(a.e('K.red.retraso'),2))
-    b.ve(-1.05,-2.95,.12);b.ve(0,-2.95,.12);b.ve(0,.1,.2);b.ve(.62,1.12,.25);a.e("document.querySelector('#bprisa').click()")
+    b.ve(-1.05,-2.95,.12);b.ve(0,-2.95,.12);b.ve(0,.1,.2);b.ve(.62,1.12,.25)
     for i in range(400):
         e=nv(est());ac=a.acc()
         if i==20:foto('mar')
