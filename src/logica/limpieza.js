@@ -1,9 +1,9 @@
 // Kinhold 2 — la limpieza como trabajo (lógica pura): cuándo se ensucia un barco, el contrato de limpiar uno amarrado y el peón que friega en marcha.
 // Cómo se friega está en fregar.js. Aquí, quién cobra cuánto. valravnx, 31 dic 2026: contratos en puerto y en marcha, y a bordo siempre opcional; el peón cobra por
-// todo lo que limpia y, de extra, por lo demás en que eche una mano. valravnx, 1 ene 2027: el contrato paga 4 por zona y solo cuando queda limpio el barco entero. Las demás cifras son propuesta de Claude.
+// todo lo que limpia y, de extra, por lo demás en que eche una mano. valravnx, 1 ene 2027: el contrato paga 4 por zona y solo cuando queda limpio el barco entero. El peón, 5, provisional: valravnx lo deja a criterio de Claude hasta que se calcule la economía entera.
 import { ZONAS, Fregado, PAGA_CAPA } from './fregar.js'; import { PUERTOS } from './puertos.js'; import { ConClase } from './barcos.js';
 // reales por zona entera (son dos capas) según cómo se vaya. El contrato se cobra al acabar el barco, cada uno lo que ha limpiado. SUCIO: con cuántas zonas se ofrece; APURO: y con cuánto tiempo por cada una, que entre dos dé tiempo
-export const POR_ZONA = { suelto: PAGA_CAPA * 2, contrato: 4, peon: 10 }, LIMPIAN = 2, SUCIO = 3, APURO = 80;
+export const POR_ZONA = { suelto: PAGA_CAPA * 2, contrato: 4, peon: 5 }, LIMPIAN = 2, SUCIO = 3, APURO = 80;
 export const seFriega = tipo => !!ZONAS[tipo], cuantasZonas = tipo => Object.values(ZONAS[tipo]).reduce((s, l) => s + l.length, 0);
 // zonas que faltan por acabar
 export const sucias = fr => fr ? Object.values(fr.s).reduce((s, S) => s + S.z_.filter(z => z.capa < 3).length, 0) : 0;
