@@ -4,8 +4,10 @@ import * as THREE from 'three'; import { RACHA_GLSL } from '../logica/rachas.js'
 // la penumbra de three va punteada; aquí se quiere lisa
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', '.21');
 const V4 = n => Array.from({ length: n }, () => new THREE.Vector4());
+// lo que un golpe hace en la pantalla: uIm, dónde (0 a 1), tirón hacia ahí y bordes de color; uIn, cuánto se apaga lo demás (x) y el azar del grano (w); uRo, el borde rojo de quien lo recibe
+export const IM = { uIm: { value: new THREE.Vector4(.5, .5, 0, 0) }, uIn: { value: new THREE.Vector4() }, uRo: { value: 0 } };
 export const PU = {   // lo que comparten todos los materiales
-  uGol: { value: new THREE.Vector4() }, cGol: { value: new THREE.Vector3(1, .9, .7) },
+  uGol: { value: new THREE.Vector4() }, uCu: { value: new THREE.Vector4() }, cGol: { value: new THREE.Vector3(1, .9, .7) },
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
   cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCasaI: { value: new THREE.Matrix4() }, uCasaC: { value: new THREE.Vector4() }, uCasaD: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) },
   // los vanos: puertas, ventanas y escotillas por las que entra (o sale) la luz. uV0 centro y fuerza, uV1 ancho, uV2 alto, uV3 hacia dónde va y si es ventana con travesaños
@@ -22,7 +24,7 @@ float vano(int i,vec3 p){vec3 q=p-uV0[i].xyz,d=uV3[i].xyz,nr=cross(uV1[i].xyz,uV
 export const MODO = { simple: false }; const SIMPLE = f => MODO.simple ? '#define SIMPLE\n' + f : f;
 const RUIDO = (() => { let h = 9; const d = new Uint8Array(65536).map(() => (h = Math.imul(h ^ h >>> 15, 1 | h) + 0x6D2B79F5 | 0, (h ^ h >>> 13) & 255)), t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(); PU.uRu = { value: RUIDO };
 export const GLSL = `uniform sampler2D uRu;
-uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uGol;uniform vec3 cGol;uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
+uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uGol,uCu;uniform vec3 cGol;uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
 #ifndef SIMPLE
 ${VANO}
 #endif
@@ -67,6 +69,8 @@ float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35
  c+=alb*cSol*trans*max(-nl,0.)*sol*vec3(1.05,.86,.60)+alb*cSol*trans*.16*sol;
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
  float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
+ // el fogonazo de quien recibe: el cuerpo entero, dos o tres cuadros
+ if(uCu.w>.004){float k=uCu.w*(1.-smoothstep(.72,1.,length((P-uCu.xyz)/vec3(.62,1.02,.62))));c+=(alb*1.5+vec3(.10,.07,.04))*k*(.35+1.9*pow(1.-clamp(dot(n,v),0.,1.),1.6));}
  // la luz de un golpe de sable: un instante, desde donde ha dado
  if(uGol.w>.004){vec3 q=uGol.xyz-P;float d=dot(q,q);float k=uGol.w*(max(dot(n,q)/sqrt(d+1e-4),0.)*.62+.38)/(1.+d*7.);k/=1.+k*.5;c+=(alb*.85+.02)*cGol*k;}
  for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q),k=uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);
@@ -231,12 +235,17 @@ const GRIS = { c: ['#cfd3cd', '#8c9aa6', '#6e6d68', '#56707f', '#9fb0b4', '#b9c2
 const COC = `float coc(float z){float d=(z-uF.x)/z;d=sign(d)*max(0.,abs(d)-uF.w);return clamp(d*(d>0.?uF.y/(1.-uF.w):uF.z*1.6),-uF.z,uF.y)*uM;}`;
 export function crearRevelado(r, escena, cam) {
   const rt = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }); rt.depthTexture = new THREE.DepthTexture(4, 4, THREE.UnsignedIntType); rt.texture.minFilter = rt.texture.magFilter = THREE.LinearFilter;
-  const U = { A: { value: rt.texture }, Z: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, uL: { value: .0 }, uC: { value: 1 }, esc: { value: 1 }, nf: { value: new THREE.Vector2() }, uExp: { value: 1 }, velo: { value: 0 }, D: { value: null }, Br: { value: null }, uBr: { value: 0 }, uG1: { value: new THREE.Vector4() }, uG2: { value: new THREE.Vector4() }, uM: { value: 0 }, uF: { value: new THREE.Vector4(6, .01, .02, .2) } };
-  const m = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uL,uC,esc,uExp,velo,uM;uniform vec4 uF;uniform sampler2D D,Br;uniform float uBr;uniform vec4 uG1,uG2;${COC}
+  const U = { A: { value: rt.texture }, Z: { value: rt.depthTexture }, px: { value: new THREE.Vector2() }, uL: { value: .0 }, uC: { value: 1 }, esc: { value: 1 }, nf: { value: new THREE.Vector2() }, uExp: { value: 1 }, velo: { value: 0 }, D: { value: null }, Br: { value: null }, uBr: { value: 0 }, uG1: { value: new THREE.Vector4() }, uG2: { value: new THREE.Vector4() }, uM: { value: 0 }, uF: { value: new THREE.Vector4(6, .01, .02, .2) }, ...IM };
+  const m = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uL,uC,esc,uExp,velo,uM;uniform vec4 uF;uniform sampler2D D,Br;uniform float uBr,uRo;uniform vec4 uG1,uG2,uIm,uIn;${COC}
+float az(float n){return fract(sin(n*91.345+uIn.w)*4375.5453);}
 float z(vec2 d){float q=texture2D(Z,u+d*px).r*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}
 vec3 tono(vec3 x){x*=uExp;return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-void main(){vec3 c=texture2D(A,u).rgb;if(uM>.01){vec2 e=px*1.4;vec4 b=(texture2D(D,u)*2.+texture2D(D,u+e)+texture2D(D,u-e)+texture2D(D,u+vec2(e.x,-e.y))+texture2D(D,u+vec2(-e.x,e.y)))/6.;float k=max(smoothstep(.8,2.6,abs(coc(z(vec2(0.))))/px.y),b.a);c=mix(c,b.rgb,k);}if(uBr>.001)c=c*(1.-uBr*.6)+texture2D(Br,u).rgb*uBr;c=tono(c*.72);if(uG2.w>0.){float y=dot(c,vec3(.3,.59,.11));c*=mix(vec3(uG1.w,uG2.xy),uG1.rgb,smoothstep(.04,.42,y));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.z);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uG2.w);}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,(1.02+.09*uM)*uC);c=mix(c,c*c*(3.-2.*c),.18+.08*uM);
+void main(){vec3 c=texture2D(A,u).rgb;vec2 gd=u-uIm.xy;float gr=length(gd*vec2(px.y/px.x,1.));
+ if(uIm.z>.0005){float m=smoothstep(.30,.85,gr);vec3 s=vec3(0.);float gz=az(dot(floor(u/px),vec2(.0137,.0731)));for(int i=0;i<6;i++)s+=texture2D(A,u-gd*((float(i)+gz)/6.)*uIm.z*m).rgb;c=min(s/6.,vec3(60.));}
+ if(uM>.01){vec2 e=px*1.4;vec4 b=(texture2D(D,u)*2.+texture2D(D,u+e)+texture2D(D,u-e)+texture2D(D,u+vec2(e.x,-e.y))+texture2D(D,u+vec2(-e.x,e.y)))/6.;float k=max(smoothstep(.8,2.6,abs(coc(z(vec2(0.))))/px.y),b.a);c=mix(c,b.rgb,k);}if(uBr>.001)c=c*(1.-uBr*.6)+texture2D(Br,u).rgb*uBr;c=tono(c*.72);if(uG2.w>0.){float y=dot(c,vec3(.3,.59,.11));c*=mix(vec3(uG1.w,uG2.xy),uG1.rgb,smoothstep(.04,.42,y));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,uG2.z);c=clamp(c,0.,1.);c=mix(c,c*c*(3.-2.*c),uG2.w);}float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,(1.02+.09*uM)*uC);c=mix(c,c*c*(3.-2.*c),.18+.08*uM);
  if(uL>.001){float g=esc*1.1,a=z(vec2(0.)),s=0.;s+=max(0.,z(vec2(g,0.))+z(vec2(-g,0.))-2.*a);s+=max(0.,z(vec2(0.,g))+z(vec2(0.,-g))-2.*a);float k=smoothstep(.05,.11,s/a)*(1.-smoothstep(40.,260.,a));c=mix(c,c*vec3(.24,.18,.20),k*uL);}
+ if(uIn.x>.001){float y=dot(c,vec3(.3,.59,.11));c=mix(c,mix(vec3(y),c,.22)*vec3(.30,.36,.48),uIn.x*smoothstep(.10,.42,gr));}
+ if(uRo>.001){vec2 b=abs(u-.5)*2.;c=mix(c,vec3(.42,.02,.01),.8*uRo*smoothstep(.55,1.15,max(b.x,b.y)*.55+length(b)*.45));}
  c=pow(max(c,0.),vec3(1./2.2));vec2 q=u-.5;c*=1.-.22*dot(q,q)*1.4;c=mix(c,vec3(.03,.06,.09),velo);gl_FragColor=vec4(c,1.);}` });
   const rb = [0, 1].map(() => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false })), VS = 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', CAB = `varying vec2 u;uniform sampler2D A;uniform highp sampler2D Z;uniform vec2 px,nf;uniform float uM;uniform vec4 uF;${COC}`, uB = { ...U, B: { value: rb[0].texture } };
   const mB = new THREE.ShaderMaterial({ uniforms: U, depthTest: false, depthWrite: false, vertexShader: VS, fragmentShader: CAB + `void main(){vec3 c=vec3(0.);float k=0.,w=0.;for(int i=0;i<4;i++){vec2 o=(vec2(i&1,i>>1)*2.-1.)*px*.75;float q=texture2D(Z,u+o).r*2.-1.,z=2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x)),a=coc(z),p=1.+4.*abs(a)/.02;c+=min(texture2D(A,u+o).rgb,vec3(5.))*p;k+=a*p;w+=p;}gl_FragColor=vec4(c/w,k/w);}` });

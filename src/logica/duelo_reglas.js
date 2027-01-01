@@ -12,7 +12,7 @@ export const R = { vida: 8, asaltos: 3, x: 2.12, z0: 1.0, z1: 12.0, radio: .25, 
   empujon: { golpe: .46, fin: .86, llega: 1.70, paso: .60, atras: .30, da: 1, gasta: 26, mueve: 1.15, mueveG: 1.75, borde: .42 },
   sube: .03, para: 9, parado: 8, rebote: .52, tocado: .28, empujado: .40, roto: .72, borde: .24, choque: .30, aliento: 100, recobra: 26, recobraG: 7, espera: .40, falta: 30, memoria: .20 };
 // dónde empieza cada uno, y lo que se para el tiempo cuando el acero da en algo (s): sin esa pausa el golpe no pesa
-export const MARCAS = [8.4, 4.8], HIELO = { para: .05, choque: .07, toca: .055, tocaF: .10, rota: .09, patada: .07, agua: .12, cae: .12 };
+export const MARCAS = [8.4, 4.8], HIELO = { para: .08, choque: .11, toca: .09, tocaF: .15, rota: .14, patada: .11, agua: .12, cae: .20 };
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), vuelta = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 export const nadie = () => ({ lado: 0, frente: 0, a: false, g: false, e: false });   // lado: derecha +; frente: hacia el rival +
 const uno = (x, z, giro) => ({ x, z, giro, est: 'libre', t: 0, vida: R.vida, al: R.aliento, sin: false, calma: 0, n: 0, vx: 0, vz: 0, vl: 0, vf: 0, dio: false, quiere: null, tq: 0, antes: nadie(), cayo: 0, dur: 0, alto: 0, suelta: false });
