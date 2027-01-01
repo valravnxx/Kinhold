@@ -107,7 +107,7 @@ def casco(P):
             # escobenes: por aquí sale el cabo del ancla
             c=A([s*.24,2.86,8.45]);n=nz(A([s*.55,-.12,.83]));u=nz(np.cross([0,1.,0],n));Rm=np.stack([u,n,np.cross(u,n)],1);P(aro(.075,.030,22,9).en(c,Rm),'hierro','plomo');P(torno([(.076,-.16),(.082,-.16),(.082,0),(.076,0)],22).en(c,Rm),'hierro','negro') if False else None;P(torno([(.066,-.03),(.068,.0),(.0,.002)],20).en(c-n*.0,Rm),'liso','negro',0)
         vv=np.linspace(0,1,10);p=A([[0,YK+v*(yr(-8.5)-YK)-.1,zst(v)-.10] for v in vv]);P(barre(p,redondo(.18,.22,.02),(1,0,0)),'roble','oscura',.03)
-        popa(P);portas(P)
+        P.zona='popa';popa(P);P.zona=None;portas(P)
         if not GRADA:mesas(P)
 def espejo(P,y0,y1,x0f,x1f,mat,col,o=0.,e=.07,var=.05):
     def w(y):v=(y-YK)/(float(yr(-8.5))-YK);return float(ancho(0.,min(v,1.)))-.01,float(zst(min(v,1.)))
@@ -179,7 +179,7 @@ def portas(P):
     for z,w in PORT:
         ya0,ya1=[YK+v*(float(yr(z))-YK) for v in(.80,.93)]
         for sg in(1,-1):
-            if LISO:porta_cerrada(P,sg,z,ya0,ya1);continue
+            if LISO:P.zona='portas';porta_cerrada(P,sg,z,ya0,ya1);P.zona=None;continue
             for d in(-.32,.32):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for q in(ya0-.05,(ya0+ya1)/2,ya1+.05)],redondo(.09,.155,.014),(0,0,1)),'pintada','rojo',.03)
             for q in(ya0,ya1):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for d in(-.35,0,.35)],redondo(.08,.165,.014),(0,1,0)),'pintada','rojo',.03)
             # la tapa, levantada: por fuera del color del casco y por dentro roja, con sus dos bisagras
