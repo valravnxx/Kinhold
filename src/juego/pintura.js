@@ -68,7 +68,7 @@ float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
  float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
  // la luz de un golpe de sable: un instante, desde donde ha dado
- if(uGol.w>.004){vec3 q=uGol.xyz-P;float d=dot(q,q);c+=(alb*.85+.02)*cGol*(uGol.w*(max(dot(n,q)/sqrt(d+1e-4),0.)*.62+.38)/(1.+d*7.));}
+ if(uGol.w>.004){vec3 q=uGol.xyz-P;float d=dot(q,q);float k=uGol.w*(max(dot(n,q)/sqrt(d+1e-4),0.)*.62+.38)/(1.+d*7.);k/=1.+k*.5;c+=(alb*.85+.02)*cGol*k;}
  for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q),k=uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);
 #ifndef SIMPLE
 if(uPN>0&&k>.015)k*=mix(1.,sombraGente(P,uFar[i].xyz),.95);
