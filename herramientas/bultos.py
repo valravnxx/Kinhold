@@ -1,5 +1,5 @@
 # qué hay posado en el suelo de cada barco (cabos, cubos, pies de muebles): del modelo del juego a src/logica/bultos.json, por filas de casillas.
-# Antes: node herramientas/construir.mjs friega.   python3 herramientas/bultos.py [balandra urca bergantin fragata]
+# Antes, borrar de bultos.json los barcos que se vayan a medir, y node herramientas/construir.mjs friega.   python3 herramientas/bultos.py [balandra urca bergantin fragata]
 import json,sys,os
 from playwright.sync_api import sync_playwright
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)));B=dict(cuter='f0',balandra='f1',urca='f3',bergantin='f2',fragata='f4');f=R+'/src/logica/bultos.json';J=json.load(open(f))
