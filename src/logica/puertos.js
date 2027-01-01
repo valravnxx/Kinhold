@@ -23,8 +23,8 @@ const SITIOS = [{ almacen: { en: [-99, -99, -30.2, 99], puerta: { x: -30, y: 4.4
 // El muelle de los pescadores (valravnx, 1 ene 2027): aparte del de la carga y con barcos a un solo lado, el atraque 2. x, z: su origen; giro: hacia dónde sale; z0, z1: de dónde a
 // dónde tiene tablas; noray: a qué altura están los suyos. entra y sale: por dónde se llega y por dónde se sale ciando, en medidas del puerto; acopio y ruta: lo que se descarga y el camino
 const PI_ = Math.PI;
-const MUELLE2 = [{ x: -169.2, z: 44.7, giro: 80 * PI_ / 180, z0: 19, z1: 61, noray: [36, 60.2], entra: [[16, 168], [-14, 122], [-52, 88]], lejos: 20, cia: 34, vira: [24, 90], avante: [[34, 60], [[-26, 104], [0, 140], [12, 172]]], acopio: { x: -154.9, z: 36.4, ante: [-154.2, 37.6] }, ruta: [[-154.2, 37.6], [-152.6, 44.5], [-150.6, 48.0]] },
-  { x: -57.1, z: -17.6, giro: -.5934, z0: 0, z1: 68.8, noray: [36.1, 55.7], entra: [[-20, 186], [-70, 180], [-116, 150], [-134, 112], [-126, 76]], lejos: 20, cia: 48, vira: [24, -90], avante: [[60, -4], [[-112, 86], [-84, 107], [-58, 130], [-34, 158], [-14, 190]]], acopio: { x: -52.6, z: -14.2, ante: [-54.0, -14.0] }, ruta: [[-54.0, -14.0], [-56.4, -15.2]] }, null];
+const MUELLE2 = [{ x: -169.2, z: 44.7, giro: 80 * PI_ / 180, z0: 19, z1: 61, noray: [36, 60.2], entra: [[16, 168], [-14, 122], [-52, 88]], lejos: 20, cia: 34, vira: [24, 90], avante: [[34, 60], [[-26, 104], [0, 140], [12, 172]]], romana: { x: -152.9, z: 35.6, giro: 0 }, acopio: { x: -154.9, z: 36.4, ante: [-154.2, 37.6] }, ruta: [[-154.2, 37.6], [-152.6, 44.5], [-150.6, 48.0]] },
+  { x: -57.1, z: -17.6, giro: -.5934, z0: 0, z1: 68.8, noray: [36.1, 55.7], entra: [[-20, 186], [-70, 180], [-116, 150], [-134, 112], [-126, 76]], lejos: 20, cia: 48, vira: [24, -90], avante: [[60, -4], [[-112, 86], [-84, 107], [-58, 130], [-34, 158], [-14, 190]]], romana: { x: -48.78, z: -18.85, giro: -PI_ / 6 }, acopio: { x: -50.52, z: -18.53, ante: [-50.23, -17.84] }, ruta: [[-50.23, -17.84], [-50.37, -16.89], [-51.2, -15.5], [-54.0, -14.0], [-56.4, -15.2]] }, null];
 const girado = (M, x, z) => { const c = Math.cos(M.giro), s = Math.sin(M.giro); return [M.x + c * x + s * z, M.z - s * x + c * z]; };
 SITIOS.forEach((s, i) => { Object.assign(PUERTOS[i], s); const M = PUERTOS[i].muelle2 = MUELLE2[i]; if (!M) return; PUERTOS[i].acopios.push(M.acopio); M.p = (x, z) => girado(M, x, z); PUERTOS[i].norays = [...PUERTOS[i].norays, ...[1, -1].flatMap(l => M.noray.map(z => { const q = M.p(l * 1.86, z); return [q[0], 2.08, q[1]]; }))]; });
 // dónde está un atraque, en medidas del puerto: el sitio del barco y, con en(u, dz), un punto del muelle a u metros del centro, hacia el barco. Del 0 y el 1, los del muelle de la carga; el 2, el de los pescadores
@@ -33,6 +33,8 @@ export function atraqueDe(F, i, k) { const id = F.tipo + i + ',' + k; let a = AT
 // si un punto está sobre las tablas de algún muelle
 export const enMuelle = (P, x, z) => { if (Math.abs(x) < 2.6 && z < 70) return true; const M = P.muelle2; if (!M) return false; const c = Math.cos(M.giro), s = Math.sin(M.giro), a = x - M.x, b = z - M.z, u = c * a - s * b, w = s * a + c * b; return Math.abs(u) < 2.6 && w > M.z0 && w < M.z1 + .6; };
 // de la carga al barco, por tierra
+// la romana de la lonja: de sus medidas a las del puerto. Mira a quien pesa, que se pone delante
+export const LONJERO = { x: -1.24, z: -.10, giro: .30 }, enRomana = (P, x, z) => { const R = P.muelle2.romana, c = Math.cos(R.giro), s = Math.sin(R.giro); return { x: R.x + c * x + s * z, z: R.z - s * x + c * z }; };
 export const rutaA = (P, k) => k === 2 && P.muelle2 ? [...P.muelle2.ruta, ...[Math.max(P.muelle2.z0, 2), 28, 42].map(z => P.muelle2.p(0, z))] : P.ruta;
 const R = .26;
 // p.y: a qué altura está; en el pueblo hay pisos, y sin saberla se supone a ras de plaza
@@ -84,4 +86,4 @@ const SALE1 = [[[-5.72, 46], [-6, 62], [-6.6, 80], ...arco(-36.6, 92, 30, 90, 0)
 export const salir = (F, k, P) => k === 2 && P?.muelle2 ? sale2(F, P) : k === 0 ? recorrido(cerca(F, [[5.72, 48], [6.1, 60], [8, 82], [12, 118], [14, 160]], 0, 2)) : tramos([cerca(F, SALE1[0], 0, 2), true], [SALE1[1]]);
 export const bocaDe = i => alMundo(PUERTOS[i], 20, 190);
 // el tablón de anuncios, de punta a punta, y el montón de la carga ocupan sitio
-for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); for (const a of p.acopios) p.circ.push([a.x, a.z, .6]); }
+for (const p of PUERTOS) { const { x, z, giro } = p.tablon; for (const k of [-.86, -.43, 0, .43, .86]) p.circ.push([x + Math.cos(giro) * k, z - Math.sin(giro) * k, .2]); for (const a of p.acopios) p.circ.push([a.x, a.z, .6]); if (p.muelle2?.romana) for (const [x, z, r] of [[-.74, -.42, .08], [.74, -.42, .08], [0, -.95, .08], [-.16, 0, .36], [.35, 0, .14], [.65, 0, .14], [.95, 0, .14], [LONJERO.x, LONJERO.z, .24]]) { const q = enRomana(p, x, z); p.circ.push([q.x, q.z, r]); } }
