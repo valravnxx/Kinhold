@@ -61,3 +61,7 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 - Lo que él ya ha probado a mano no se vuelve a probar.
 - Nada está atado al 100 %, pero todo cambio de lo decidido se habla antes con él.
 - No publicar noticias ni avisos en Discord si no lo pide.
+
+## El prestigio
+`carrera.js` tiene la cuenta (lógica pura) y todo lo ajustable, en `AJUSTE`, `PUESTOS` e `INCIDENTES`. La llama `cuenta` en `mundo.js` al pagar cada viaje, también a los ausentes y al liquidar tras un reinicio; `j.carrera` se guarda con el marinero. Lo que sale mal se apunta con `incidente(n, quién, clave, valor)`. No puntúa la habilidad en ninguna faena: lo decidió valravnx. `AJUSTE.exige` está apagado: con él, los patrones de los barcos grandes piden prestigio; no encenderlo mientras solo salga un cúter a la hora. Un barco nuevo necesita su línea en `gana`, `pide` y `TIPO_DE`, y en `BARCO` de `perfil.js`; una faena nueva, su nombre en `TAREA`.
+
