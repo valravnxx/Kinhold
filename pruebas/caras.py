@@ -2,7 +2,7 @@
 import sys,json,os;os.environ.setdefault('PAGINA','http://127.0.0.1:8123/docs/jugar/demo/v99999.html');sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright
-CARA=os.environ.get('CARA','');ANG=json.loads(os.environ.get('ANG','[0,40,88]'));LUZ=os.environ.get('LUZ','dia');DI=float(os.environ.get('DI','1.0'));CAL=os.environ.get('CAL','media');OJOS=os.environ.get('OJOS')
+CARA=os.environ.get('CARA','');ANG=json.loads(os.environ.get('ANG','[0,40,88]'));LUZ=os.environ.get('LUZ','dia');DI=float(os.environ.get('DI','1.0'));CAL=os.environ.get('CAL','media');OJOS=os.environ.get('OJOS');GIRO=float(os.environ.get('GIRO','0'))   # GIRO: grados que gira la cabeza sobre el cuerpo, como al mirar a alguien
 CLIP=dict(zip(('x','y','width','height'),json.loads(os.environ.get('CLIP','[450,420,600,660]'))))
 with sync_playwright() as p:
     b,g=abre(p,1500,1500,'entra&flota&calidad='+CAL);e=g.evaluate;e(f"K.luz('{LUZ}');document.querySelectorAll('.ui,#marca').forEach(e=>e.style.display='none');0");t=[402.]
@@ -17,6 +17,7 @@ with sync_playwright() as p:
             if e("GG.listo!==false"):break
         g.wait_for_timeout(1500)
         for i in range(8):e("()=>{GG.cuadro(.05,'quieto',0);return 0}")
+        if GIRO:e("""g=>{let h,c;GG.grupo.traverse(o=>{if(o.isBone&&o.name==='Head'&&!h)h=o;if(o.isBone&&o.name==='neck'&&!c)c=o});const V=h.position.constructor,Q=h.quaternion.constructor,o=GG.cuadro;const gira=(b,a)=>{b.updateWorldMatrix(true,false);const r=new Q().setFromAxisAngle(new V(0,1,0).applyQuaternion(K.pv[0].getWorldQuaternion(new Q())),a),p=b.parent.getWorldQuaternion(new Q()),w=b.getWorldQuaternion(new Q());b.quaternion.copy(p.invert().multiply(r).multiply(w));b.updateWorldMatrix(false,true)};GG.cuadro=(...a)=>{const r=o.apply(GG,a);gira(c,g*.4);gira(h,g*.6);return r};return 0}""",GIRO*3.14159/180)
         if OJOS==str(n):e("()=>{GG.grupo.traverse(o=>{if(o.isBone&&/^parpado/.test(o.name))o.rotation.x=1.02*o.userData.cierra*Math.PI/180});return 0}")
         for a in ANG:
             e('a=>{window.ANG=a*Math.PI/180;return 0}',a);pasa(2);g.screenshot(path=f"capt/ca_{sys.argv[1]}_{n}_{a}.jpg",quality=93,type='jpeg',clip=CLIP)
