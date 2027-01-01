@@ -16,11 +16,13 @@ export const MARCAS = [8.4, 4.8], HIELO = { para: .05, choque: .07, toca: .055, 
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), vuelta = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 export const nadie = () => ({ lado: 0, frente: 0, a: false, g: false, e: false });   // lado: derecha +; frente: hacia el rival +
 const uno = (x, z, giro) => ({ x, z, giro, est: 'libre', t: 0, vida: R.vida, al: R.aliento, sin: false, calma: 0, n: 0, vx: 0, vz: 0, vl: 0, vf: 0, dio: false, quiere: null, tq: 0, antes: nadie(), cayo: 0, dur: 0, alto: 0, suelta: false });
+// la liza: medio ancho, los dos extremos, los postes, si al salirse hay agua, y las marcas. La del tablado; otros sitios traen la suya
+export const LIZA = { x: R.x, z0: R.z0, z1: R.z1, postes: R.postes, agua: true, marcas: MARCAS };
 export class Pelea {
   // margen: por la red, lo que hace el otro se ve un poco tarde; el tajo rápido se arma ese poco más despacio, para los dos, y así se puede parar
-  constructor(margen = 0) { this.margen = margen; this.gana = [0, 0]; this.asalto(); }
+  constructor(margen = 0, L = LIZA) { this.margen = margen; this.L = L; this.gana = [0, 0]; this.asalto(); }
   get rap() { const m = this.margen, r = R.rapido; return m ? { ...r, golpe: r.golpe + m, fin: r.fin + m, sigue: r.sigue + m } : r; }
-  asalto() { this.p = [uno(0, MARCAS[0], Math.PI), uno(0, MARCAS[1], 0)]; this.t = 0; this.fase = 'listos'; this.tf = 0; this.ev = []; this.quien = -1; this.hielo = 0; }
+  asalto() { this.p = [uno(0, this.L.marcas[0], Math.PI), uno(0, this.L.marcas[1], 0)]; this.t = 0; this.fase = 'listos'; this.tf = 0; this.ev = []; this.quien = -1; this.hielo = 0; }
   // m: los mandos de los dos. Devuelve lo que ha pasado en este paso
   paso(m, dt = DT) {
     this.ev = []; const P = this.p;
@@ -72,13 +74,13 @@ export class Pelea {
     const r = Math.exp(-dt * 7); p.x += p.dx + p.vx * dt; p.z += p.dz + p.vz * dt; p.vx *= r; p.vz *= r; this.sitio(i);
   }
   sitio(i) {
-    const p = this.p[i]; for (const [x, z, r] of R.postes) { const u = p.x - x, v = p.z - z, q = Math.hypot(u, v), m = r + R.radio; if (q < m && q > 1e-5) { p.x = x + u / q * m; p.z = z + v / q * m; } }
-    const X = Math.max(-R.x, Math.min(R.x, p.x)), Z = lim(p.z, R.z0, R.z1); if (p.empujado && (Math.abs(p.x) > R.x || p.z > R.z1)) {   // al filo: tambalea, aún no cae
+    const p = this.p[i], L = this.L; for (const [x, z, r] of L.postes) { const u = p.x - x, v = p.z - z, q = Math.hypot(u, v), m = r + R.radio; if (q < m && q > 1e-5) { p.x = x + u / q * m; p.z = z + v / q * m; } }
+    const X = Math.max(-L.x, Math.min(L.x, p.x)), Z = lim(p.z, L.z0, L.z1); if (L.agua && p.empujado && (Math.abs(p.x) > L.x || p.z > L.z1)) {   // al filo: tambalea, aún no cae
       if (Math.hypot(p.vx, p.vz) > .5 && p.est !== 'cae') { this.pon(p, 'borde', R.borde); p.vx = p.vz = 0; this.pasa('borde', i); } p.empujado = false; }
     if (X !== p.x) { p.x = X; p.vx = 0; } if (Z !== p.z) { p.z = Z; p.vz = 0; } if (Math.hypot(p.vx, p.vz) < .3) p.empujado = false;
   }
   separa() { const [a, b] = this.p; if ([a, b].some(p => p.est === 'agua' || p.est === 'cae')) return; const u = b.x - a.x, v = b.z - a.z, q = Math.hypot(u, v) || 1e-4, f = R.junto - q; if (f > 0) { const x = u / q * f / 2, z = v / q * f / 2; a.x -= x; a.z -= z; b.x += x; b.z += z; this.sitio(0); this.sitio(1); } }
-  filo(p, ux, uz) { return Math.min(ux > .15 ? (R.x - p.x) / ux : ux < -.15 ? (-R.x - p.x) / ux : 99, uz > .15 ? (R.z1 - p.z) / uz : 99); }   // metros hasta el agua en esa dirección
+  filo(p, ux, uz) { const L = this.L; return Math.min(ux > .15 ? (L.x - p.x) / ux : ux < -.15 ? (-L.x - p.x) / ux : 99, uz > .15 ? (L.z1 - p.z) / uz : uz < -.15 && !L.agua ? (L.z0 - p.z) / uz : 99); }   // metros hasta el filo en esa dirección
   golpes() {
     const G = { rapido: this.rap, fuerte: R.fuerte, empuja: R.empujon }, toca = [0, 1].map(i => { const p = this.p[i], g = G[p.est]; if (!g || p.dio || p.t < g.golpe) return null; p.dio = true; const o = this.p[1 - i], d = Math.hypot(o.x - p.x, o.z - p.z), a = Math.abs(vuelta(Math.atan2(o.x - p.x, o.z - p.z) - p.giro)); return d <= g.llega && a < .9 ? p.est : (this.pasa('aire', i, p.est), null); });
     // los dos a la vez: los aceros chocan, y nadie se lleva nada
@@ -88,11 +90,11 @@ export class Pelea {
     for (const i of orden) if (igual || this.p[i].est === toca[i]) this.da(i, toca[i]);   // en el mismo instante, el rápido va antes
   }
   lanza(i, j, m) { const a = this.p[i], b = this.p[j], u = b.x - a.x, v = b.z - a.z, q = Math.hypot(u, v) || 1; b.vx = u / q * m * 7; b.vz = v / q * m * 7; }   // m: metros que recorre
-  cae(i, j, f, ux, uz) { const o = this.p[j]; if (f < 1.9) { this.pon(o, 'agua'); o.vx = ux * 2.6; o.vz = uz * 2.6; this.pasa('agua', j, i); } else { this.pon(o, 'cae'); this.lanza(i, j, .3); this.pasa('cae', j, i); } }
+  cae(i, j, f, ux, uz) { const o = this.p[j]; if (f < 1.9 && this.L.agua) { this.pon(o, 'agua'); o.vx = ux * 2.6; o.vz = uz * 2.6; this.pasa('agua', j, i); } else { this.pon(o, 'cae'); this.lanza(i, j, .3); this.pasa('cae', j, i); } }
   da(i, que) {
     const j = 1 - i, p = this.p[i], o = this.p[j]; if (['agua', 'cae'].includes(o.est)) return; const u = o.x - p.x, v = o.z - p.z, q = Math.hypot(u, v) || 1, ux = u / q, uz = v / q, para = o.est === 'para' && o.t >= R.sube, f = this.filo(o, ux, uz);
     if (que === 'empuja') {
-      if (f < R.empujon.borde || (o.est === 'borde' && f < .8)) { this.pon(o, 'agua'); o.vx = ux * 2.6; o.vz = uz * 2.6; this.pasa('agua', j, i); return; }
+      if (this.L.agua && (f < R.empujon.borde || (o.est === 'borde' && f < .8))) { this.pon(o, 'agua'); o.vx = ux * 2.6; o.vz = uz * 2.6; this.pasa('agua', j, i); return; }
       const g = para; if (!g) { o.vida = Math.max(0, o.vida - R.empujon.da); if (o.vida <= 0) { this.pasa('patada', j, false); this.cae(i, j, f, ux, uz); return; } }
       this.pon(o, g ? 'rota' : 'empujado', g ? R.roto : R.empujado); o.empujado = true; this.lanza(i, j, g ? R.empujon.mueveG : R.empujon.mueve); this.pasa('patada', j, g); return; }
     if (que === 'rapido' && para) {
@@ -110,7 +112,7 @@ export function desempaca(P, q) { P.fase = FASE[q.f]; P.tf = q.tf; P.hielo = q.h
 // ---- en el navegador: con la última foto del servidor y tus propios mandos se calcula cómo va el combate en el paso que toca ahora. Quién da a quién no
 // se adivina: eso llega siempre del servidor. yo: 0 o 1; -1, quien mira (que va un poco por detrás, entre dos fotos)
 export class Adelanto {
-  constructor(yo = -1) { this.yo = yo; this.F = []; this.M = []; this.P = new Pelea(); this.P.adivina = true; this.n = -1; this.b = null; }
+  constructor(yo = -1, L = LIZA) { this.yo = yo; this.F = []; this.M = []; this.P = new Pelea(0, L); this.P.adivina = true; this.n = -1; this.b = null; }
   foto(n, q) { if (this.F.length && n <= this.F.at(-1).n) return; this.F.push({ n, q }); if (this.F.length > 16) this.F.shift(); while (this.M.length > 1 && this.M[1].n <= n - 60) this.M.shift(); }
   manda(n, m) { this.M.push({ n, m: { ...m } }); }
   mando(n) { let r = null; for (const q of this.M) { if (q.n > n) break; r = q.m; } return r; }
