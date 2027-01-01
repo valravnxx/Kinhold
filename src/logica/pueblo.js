@@ -37,7 +37,7 @@ function andaPueblo(p, dx, dz, extra = []) {
 const casaEn = (x, z) => { for (const c of CASAS) { if (Math.hypot(x - c.cx, z - c.cz) > c.r + 1) continue; const [a, b] = enCasa(c, x, z); if (c.salas.some(q => dentro(q, a, b))) return c; } return null; };
 const lugar = (x, z) => casaEn(x, z)?.n || sitio(x, z);
 // si se ve un punto desde otro sin nada de por medio (para la cámara del vestidor)
-function hueco(x, z, y, dx, dz, l) { for (let d = .5; d <= l; d += .25) { const p = { x: x + dx * d, z: z + dz * d, y }; const a = p.x, b = p.z; empuja(p, .12); if (Math.hypot(p.x - a, p.z - b) > 1e-4) return d; } return 9; }
+function hueco(x, z, y, dx, dz, l, sube = 0) { for (let d = .5; d <= l; d += .25) { const p = { x: x + dx * d, z: z + dz * d, y: y + sube * d }; const a = p.x, b = p.z; empuja(p, .12); if (Math.hypot(p.x - a, p.z - b) > 1e-4) return d; } return 9; }
 return { D, CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco };
 }
 const enLugar = (D, x, z) => D.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0];

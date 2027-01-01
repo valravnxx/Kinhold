@@ -1,6 +1,6 @@
 """Cubierta: tablazón calafateada, escotillas, cabillero, molinete, bitácora, artillería y lo que rueda por ahí."""
 from casco import *
-ESC_=(-.52,.52,-2.15,-.15);BOD=(-.45,.45,3.2,4.5);LUC=(-.42,.42,-5.1,-4.2);HU=[ESC_,BOD,LUC];ym=float(yc(0,ZM));ymz=float(yc(0,5.25))+.44
+ESC_=(-.52,.52,-2.15,-.15);BOD=(-.45,.45,3.2,4.5);LUC=(-.42,.42,-5.1,-4.55);HU=[ESC_,BOD,LUC];ym=float(yc(0,ZM));ymz=float(yc(0,5.25))+.44
 def curva_llave(P,p,a,b,col='costilla',g=.09,l=.34):
     """curva: refuerzo en L entre dos direcciones"""
     p=A(p,float);a=nz(a);b=nz(b);q=[p+a*l*(1-t)**1.6+b*l*t**1.6 for t in np.linspace(0,1,9)];n=np.cross(a,b);F=[]
@@ -66,15 +66,15 @@ def escotillas(P):
     LISO or P(barre(curva([(-.46,y+.075,4.545),(-.2,y+.083,4.55),(.1,y+.078,4.545),(.46,y+.082,4.55)],16),[(.055*math.cos(t)*(1+.12*math.sin(5*t)),.043*math.sin(t)*(1+.1*math.cos(3*t))) for t in np.arange(14)*2*PI/14]),'lona','lona2',.03)
     for x in(-.3,.02,.32) if not LISO else ():P(aro(.058,.006,18,6).en((x,y+.079,4.548),rot(0,0,PI/2),(1,1,1)),'cabo','cabo2',.05,soga=.006)
     # lumbrera: vidrios emplomados con barrotes de bronce
-    y=float(yc(0,-4.65))+.33
+    kl=(LUC[3]-LUC[2])/.90;zl=(LUC[2]+LUC[3])/2;y=float(yc(0,zl))+.33   # más corta que antes: al recular el cañón queda paso entre los dos
     for s in(1,-1):
-        R=rot(0,0,-s*.42);c=A([s*.235,y+.10,-4.65]);P(caja(c,(.46,.016,.90),R),'vidrio','negro',0);P.p[-1]=('lumbre',*P.p[-1][1:6],.25)
-        for z in np.linspace(-5.1,-4.2,4):P(caja((s*.235,y+.108,z),(.54,.046,.045),R,.010),'roble','regala')
-        for u in(-.240,.240):P(caja(c+R@A([s*u,.008,0]),(.055,.052,.98),R,.010),'roble','regala')
-        P(caja(c+R@A([0,.004,0]),(.018,.026,.90),R,.005),'roble','regala')
-        for z in np.linspace(-5.0,-4.3,8):P(tubo([c+R@A([-.21,.040,z+4.65]),c+R@A([.21,.040,z+4.65])],.006,7),'bronce','bronce')
-    P(tubo([(0,y+.215,-5.14),(0,y+.215,-4.16)],.030,10),'roble','regala')
-    for z in(-5.09,-4.21):P(cose([[(-.44,y-.03,z+d),(.44,y-.03,z+d),(.0,y+.18,z+d)] for d in(-.02,.02)]),'roble','regala')
+        R=rot(0,0,-s*.42);c=A([s*.235,y+.10,zl]);P(caja(c,(.46,.016,.90*kl),R),'vidrio','negro',0);P.p[-1]=('lumbre',*P.p[-1][1:6],.25)
+        for z in np.linspace(zl-.45*kl,zl+.45*kl,3):P(caja((s*.235,y+.108,z),(.54,.046,.045),R,.010),'roble','regala')
+        for u in(-.240,.240):P(caja(c+R@A([s*u,.008,0]),(.055,.052,.90*kl+.08),R,.010),'roble','regala')
+        P(caja(c+R@A([0,.004,0]),(.018,.026,.90*kl),R,.005),'roble','regala')
+        for z in np.linspace(zl-.35*kl,zl+.35*kl,5):P(tubo([c+R@A([-.21,.040,z-zl]),c+R@A([.21,.040,z-zl])],.006,7),'bronce','bronce')
+    P(tubo([(0,y+.215,zl-.45*kl-.04),(0,y+.215,zl+.45*kl+.04)],.030,10),'roble','regala')
+    for z in(zl-.45*kl+.01,zl+.45*kl-.01):P(cose([[(-.44,y-.03,z+d),(.44,y-.03,z+d),(.0,y+.18,z+d)] for d in(-.02,.02)]),'roble','regala')
     # barandilla de la escala: balaustres torneados, pasamanos y guardamancebos
     pf=suave([(.045,0),(.050,.02),(.045,.17),(.028,.21),(.026,.25),(.040,.38),(.034,.52),(.022,.62),(.030,.70),(.042,.745),(.030,.78),(.040,.84)],3)
     for sx in(-.60,.60):
@@ -223,8 +223,10 @@ def barril(P,x,y,z,r=.28,h=.72,R=None,abierto=False,col='roble',ry=0.):
 def cubierta(P):
     with P.grupo('cubierta'):
         tablas(P);escotillas(P);palo_pie(P);bitacora(P);proa(P)
-        for z,_ in PORT:
-            for sg in(1,-1):(argollas if LISO else canon)(P,sg,z)
+        # dos cañones, uno por banda, y van sueltos: se cargan a mano (arte/canones). Las portas de proa, cerradas (valravnx, 1 ene 2027)
+        if LISO:
+            for z,_ in PORT:
+                for sg in(1,-1):argollas(P,sg,z)
         for sx in(-1,1):cornamusa(P,sx*1.55,float(yc(1.55,-6.95)),-6.95,None,1.25)
         # barra de la escota mayor, de banda a banda
         y=float(yr(-7.6))-.12;P(tubo(curva([(-1.45,y-.42,-7.75),(-1.42,y-.06,-7.75),(-1.30,y+.02,-7.75),(0,y+.035,-7.75),(1.30,y+.02,-7.75),(1.42,y-.06,-7.75),(1.45,y-.42,-7.75)],44),.026,12,(0,0,1)),'hierro','hierro')

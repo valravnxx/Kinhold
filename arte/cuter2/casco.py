@@ -182,6 +182,14 @@ def portas(P):
             if LISO:porta_cerrada(P,sg,z,ya0,ya1);continue
             for d in(-.32,.32):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for q in(ya0-.05,(ya0+ya1)/2,ya1+.05)],redondo(.09,.155,.014),(0,0,1)),'pintada','rojo',.03)
             for q in(ya0,ya1):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for d in(-.35,0,.35)],redondo(.08,.165,.014),(0,1,0)),'pintada','rojo',.03)
+            if z>0:   # sin cañón detrás: la tapa cerrada, a ras del casco, con sus dos bisagras por fuera y la barra que la tranca por dentro
+                h=ya1-ya0-.05;ym=(ya0+ya1)/2;U=nz(A([sg*(media(z,ya1)-media(z,ya0)),ya1-ya0,0]));Z=nz(A([sg*(media(z+.3,ym)-media(z-.3,ym)),0,.6]));N=nz(np.cross(U,Z));N=N*np.sign(N[0]*sg);Z=np.cross(U,N);R=np.stack([U,N,Z],1);c=A([sg*(media(z,ym)+.004),ym,z])
+                for k in range(2):P(caja(c+U*(h*(k*.5-.25))+N*.004,(h/2-.004,.046,.60),R,.007),'pintada','amura',.03);P(caja(c+U*(h*(k*.5-.25))-N*.036,(h/2-.02,.030,.56),R,.007),'pintada','rojo',.03)
+                for e in(-.2,.2):
+                    P(caja(c+U*(h*.06)+N*.032+Z*e,(h*.84,.012,.042),R,.004),'hierro','hierro');P(torno([(.020,-.035),(.020,.035)],10).en(c+U*(h*.50)+N*.036+Z*e,R@rot(PI/2)),'hierro','hierro')
+                    P(aro(.034,.007,18,6).en(c-U*(h*.20)-N*.062+Z*e*.5,R),'hierro','hierro')
+                P(caja(c-U*(h*.05)-N*.066,(.055,.030,.70),R,.006),'roble','claro',.06)
+                continue
             # la tapa, levantada: por fuera del color del casco y por dentro roja, con sus dos bisagras
             a=math.radians(74);h=ya1-ya0-.04;c=A([sg*(media(z,ya1)+.045),ya1+.045,z]);d=A([sg*math.sin(a),-math.cos(a)*.0+.28*0+math.cos(a),0]);d=nz(A([sg*.96,.30,0]));n=nz(np.cross(d,[0,0,1.])*sg);R=np.stack([d,n if n[1]>0 else -n,np.cross(d,n if n[1]>0 else -n)],1)
             for k in range(2):P(caja(c+d*(h*(.25+.5*k)+.02)+R[:,1]*.014,(h/2-.004,.030,.60),R,.007),'pintada','amura',.03);P(caja(c+d*(h*(.25+.5*k)+.02)-R[:,1]*.014,(h/2-.02,.026,.55),R,.007),'pintada','rojo',.03)

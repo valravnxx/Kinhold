@@ -12,7 +12,7 @@ export const R = { vida: 8, asaltos: 3, x: 2.12, z0: 1.0, z1: 12.0, radio: .25, 
   empujon: { golpe: .46, fin: .86, llega: 1.70, paso: .60, atras: .30, da: 1, gasta: 26, mueve: 1.15, mueveG: 1.75, borde: .42 },
   sube: .03, para: 9, parado: 8, rebote: .52, tocado: .28, empujado: .40, roto: .72, borde: .24, choque: .30, aliento: 100, recobra: 26, recobraG: 7, espera: .40, falta: 30, memoria: .20 };
 // dónde empieza cada uno, y lo que se para el tiempo cuando el acero da en algo (s): sin esa pausa el golpe no pesa
-export const MARCAS = [8.4, 4.8], HIELO = { para: .05, choque: .07, toca: .055, fuerte: .10, rota: .09, patada: .07, agua: .12, cae: .12 };
+export const MARCAS = [8.4, 4.8], HIELO = { para: .08, choque: .11, toca: .09, tocaF: .15, rota: .14, patada: .11, agua: .12, cae: .20 };
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), vuelta = a => { while (a > Math.PI) a -= 2 * Math.PI; while (a < -Math.PI) a += 2 * Math.PI; return a; };
 export const nadie = () => ({ lado: 0, frente: 0, a: false, g: false, e: false });   // lado: derecha +; frente: hacia el rival +
 const uno = (x, z, giro) => ({ x, z, giro, est: 'libre', t: 0, vida: R.vida, al: R.aliento, sin: false, calma: 0, n: 0, vx: 0, vz: 0, vl: 0, vf: 0, dio: false, quiere: null, tq: 0, antes: nadie(), cayo: 0, dur: 0, alto: 0, suelta: false });
@@ -37,7 +37,7 @@ export class Pelea {
     if (vale && !this.adivina) { const [a, b] = P, ka = a.est === 'agua' || a.est === 'cae', kb = b.est === 'agua' || b.est === 'cae'; if (ka || kb) { this.fase = 'fin'; this.tf = 0; this.quien = ka && kb ? -1 : ka ? 1 : 0; if (this.quien >= 0) this.gana[this.quien]++; this.pasa('fin', this.quien); } }
     return this.ev;
   }
-  pasa(q, i, j) { this.ev.push([q, i, j]); const h = HIELO[j === 'fuerte' && q === 'toca' ? 'fuerte' : q]; if (h) this.hielo = Math.max(this.hielo, h); }
+  pasa(q, i, j) { this.ev.push([q, i, j]); const h = HIELO[j === 'fuerte' && q === 'toca' ? 'tocaF' : q]; if (h) this.hielo = Math.max(this.hielo, h); }
   pon(p, est, dur = 0) { p.est = est; p.t = 0; p.dur = dur; p.dio = false; }
   gasta(p, k) { p.al = Math.max(0, p.al - k); p.calma = R.espera; if (p.al <= 0) p.sin = true; }
   puede(p) { return !p.sin && p.al > 0; }
@@ -106,8 +106,8 @@ export class Pelea {
   }
 }
 // ---- para mandarlo por la red: cada uno, en una fila de números
-const EST = ['libre', 'para', 'prepara', 'carga', 'rapido', 'fuerte', 'empuja', 'rebota', 'rota', 'tocado', 'empujado', 'borde', 'agua', 'cae'], FASE = ['listos', 'pelea', 'fin'], r4 = v => Math.round(v * 1e4) / 1e4;
-export function empaca(P) { return { f: FASE.indexOf(P.fase), tf: r4(P.tf), h: r4(P.hielo), ma: r4(P.margen), g: [...P.gana], w: P.quien, p: P.p.map(p => [r4(p.x), r4(p.z), r4(p.giro), EST.indexOf(p.est), r4(p.t), p.vida, r4(p.al), r4(p.calma), p.n, r4(p.vx), r4(p.vz), r4(p.vl), r4(p.vf), r4(p.tq), r4(p.cayo), r4(p.dur), p.antes.lado, p.antes.frente, (p.sin && 1) | (p.dio && 2) | (p.suelta && 4) | (p.gn && 8) | (p.empujado && 16) | (p.antes.a && 32) | (p.antes.g && 64) | (p.antes.e && 128) | (p.quiere === 'a' && 256) | (p.quiere === 'e' && 512) | (p.a_ && 1024) | (p.g_ && 2048) | (p.e_ && 4096)]) }; }
+const EST = ['libre', 'para', 'prepara', 'carga', 'rapido', 'fuerte', 'empuja', 'rebota', 'rota', 'tocado', 'empujado', 'borde', 'agua', 'cae'], FASE = ['listos', 'pelea', 'fin'], r4 = v => Math.round(v * 1e4) / 1e4;   // los relojes van enteros, sin redondear: si no, justo al acabar un movimiento se vuelve a él un paso
+export function empaca(P) { return { f: FASE.indexOf(P.fase), tf: P.tf, h: P.hielo, ma: r4(P.margen), g: [...P.gana], w: P.quien, p: P.p.map(p => [r4(p.x), r4(p.z), r4(p.giro), EST.indexOf(p.est), p.t, p.vida, r4(p.al), r4(p.calma), p.n, r4(p.vx), r4(p.vz), r4(p.vl), r4(p.vf), r4(p.tq), r4(p.cayo), p.dur, p.antes.lado, p.antes.frente, (p.sin && 1) | (p.dio && 2) | (p.suelta && 4) | (p.gn && 8) | (p.empujado && 16) | (p.antes.a && 32) | (p.antes.g && 64) | (p.antes.e && 128) | (p.quiere === 'a' && 256) | (p.quiere === 'e' && 512) | (p.a_ && 1024) | (p.g_ && 2048) | (p.e_ && 4096)]) }; }
 export function desempaca(P, q) { P.fase = FASE[q.f]; P.tf = q.tf; P.hielo = q.h; P.margen = q.ma; P.gana = [...q.g]; P.quien = q.w; P.p = q.p.map(l => { const b = l[18], s = k => !!(b & k); return { ...uno(l[0], l[1], l[2]), est: EST[l[3]], t: l[4], vida: l[5], al: l[6], calma: l[7], n: l[8], vx: l[9], vz: l[10], vl: l[11], vf: l[12], tq: l[13], cayo: l[14], dur: l[15], antes: { lado: l[16], frente: l[17], a: s(32), g: s(64), e: s(128) }, sin: s(1), dio: s(2), suelta: s(4), gn: s(8), empujado: s(16), quiere: s(256) ? 'a' : s(512) ? 'e' : null, a_: s(1024), g_: s(2048), e_: s(4096) }; }); return P; }
 // ---- en el navegador: con la última foto del servidor y tus propios mandos se calcula cómo va el combate en el paso que toca ahora. Quién da a quién no
 // se adivina: eso llega siempre del servidor. yo: 0 o 1; -1, quien mira (que va un poco por detrás, entre dos fotos)

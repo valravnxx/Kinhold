@@ -11,7 +11,7 @@ if __name__=='__main__':
     for p in P.p:g[p[0]]=g.get(p[0],0)+len(p[3])
     print(g,round(time.time()-t));saca_barco(P,'cuter_nuevo.glb',ORI,1.6,SUELTO,28);print(round(time.time()-t),'s')
 
-    import subprocess;G='gltfpack';R='../../rec/';N='cuter_liso' if LISO else 'cuter'
+    import subprocess;G=__import__('os').environ.get('GLTFPACK','gltfpack');R='../../rec/';N='cuter_liso' if LISO else 'cuter'
     f=['-kn','-km','-kv','-vpf','-vtf','-vn','8','-cc'];subprocess.run([G,'-i','cuter_nuevo.glb','-o',R+N+'.glb',*f],check=True);
     # nivel del móvil y de los barcos de los demás: sin clavos ni espigas, y las formas pierden caras sin moverse más de 6 mm
     P.p=[p for p in P.p if np.linalg.norm(p[2].max(0)-p[2].min(0))>.075 or p[0] in('rosa','moton')]
