@@ -1,0 +1,13 @@
+e("window.DEJA=()=>[...document.querySelectorAll('button')].find(b=>/Dejarlo/.test(b.textContent)&&b.offsetParent)?.click();0")
+e("PON({x:1.3,z:-1.2});K.C.a=K.C.da=.2;K.C.b=K.C.db=.5;K.C.d=5;av(20)");foto('0sucia')
+e("K.acciones().find(a=>/Fregar/.test(a.t)).f();av(25)")
+# un robot que va a lo sucio más cercano, llevando el trapo con las teclas
+e("""(()=>{window.TEC=(c,s)=>dispatchEvent(new KeyboardEvent(s?'keydown':'keyup',{code:c}));window.ROB=(tope,capa,G=1600)=>{const S=K.friega().s[K.pos.nivel],T=()=>K.faena?.trapo||K.pos;let g=0;while(g<G&&K.faena?.tipo==='friega'){const q=S.zonaEn(T().x,T().z);if(!q||q.capa>capa||S.parte(q,capa)>=tope)break;let m=null,md=1e9;const k=S.z_.indexOf(q);for(let c=0;c<S.zona.length;c++)if(S.zona[c]===k&&(capa===1?S.mugre[c]>0:S.agua[c]>0)&&!(MAL.get(c)>2)){const d=Math.hypot(S.x(c%S.nx)-T().x,S.z(Math.floor(c/S.nx))-T().z);if(d<md){md=d;m=c}}if(m===null)break;const X=S.x(m%S.nx),Z=S.z(Math.floor(m/S.nx));let n=0;for(;n<60;n++){const dx=X-T().x,dz=Z-T().z,s=Math.sin(K.C.a),c=Math.cos(K.C.a),f=dx*s+dz*c,r=-dx*c+dz*s;const P=(a,b)=>TEC(a,b);P('KeyW',f>.04);P('KeyS',f<-.04);P('KeyD',r>.04);P('KeyA',r<-.04);const x0=T().x,z0=T().z;av(1);g++;if((capa===1?S.mugre[m]:S.agua[m])<=0)break;if(Math.hypot(T().x-x0,T().z-z0)<.004&&n>6)break}if((capa===1?S.mugre[m]:S.agua[m])>0)MAL.set(m,(MAL.get(m)||0)+1)}for(const k of 'WASD')TEC('Key'+k,0);av(4);return g};window.MAL=new Map()})()""")
+CU="(()=>{const a=N().fr.s[K.pos.nivel].z_,b=K.friega().s[K.pos.nivel].z_;return JSON.stringify([a.map(q=>[q.capa,...q.h]),b.map(q=>[q.capa,...q.h]),J().reales,K.faena?.van])})()"
+print(e("ROB(1,1,3500)"),e(CU));e("av(6)");foto('v_brillo');e("MAL.clear()");print(e("ROB(1,2,3500)"),e(CU));e("av(8)");foto('v_fin')
+e("DEJA();av(10);PON({x:.9,z:-1.0},'sollado');K.C.a=K.C.da=.2;av(20);K.acciones().find(a=>/Fregar/.test(a.t)).f();av(25)")
+# abajo: tres franjas
+e("""(()=>{for(const S of [N().fr.s.sollado,K.friega().s.sollado])for(let c=0;c<S.zona.length;c++)if(S.zona[c]===1){const z=S.z(Math.floor(c/S.nx));if(z>-1.6&&z<-.9){S.mugre[c]=0;S.agua[c]=1;S.brea[c]=0}else if(z>=-2.4&&z<=-1.6){S.mugre[c]=0;S.agua[c]=0;S.limpio[c]=1;S.brea[c]=0}}K.friega().foto({cubierta:N().fr.s.cubierta.foto(),sollado:N().fr.s.sollado.foto()});av(4)})()""")
+foto('v_franjas',"window.CAM=(p,o,u,{local,propio})=>{local(propio.grupo,1.2,2.1,.3,p);local(propio.grupo,1.2,.2,-1.7,o)};0")
+e("DEJA();av(10);PON({x:-1.2,z:-.8});K.C.a=K.C.da=.25;av(20);K.acciones().find(a=>/Fregar|Secar/.test(a.t))?.f();av(25)");foto('v_vela')
+e("DEJA();av(10);PON({x:.3,z:-2.3});K.C.a=K.C.da=3.1;av(20);K.acciones().find(a=>/Fregar|Secar/.test(a.t))?.f();av(25)");foto('v_bota')

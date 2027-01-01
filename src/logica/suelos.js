@@ -41,7 +41,7 @@ const bajado = p => { if (p.nivel !== 'escala') return p.nivel === 'sollado' ? 1
 const bajoY = (x, z) => enPel(x, z) ? PEL.y0 + (PEL.y1 - PEL.y0) * kPel(z) : zona(z).y;
 const sueloY = p => { if (p.nivel === 'cubierta') return cubiertaY(p.x, p.z); if (p.nivel === 'sollado') return bajoY(p.x, p.z); const e = cual(p.z), k = lim((p.z - e.a) / (e.b - e.a), 0, 1); return llana(0, e.a) * (1 - k) + e.y * k; };
 // los huecos son cajas cerradas menos por donde se entra: por ahí se puede uno arrimar hasta el borde
-const boca = (e, arriba) => { const s = sg(e), a = arriba ? e.a + s * RADIO : e.b - s * RADIO, b = arriba ? e.b : e.a; return [-.58, Math.min(a, b), .58, Math.max(a, b)]; };
+const boca = (e, arriba) => { const s = sg(e), a = arriba ? e.a + s * RADIO : e.b - s * RADIO, b = arriba ? e.b : e.a; const w = e.hx + .28; return [-w, Math.min(a, b), w, Math.max(a, b)]; };
 const ARR = [boca(ESC.bodega, 1), boca(ESC.proa, 1), [SUB.x - .46, ZA, SUB.x + .46, SUB.a - RADIO], [-SUB.x - .46, ZA, -SUB.x + .46, SUB.a - RADIO]], sP = Math.sign(PEL.fin - PEL.lim), ALTA = zona(PEL.lim + sP * .01), BAJA = zona(PEL.lim - sP * .01);
 const LLEGAN = new Map(ZO.map(q => [q, LE.filter(e => zona(e.b) === q)])), CAJAS = new Map(ZO.map(q => { const l = LLEGAN.get(q).map(e => boca(e, 0)); if (q === ALTA) { const a = PEL.lim, b = PEL.fin - sP * RADIO; l.push([PEL.x - .46, Math.min(a, b), PEL.x + .46, Math.max(a, b)]); } return [q, l]; }));
 // Da un paso (dx, dz) desde p = { x, z, nivel } y devuelve dónde se queda. nivel: 'cubierta' | 'escala' | 'sollado'
