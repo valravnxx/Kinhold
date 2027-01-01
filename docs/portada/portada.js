@@ -118,7 +118,7 @@ const alCambiar = (() => {
       for (const [f, m, n, t] of puestos) { const w = x.measureText(f.n).width; for (const [dx, dy] of [[t + 5, 0], [-t - 5 - w, 0], [-w / 2, t + 12], [-w / 2, -t - 12], [t + 5, 20], [t + 5, -20], [-t - 5 - w, 20], [-t - 5 - w, -20]]) { const r = [m + dx, n + dy - 9, m + dx + w, n + dy + 9]; if (r[0] < 6 || r[2] > W - 6 || r[1] < 6 || r[3] > H - 80 || oc.some(o => o !== r && r[0] < o[2] && r[2] > o[0] && r[1] < o[3] && r[3] > o[1] && !(o[0] === m - t && o[1] === n - t))) continue; oc.push(r); x.strokeText(f.n, r[0], n + dy); x.fillText(f.n, r[0], n + dy); break; } } }
     bot.forEach((b, i) => { const [m, n] = aP(LUG[i][1], LUG[i][2]), iz = i === 2 || i === 5 ? 0 : m + b.offsetWidth > W - 8; b.classList.toggle('izq', !!iz); b.style.transform = `translate(${(iz ? m - b.offsetWidth : m).toFixed(1)}px,${(n - b.offsetHeight / 2).toFixed(1)}px)`; b.firstChild.style.transform = todo && i < 2 ? `translateY(${i ? 21 : -27}px)` : ''; b.setAttribute('aria-pressed', i === elegido); });
   }
-  const falta = (s, h) => { const q = Math.max(0, Math.round(s - h)); return q < 1 ? t('m_ya') : q < 3600 ? `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : `${Math.floor(q / 3600)} ${t('m_h')} ${Math.round(q % 3600 / 60)} ${t('m_min')}`; };
+  const falta = (s, h) => { const q = Math.max(0, Math.round(s - h)); return q < 1 ? t('m_ya') : q < 3600 ? `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : `${Math.floor(q / 3600)} ${t('m_h')} ${Math.floor(q % 3600 / 60)} ${t('m_min')}`; };
   const aDonde = s => s.f.pesca !== undefined ? t('m_pez') : t('m_a')(M.puertos[s.a][0]);
   let firma = '';
   function lado() {
