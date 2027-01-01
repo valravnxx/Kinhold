@@ -1,6 +1,6 @@
 // Kinhold 2 — por dónde se anda en el pueblo (lógica pura): calles, casas con sus pisos y escaleras, y el campo de alrededor.
 // Lo usan el servidor y el navegador. Medidas del puerto; aquí la altura 0 es la plaza. Un pueblo por puerto: `PUEBLOS[id]`; las funciones sueltas son las de Puerto Aldaba.
-import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' }; import DG from './pueblo_G.json' with { type: 'json' };
+import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' }; import DG from './pueblo_G.json' with { type: 'json' }; import DC from './pueblo_C.json' with { type: 'json' }; import DK from './pueblo_K.json' with { type: 'json' };
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), AGUA = -1.655, CEL = 4, RADIO = .20;
 // D: los datos del pueblo; borde: hasta dónde se puede andar [x0, z0, x1, z1]; sitio: cómo se llama cada parte
 function crea(D, borde, sitio) {
@@ -40,8 +40,11 @@ const lugar = (x, z) => casaEn(x, z)?.n || sitio(x, z);
 function hueco(x, z, y, dx, dz, l) { for (let d = .5; d <= l; d += .25) { const p = { x: x + dx * d, z: z + dz * d, y }; const a = p.x, b = p.z; empuja(p, .12); if (Math.hypot(p.x - a, p.z - b) > 1e-4) return d; } return 9; }
 return { D, CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco };
 }
+const enLugar = (D, x, z) => D.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0];
 export const PUEBLOS = {
   A: crea(DA, [-80, -76, 80, 69.4], (x, z) => (z > -1.7 && Math.abs(x) < 2.3 ? 'Muelle' : x > 44 ? 'Batería' : z < -36.4 ? Math.abs(x) < 18.5 ? 'Plazuela de la ermita' : 'Las huertas' : x < -40 ? 'Playa de los pescadores' : z > -14.6 ? x > 28 ? 'Varadero' : 'Plaza del muelle' : z < -24.6 ? 'Calle de atrás' : Math.abs(x) < 4 ? 'Calle de la Ermita' : 'Pueblo')),
   D: crea(DD, [-148, -100, 86, 69.4], (x, z) => DD.lugares.find(l => x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Cala Garza'),
-  G: crea(DG, [-96, -84, 84, 69.4], (x, z) => (z < -3.5 && z > -36 && x > -9 && x < 15 ? 'Plaza' : DG.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Los Hornos')) };
+  G: crea(DG, [-96, -84, 84, 69.4], (x, z) => (z < -3.5 && z > -36 && x > -9 && x < 15 ? 'Plaza' : DG.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Los Hornos')),
+  C: crea(DC, [-96, -92, 94, 69.4], (x, z) => enLugar(DC, x, z) || (z < -3.5 && z > -24 && Math.abs(x) < 22 ? 'Ribera' : 'El Carenero')),
+  K: crea(DK, [-96, -96, 96, 69.4], (x, z) => enLugar(DK, x, z) || (z < -3.5 && z > -24 && Math.abs(x) < 22 ? 'Ribera' : 'Los Corrales')) };
 export const { CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco } = PUEBLOS.A; export { RADIO };

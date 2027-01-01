@@ -14,7 +14,7 @@ for n in('acaba','guarda','termina','cierra'):
     if hasattr(ed,n):setattr(ed,n,para)
 atexit.register(fin)
 S=K+'.py'
-if not os.path.exists(S):S={'g':'g_casas.py','h':'h_casas.py'}[K[0]]
+if not os.path.exists(S):S={'g':'g_casas.py','h':'h_casas.py','c':'c_casas.py','k':'k_casas.py'}[K[0]]
 sys.argv=[S,K]
 try:exec(compile(open(S).read(),S,'exec'),{'__name__':'__main__','__file__':S})
 except SystemExit:pass

@@ -19,7 +19,7 @@ for(const n of d.getRoot().listNodes()){const me=n.getMesh();if(!me)continue;let
   const PIE=new Set();if(ID==='G'&&mat==='piedra')for(const[r,b]of B)if(b[2]>-4.6&&b[5]<-3.9&&b[4]<.01&&b[1]>-.2&&Math.abs(b[0]+b[3])<5.6)PIE.add(r);
   for(let i=0;i<nv;i++)if(PIE.has(f(rep[i])))W[i*3+1]+=.035;
   // el árbol de la plaza va con la calle: con las demás plantas se quedaba sin hojas al aligerarlas
-  const AR=new Set();if(ID==='G'&&nom.startsWith('plantas'))for(const[r,b]of B)if(b[4]>1.2&&Math.hypot((b[0]+b[3])/2-8,(b[2]+b[5])/2+30.7)<7)AR.add(r);
+  const AR=new Set();if((ID==='G')&&nom.startsWith('plantas'))for(const[r,b]of B)if(b[4]>1.2&&Math.hypot((b[0]+b[3])/2-8,(b[2]+b[5])/2+30.7)<7)AR.add(r);
   // la grúa del muelle de Los Hornos, al otro lado: en este amarran los barcos y el brazo les daba en la jarcia
   const VU=new Set();if(ID==='G')for(const[r,b]of B)if(b[0]>-5.6&&b[3]<-.2&&b[2]>56.6&&b[5]<59.4&&b[1]>-.05&&b[4]>.1)VU.add(r);
   for(let i=0;i<nv;i++)if(VU.has(f(rep[i])))W[i*3]*=-1;
