@@ -1,0 +1,18 @@
+// Quién levanta a quién y en qué segundo va cada uno (src/juego/heridos.js), sin dibujo: con gente de mentira. Los números, los de logica/dano.js.
+import { crearHeridos, ADEL, TODO, LARGO_SOLO } from '../src/juego/heridos.js'; import { LEVANTA } from '../src/logica/dano.js';
+let bien = 0, mal = 0; const ok = (c, q) => { if (c) bien++; else { mal++; console.log('MAL', q); } };
+const hombre = () => { let y = 0, t = 0; return { sube: null, ayuda: null, yace(si) { if (si && !y) { y = 1; t = 0; } else if (!si) y = 0; }, pasa(dt) { t += dt; }, get enElSuelo() { return !!y; }, get tumbado() { return y && t > 1.77; } }; };
+const q = (id, mas = {}) => ({ id, v: hombre(), her: 0, anim: '', marco: 'b1', nivel: 'cubierta', x: 0, z: 0, giro: 0, vel: 0, ...mas }), DT = 1 / 30;
+const mundo = L => { const H = crearHeridos(); return { H, anda(s, cada) { for (let i = 0; i < Math.round(s / DT); i++) { for (const p of L) p.v.pasa(DT); H.paso(DT, L); cada?.(i * DT); } } }; };
+{ // lo levanta otro: el servidor tarda LEVANTA y el herido no puede andar hasta 1,5 s después
+  const a = q('a', { her: 2 }), b = q('b', { x: .62, z: -.42 }), M = mundo([a, b]); M.anda(3); ok(a.v.enElSuelo && !a.v.sube && !b.v.ayuda, 'espera tendido'); b.anim = 'agachado'; let u = -1, sube = true; M.anda(LEVANTA - .35, () => { const s = b.v.ayuda?.s ?? 0; if (s < u) sube = false; u = s; }); ok(sube && u > ADEL, 'el que ayuda avanza sin saltos'); ok(a.v.sube?.s > 1 && Math.abs(a.v.sube.s + ADEL - b.v.ayuda.s) < 1e-9, 'los dos, a la par'); ok(a.v.sube.lado === 1 && b.v.ayuda.lado === 1, 'por su izquierda'); a.her = 1; let salto = 0, s0 = a.v.sube.s; M.anda(1.5, () => { const s = a.v.sube?.s; if (s !== undefined) { salto = Math.max(salto, s - s0); s0 = s; } }); ok(salto < .07, 'sin tirón al ponerse en pie: ' + salto); ok(!a.v.enElSuelo && !a.v.sube && !b.v.ayuda, 'acaba antes de poder andar'); ok(!M.H.P.size, 'no queda nada apuntado'); }
+{ const a = q('a', { her: 2 }), b = q('b', { x: -.62, z: -.42, anim: 'agachado' }), M = mundo([a, b]); M.anda(1); ok(!b.v.ayuda, 'mientras cae, nadie lo coge'); M.anda(2); ok(b.v.ayuda?.lado === -1, 'por su derecha'); }
+{ // lo deja a medias: vuelve a tenderse, y luego lo coge otro
+  const a = q('a', { her: 2 }), b = q('b', { x: .62, z: -.42 }), c = q('c', { x: -.62, z: -.42 }), M = mundo([a, b, c]); M.anda(2); b.anim = 'agachado'; M.anda(2); const s = a.v.sube.s; b.anim = ''; M.anda(.3); ok(a.v.sube.s < s && !b.v.ayuda, 'baja despacio'); M.anda(2); ok(a.v.enElSuelo && !a.v.sube, 'tendido otra vez'); c.anim = 'agachado'; M.anda(1); ok(c.v.ayuda?.lado === -1, 'lo coge el otro'); }
+{ // solo, sin nadie
+  const a = q('a', { her: 2 }), M = mundo([a]); M.anda(3); a.her = 1; M.anda(LARGO_SOLO - .2); ok(a.v.enElSuelo && a.v.sube, 'aún sube'); M.anda(.3); ok(!a.v.enElSuelo, 'en pie solo'); }
+{ // dos heridos y uno solo que ayuda; el de otro barco, no
+  const a = q('a', { her: 2 }), d = q('d', { her: 2, x: .9 }), b = q('b', { x: .5, z: -.42, anim: 'agachado' }), e = q('e', { marco: 'b2', anim: 'agachado' }), M = mundo([a, d, b, e]); M.anda(3); ok([a, d].filter(p => p.v.sube).length === 1, 'uno a uno'); ok(!e.v.ayuda, 'otro barco'); }
+{ // cae al agua o se cura de golpe; se va el que ayudaba en cuanto está en pie
+  const a = q('a', { her: 2 }), b = q('b', { x: .62, z: -.42, anim: 'agachado' }), M = mundo([a, b]); M.anda(3); a.her = 0; M.anda(.1); ok(!a.v.enElSuelo && !b.v.ayuda && !M.H.P.size, 'curado: todo suelto'); a.her = 2; M.anda(4); a.her = 1; b.anim = 'andar'; b.vel = 1.4; M.anda(.1); ok(!b.v.ayuda && a.v.sube, 'el que ayudaba se va y el otro acaba de subir'); M.anda(2); ok(!a.v.enElSuelo, 'y acaba'); }
+console.log(mal ? `heridos: ${mal} MAL` : `heridos: ${bien} bien`); process.exit(mal ? 1 : 0);
