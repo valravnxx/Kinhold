@@ -15,7 +15,7 @@ const DATOS = {
   fragata: { ob: [[4.283, 3.321, -1.220], [4.282, 3.323, -1.833], [4.282, 3.323, -2.446], [4.282, 3.323, -3.059]], tope: [.12, 13.35, -1.55], esc: serie(3.573, 24), piso: 13.23, zm: -1.50, R: 1.05, xt: .24, corte: -9, mastil: [.20, .35, .165], zd: -.84, xd: 3.74, yd: 1.801, yr: 3.030, xr: 4.124, tojino: 4.03, junta: [.10, .45] } };
 const VUELO = .34, BOCA = [.29, .66, -.34, .30], CUERPO = .20;   // VUELO: lo que dura en el aire una mano o un pie, en metros de subida; BOCA: la boca de lobo
 export function crearJarcia(tipo) {
-  const D = DATOS[tipo]; if (!D) return null; const { ob, tope: T, esc: E, piso: Y1, zm } = D, N = E.length, en = (i, y) => { const k = (y - ob[i][1]) / (T[1] - ob[i][1]); return [mez(ob[i][0], T[0], k), mez(ob[i][2], T[2], k)]; }, xs = y => (en(0, y)[0] + en(3, y)[0]) / 2, pend = (ob[1][0] - T[0]) / (T[1] - ob[1][1]), TITA = Math.atan(pend), dir = [-Math.sin(TITA), Math.cos(TITA), 0];
+  const D = DATOS[tipo === 'cuter_liso' ? 'cuter' : tipo]; if (!D) return null; const { ob, tope: T, esc: E, piso: Y1, zm } = D, N = E.length, en = (i, y) => { const k = (y - ob[i][1]) / (T[1] - ob[i][1]); return [mez(ob[i][0], T[0], k), mez(ob[i][2], T[2], k)]; }, xs = y => (en(0, y)[0] + en(3, y)[0]) / 2, pend = (ob[1][0] - T[0]) / (T[1] - ob[1][1]), TITA = Math.atan(pend), dir = [-Math.sin(TITA), Math.cos(TITA), 0];
   // el centro de quien sube: abajo, entre los dos primeros obenques; más arriba, en medio de todos
   const centro = y => { const a = (en(0, y)[1] + en(1, y)[1]) / 2, b = (en(0, y)[1] + en(3, y)[1]) / 2; return mez(a, b, sua(((y - E[0]) / (T[1] - E[0]) - D.junta[0]) / D.junta[1])); };
   // ---- la línea: s de cada cosa. A es el lado de proa, el que toca el primer obenque; B, el de popa

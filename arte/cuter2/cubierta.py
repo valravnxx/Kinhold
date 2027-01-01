@@ -63,8 +63,8 @@ def escotillas(P):
     for s in(1,-1):
         for z in(3.45,4.25):P(aro(.036,.008,18,7).en((s*.505,y-.05,z),rot(0,0,PI/2)),'hierro','hierro')
     # encerado recogido y trincado sobre la brazola de proa
-    P(barre(curva([(-.46,y+.075,4.545),(-.2,y+.083,4.55),(.1,y+.078,4.545),(.46,y+.082,4.55)],16),[(.055*math.cos(t)*(1+.12*math.sin(5*t)),.043*math.sin(t)*(1+.1*math.cos(3*t))) for t in np.arange(14)*2*PI/14]),'lona','lona2',.03)
-    for x in(-.3,.02,.32):P(aro(.058,.006,18,6).en((x,y+.079,4.548),rot(0,0,PI/2),(1,1,1)),'cabo','cabo2',.05,soga=.006)
+    LISO or P(barre(curva([(-.46,y+.075,4.545),(-.2,y+.083,4.55),(.1,y+.078,4.545),(.46,y+.082,4.55)],16),[(.055*math.cos(t)*(1+.12*math.sin(5*t)),.043*math.sin(t)*(1+.1*math.cos(3*t))) for t in np.arange(14)*2*PI/14]),'lona','lona2',.03)
+    for x in(-.3,.02,.32) if not LISO else ():P(aro(.058,.006,18,6).en((x,y+.079,4.548),rot(0,0,PI/2),(1,1,1)),'cabo','cabo2',.05,soga=.006)
     # lumbrera: vidrios emplomados con barrotes de bronce
     y=float(yc(0,-4.65))+.33
     for s in(1,-1):
@@ -224,35 +224,45 @@ def cubierta(P):
     with P.grupo('cubierta'):
         tablas(P);escotillas(P);palo_pie(P);bitacora(P);proa(P)
         for z,_ in PORT:
-            for sg in(1,-1):canon(P,sg,z)
+            for sg in(1,-1):(argollas if LISO else canon)(P,sg,z)
         for sx in(-1,1):cornamusa(P,sx*1.55,float(yc(1.55,-6.95)),-6.95,None,1.25)
         # barra de la escota mayor, de banda a banda
         y=float(yr(-7.6))-.12;P(tubo(curva([(-1.45,y-.42,-7.75),(-1.42,y-.06,-7.75),(-1.30,y+.02,-7.75),(0,y+.035,-7.75),(1.30,y+.02,-7.75),(1.42,y-.06,-7.75),(1.45,y-.42,-7.75)],44),.026,12,(0,0,1)),'hierro','hierro')
         for s in(1,-1):P(torno([(.07,0),(.07,.012),(.04,.03)],16).en((s*1.45,float(yc(1.45,-7.75))-.0,-7.75)),'hierro','hierro');P(tubo([(s*1.45,float(yc(1.45,-7.75)),-7.75),(s*1.45,y-.41,-7.75)],.026,12,(0,0,1)),'hierro','hierro')
         # chimenea del fogón, donde estaba el barril: hierro, sombrerete de cobre
-        x,z=-1.55,2.45;y=float(yc(x,z));P(torno(suave([(.255,0),(.262,.02),(.250,.055),(.19,.062)],2),28).en((x,y-.008,z)),'cobre','cobre');P(torno([(.085,-.12),(.092,.02),(.092,.52),(.080,.52),(.080,.02)],22).en((x,y,z)),'hierro','negro')
-        for h in(.10,.34):P(aro(.094,.009,24,6).en((x,y+h,z)),'hierro','hierro')
-        for a in(.5,2.6,4.7):P(tubo([(x+.09*math.cos(a),y+.48,z+.09*math.sin(a)),(x+.095*math.cos(a),y+.62,z+.095*math.sin(a))],.007,6),'hierro','hierro')
-        P(torno(suave([(.150,.595),(.158,.605),(.150,.625),(.10,.675),(.05,.705),(.03,.715),(.034,.735),(.004,.75)],2),24).en((x,y,z)),'cobre','cobre')
-        for a in(.9,2.5,4.0,5.6):P(tubo([(x+.10*math.cos(a),y+.33,z+.10*math.sin(a)),(x+.235*math.cos(a),y+.03,z+.235*math.sin(a))],.006,6),'hierro','hierro')
-        # tina del agua con su cazo, y cubos
-        barril(P,1.40,float(yc(1.4,2.45)),2.45,.25,.52,None,True,'claro',.4);P(torno([(.205,.0),(.205,.01),(.001,.011)],24).en((1.40,float(yc(1.4,2.45))+.43,2.45)),'vidrio','azul',0);P.p[-1]=(*P.p[-1][:6],.25)
-        P(torno([(.050,0),(.055,.004),(.060,.055),(.056,.055),(.050,.010),(.001,.009)],16).en((1.30,float(yc(1.4,2.45))+.515,2.60),rot(.2,0,.25)),'cobre','cobre');P(tubo([(1.33,float(yc(1.4,2.45))+.55,2.64),(1.52,float(yc(1.4,2.45))+.60,2.42),(1.62,float(yc(1.4,2.45))+.585,2.30)],[.010,.009,.012],8),'roble','claro')
-        cubo(P,1.72,float(yc(1.72,1.98)),1.98);cubo(P,1.98,float(yc(1.98,2.28)),2.24,k=.92,ry=1.4)
-        for a in((-1.85,1.40,.24,4),(1.95,-.35,.20,3),(-1.2,6.75,.18,2),(1.22,-7.0,.23,3),(-1.92,-.9,.19,2),(1.1,6.75,.17,2)):aduja(P,*a)
-        # palanquetas de respeto: bichero, remos y un botalón trincados junto a la amurada de babor
-        for k,(o,z0,z1,r_) in enumerate(((.47,-1.55,2.55,.026),(.40,-1.75,2.35,.022))):
-            pass
-        # cabilleros de la amurada con sus cabos
-        for z0,z1 in((-.15,1.75),):
-            for s in(1,-1):
-                q=np.linspace(z0,z1,8);p=A([[s*(media_d(z,.55)-.165),float(yd(z))+.55,z] for z in q]);P(barre(p,redondo(.13,.055,.014)),'roble','regala',.03)
-                for i,z in enumerate((.10,.45,.80,1.15,1.50)):
-                    x=s*(media_d(z,.55)-.185);yb=float(yd(z))+.55;cabilla(P,x,yb-.23,z)
-                    if i!=2:madeja(P,x-s*.075,yb-.03,z,.058,.36+.04*(i%2),4,g=.011,ry=PI/2*0+s*.06*i);P(tubo(curva([(x-s*.03,yb+.05,z-.03),(x-s*.045,yb-.0,z),(x-s*.03,yb-.06,z+.03),(x+s*.02,yb-.08,z),(x-s*.03,yb-.06,z-.03),(x-s*.05,yb+.0,z+.004),(x-s*.03,yb+.05,z+.03),(x+s*.02,yb+.08,z)],22),.011,6),'cabo','cabo',soga=.011)
-        # cáncamos: caña atada, escotas y brandales
-        for x,z,h in((1.98,-6.42,2.56),(-1.98,-6.42,2.56)):P(aro(.030,.008,18,7).en((x+.02*np.sign(x),h,z),rot(0,0,PI/2)),'hierro','hierro');P(torno([(.030,0),(.030,.008),(.012,.012)],12).en((x+.065*np.sign(x),h-.0,z),rot(0,0,PI/2*np.sign(x))),'hierro','hierro')
+        if not LISO:enseres(P)
+        cabilleros(P)
     with P.grupo('casco'):
         for sg in(1,-1):
-            for z in(-6.4,6.0):pedrero(P,sg,z)
+            for z in(-6.4,6.0) if not LISO else ():pedrero(P,sg,z)
             for z in(-7.5,7.1):cornamusa(P,sg*(media(z,float(yr(z))-.02)-.06),float(yr(z))+.075,z,None,1.75)
+def enseres(P):
+    """lo que pone quien vive a bordo: chimenea, agua, cubos y cabos adujados"""
+    x,z=-1.55,2.45;y=float(yc(x,z));P(torno(suave([(.255,0),(.262,.02),(.250,.055),(.19,.062)],2),28).en((x,y-.008,z)),'cobre','cobre');P(torno([(.085,-.12),(.092,.02),(.092,.52),(.080,.52),(.080,.02)],22).en((x,y,z)),'hierro','negro')
+    for h in(.10,.34):P(aro(.094,.009,24,6).en((x,y+h,z)),'hierro','hierro')
+    for a in(.5,2.6,4.7):P(tubo([(x+.09*math.cos(a),y+.48,z+.09*math.sin(a)),(x+.095*math.cos(a),y+.62,z+.095*math.sin(a))],.007,6),'hierro','hierro')
+    P(torno(suave([(.150,.595),(.158,.605),(.150,.625),(.10,.675),(.05,.705),(.03,.715),(.034,.735),(.004,.75)],2),24).en((x,y,z)),'cobre','cobre')
+    for a in(.9,2.5,4.0,5.6):P(tubo([(x+.10*math.cos(a),y+.33,z+.10*math.sin(a)),(x+.235*math.cos(a),y+.03,z+.235*math.sin(a))],.006,6),'hierro','hierro')
+    # tina del agua con su cazo, y cubos
+    barril(P,1.40,float(yc(1.4,2.45)),2.45,.25,.52,None,True,'claro',.4);P(torno([(.205,.0),(.205,.01),(.001,.011)],24).en((1.40,float(yc(1.4,2.45))+.43,2.45)),'vidrio','azul',0);P.p[-1]=(*P.p[-1][:6],.25)
+    P(torno([(.050,0),(.055,.004),(.060,.055),(.056,.055),(.050,.010),(.001,.009)],16).en((1.30,float(yc(1.4,2.45))+.515,2.60),rot(.2,0,.25)),'cobre','cobre');P(tubo([(1.33,float(yc(1.4,2.45))+.55,2.64),(1.52,float(yc(1.4,2.45))+.60,2.42),(1.62,float(yc(1.4,2.45))+.585,2.30)],[.010,.009,.012],8),'roble','claro')
+    cubo(P,1.72,float(yc(1.72,1.98)),1.98);cubo(P,1.98,float(yc(1.98,2.28)),2.24,k=.92,ry=1.4)
+    for a in((-1.85,1.40,.24,4),(1.95,-.35,.20,3),(-1.2,6.75,.18,2),(1.22,-7.0,.23,3),(-1.92,-.9,.19,2),(1.1,6.75,.17,2)):aduja(P,*a)
+    # palanquetas de respeto: bichero, remos y un botalón trincados junto a la amurada de babor
+    for k,(o,z0,z1,r_) in enumerate(((.47,-1.55,2.55,.026),(.40,-1.75,2.35,.022))):
+        pass
+def cabilleros(P):
+    # cabilleros de la amurada con sus cabos
+    for z0,z1 in((-.15,1.75),):
+        for s in(1,-1):
+            q=np.linspace(z0,z1,8);p=A([[s*(media_d(z,.55)-.165),float(yd(z))+.55,z] for z in q]);P(barre(p,redondo(.13,.055,.014)),'roble','regala',.03)
+            for i,z in enumerate((.10,.45,.80,1.15,1.50)):
+                x=s*(media_d(z,.55)-.185);yb=float(yd(z))+.55;cabilla(P,x,yb-.23,z)
+                if i!=2:madeja(P,x-s*.075,yb-.03,z,.058,.36+.04*(i%2),4,g=.011,ry=PI/2*0+s*.06*i);P(tubo(curva([(x-s*.03,yb+.05,z-.03),(x-s*.045,yb-.0,z),(x-s*.03,yb-.06,z+.03),(x+s*.02,yb-.08,z),(x-s*.03,yb-.06,z-.03),(x-s*.05,yb+.0,z+.004),(x-s*.03,yb+.05,z+.03),(x+s*.02,yb+.08,z)],22),.011,6),'cabo','cabo',soga=.011)
+    # cáncamos: caña atada, escotas y brandales
+    for x,z,h in((1.98,-6.42,2.56),(-1.98,-6.42,2.56)):P(aro(.030,.008,18,7).en((x+.02*np.sign(x),h,z),rot(0,0,PI/2)),'hierro','hierro');P(torno([(.030,0),(.030,.008),(.012,.012)],12).en((x+.065*np.sign(x),h-.0,z),rot(0,0,PI/2*np.sign(x))),'hierro','hierro')
+def argollas(P,sg,z):
+    """donde irá un cañón: los cuatro cáncamos del costado, donde se hacen firmes el braguero y los aparejos"""
+    for e in(-.52,.52):
+        for h,r in((.33,.036),(.52,.030)):
+            n=A([-sg,0,0]);p=A([sg*(media_d(z+e,h)-.106),float(yd(z+e))+h,z+e]);P(caja(p+n*.004,(.014,.105,.105),None,.004),'hierro','hierro');P(torno([(.016,0),(.016,.030),(.006,.036)],10).en(p,rot(0,0,sg*PI/2)),'hierro','hierro2');P(aro(r,.0085,20,8).en(p+n*.034-A([0,r*.86,0]),rot(0,0,PI/2)),'hierro','hierro')

@@ -4,7 +4,7 @@ import { NIVELES } from '../logica/barco.js'; import { PUERTOS } from '../logica
 const giraA = (a, b, k) => { let d = (b - a) % 6.2831853; if (d > Math.PI) d -= 6.2831853; if (d < -Math.PI) d += 6.2831853; return a + d * k; }, mez = (a, b, k) => a + (b - a) * k;
 const tramoDe = (B, t) => { let i = B.length - 1; while (i > 0 && B[i].t > t) i--; const a = B[i], b = B[i + 1]; return b ? [a, b, Math.max(0, Math.min(1, (t - a.t) / Math.max(.001, b.t - a.t)))] : [a, null, 0]; };
 export class Compania {
-  constructor() { this.gente = new Map(); this.naves = new Map(); this.yo = null; this.reales = 0; this.cita = null; this.limpia = null; this.peon = false; this.tablon = []; this.carretas = []; }
+  constructor() { this.gente = new Map(); this.naves = new Map(); this.yo = null; this.reales = 0; this.cita = null; this.limpia = null; this.peon = false; this.tablon = []; this.carretas = []; this.barcos = []; /* los tuyos, y en qué barco estás: el propio solo cuenta como «tu barco» estando a bordo */ this.abordo = null; }
   // la carreta de cada puerto: lo que cambia de vez en cuando y, en B, por dónde va
   carreta(m) { const c = this.carretas[m.p] ||= { p: m.p, B: [] }; Object.assign(c, { est: m.est, b: m.b, k: m.k, modo: m.modo, n: m.n, quien: m.quien, l: m.l }); if (!c.B.length) c.B = [{ t: -1e9, q: m.foto }]; const q = m.foto; if (c.x === undefined) [, c.x, c.z, c.giro, c.s, c.v] = q; return c; }
   persona(q) { let p = this.gente.get(q.id); if (!p) { p = { id: q.id, B: [] }; this.gente.set(q.id, p); } p.nombre = q.nombre; p.gorro = q.gorro || 0; p.as = q.as; p.fuera = q.fuera; p.B = [{ t: -1e9, ...q }]; Object.assign(p, { marco: q.marco, x: q.x, z: q.z, nivel: q.nivel, y: q.y, giro: q.giro, anim: q.anim, carga: q.carga, vel: 0 }); return p; }
@@ -23,7 +23,7 @@ export class Compania {
     for (const c of this.carretas) { if (!c || (c.quien === this.yo && c.est === 'va')) continue; const [a, b, k] = tramoDe(c.B, t), q = a.q, w = b ? b.q : q; Object.assign(c, { x: mez(q[1], w[1], k), z: mez(q[2], w[2], k), giro: giraA(q[3], w[3], k), s: mez(q[4], w[4], k), v: mez(q[5], w[5], k) }); }
     for (const p of this.gente.values()) { if (p.id === this.yo) continue; const [a, b, k] = tramoDe(p.B, t); let x = a.x, z = a.z, g = a.giro, q = a; if (b) { if (b.marco === a.marco) { x = mez(a.x, b.x, k); z = mez(a.z, b.z, k); g = giraA(a.giro, b.giro, k); q = k > .5 ? b : a; } } const mismo = p.marco === q.marco; p.vel = mismo && dt > 0 ? p.vel + (Math.hypot(x - p.x, z - p.z) / dt - p.vel) * .3 : 0; Object.assign(p, { marco: q.marco, x, z, giro: g, y: b && a.nivel === 'jarcia' && b.nivel === 'jarcia' ? mez(a.y, b.y, k) : q.y, nivel: q.nivel, anim: q.anim, carga: q.carga }); }
   }
-  get mia() { for (const n of this.naves.values()) if (n.l.trabajo && n.l.cuadrilla.includes(this.yo)) return n; return null; }
+  get mia() { for (const n of this.naves.values()) if (n.l.trabajo && n.l.cuadrilla.includes(this.yo)) return n; const n = this.naves.get(this.abordo); return n?.l.dueno && n.l.cuadrilla.includes(this.yo) ? n : null; }
   puedo(n) { return !!n && n.l.cuadrilla.includes(this.yo); }
   rutaDe(l) { return l.ruta.map(q => ({ ...q, puerto: Number.isInteger(q.puerto) ? PUERTOS[q.puerto] : undefined })); }
 }

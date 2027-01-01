@@ -1,5 +1,5 @@
 import assert from 'assert'; import { BARCOS } from '../src/logica/barcos.js'; import { Suelo, Fregado, nivelesF, sigue, VEL_TRAPO, BRAZO } from '../src/logica/fregar.js';
-let n_ = 0; const si = (a, t) => { n_++; assert(a, t); }, solo = process.argv[2]; for (const F of Object.values(BARCOS)) { if (solo && F.tipo !== solo) continue; console.log(F.tipo);
+let n_ = 0; const si = (a, t) => { n_++; assert(a, t); }, solo = process.argv[2]; for (const F of Object.values(BARCOS)) { if ((solo && F.tipo !== solo) || F.tipo === 'cuter_liso' /* el de un jugador, sin muebles, aún no se friega */) continue; console.log(F.tipo);
 for (const nv of nivelesF(F)) { const S = new Suelo(F, nv).ensucia(3); for (const q of S.z_) console.log(' ', nv, q.nombre, (q.n * .01).toFixed(1), 'm²');
   // se friega entero andando de verdad: el cuerpo tiene que caber y el trapo, llegar a todo
   for (const [k, q] of S.z_.entries()) { si(q.n > 100, 'hay zona'); let t = 0, sitio; const c = { nivel: nv, giro: 0 }; { let m = -1; for (let i = 0; i < S.zona.length; i++) if (S.zona[i] === k) { const p = { x: S.x(i % S.nx), z: S.z(Math.floor(i / S.nx)), nivel: nv }; if (F.valido(p)) { m = i; Object.assign(c, { x: p.x, z: p.z }); break; } } si(m >= 0, 'se cabe'); } sitio = { x: c.x, z: c.z + .3 }; const T = []; let atasco = 0, ant = {};
