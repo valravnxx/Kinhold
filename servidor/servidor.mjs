@@ -45,7 +45,7 @@ export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar =
   function cambiaCorto(ws, m, ip) { let x = null; if (!tope(ip)) try { x = JSON.parse(privateDecrypt({ key: corto.privada, oaepHash: 'sha256' }, Buffer.from(String(m.c), 'base64')).toString()); } catch {}
     const ok = !!x && typeof x.codigo === 'string' && largo(x.codigo) && /^\d{4,8}$/.test(x.nuevo) && x.hasta > Date.now(); if (ok) { corto.huella = huella(x.nuevo); guardaCorto(); registrar('código corto cambiado'); } else falla(ip); manda(ws, { tipo: 'codigo', ok }); }
   const guarda = () => { try { writeFileSync(archivo + '.tmp', JSON.stringify(M.guarda())); renameSync(archivo + '.tmp', archivo); } catch (e) { registrar(`no se pudo guardar: ${e.message}`); } };
-  const wss = new WebSocketServer({ port: puerto, maxPayload: 4096 }); wss.on('error', e => registrar(`error del servidor: ${e.message}`)); const desde = new Map(), fallidos = new Map(); let ult = null, ultS = '';
+  const wss = new WebSocketServer({ port: puerto, maxPayload: 4096 }); wss.on('error', e => registrar(`error del servidor: ${e.message}`)); const desde = new Map(), fallidos = new Map(), nuevos = new Map(); let ult = null, ultS = '';
   const manda = (ws, m) => { if (ws.readyState !== 1 || ws.bufferedAmount > 262144) return; if (m !== ult) { ult = m; ultS = JSON.stringify(m); } ws.send(ultS); };
   function hola(ws, m, ip) {
     if (m.protocolo !== PROTOCOLO) { manda(ws, { tipo: 'error', motivo: 'version', protocolo: PROTOCOLO }); return ws.close(4000, 'version'); }
@@ -53,6 +53,8 @@ export function crearServidor({ puerto = 8080, carpeta = 'mundo/k2', registrar =
     let ficha = typeof m.ficha === 'string' && /^[\w-]{20,64}$/.test(m.ficha) ? m.ficha : null; const conocida = ficha && (M.fichas.has(huella(ficha)) || M.guardados.has(huella(ficha)));
     if (CU.obligatorias || conocida && CU.deCuenta(huella(ficha))) { manda(ws, { tipo: 'error', motivo: 'sesion' }); return ws.close(4006, 'sesion'); }
     if (invitaciones.length && !conocida) { if (tope(ip)) { manda(ws, { tipo: 'error', motivo: 'invitacion' }); return ws.close(4005, 'invitacion'); } if (!vale(m.codigo)) { if (m.codigo) falla(ip); manda(ws, { tipo: 'error', motivo: 'invitacion' }); return ws.close(4005, 'invitacion'); } }
+    // personajes nuevos desde una misma dirección: pocos por minuto, o una sola persona llenaría las plazas
+    if (!conocida) { const k = red(ip), q = (nuevos.get(k) || []).filter(t => Date.now() - t < 60000); if (q.length >= porDireccion) { manda(ws, { tipo: 'error', motivo: 'lleno' }); return ws.close(4004, 'demasiadas'); } q.push(Date.now()); nuevos.set(k, q); if (nuevos.size > 5000) for (const [w, l] of nuevos) if (Date.now() - l.at(-1) > 60000) nuevos.delete(w); }
     if (!conocida) ficha = randomBytes(24).toString('base64url'); manda(ws, { tipo: 'ficha', ficha }); entra(ws, m, huella(ficha), m.nombre); }
   function entra(ws, m, clave, nombre, prueba = pruebas) { const v = M.fichas.get(clave); if (v?.ws) { const w = v.ws; v.ws = null; w.jugador = null; w.close(4001, 'otra conexion'); }
     const j = M.entra({ nombre, aspecto: m.aspecto, retoque: m.retoque === true, prueba, clave, envia: x => manda(ws, x) }); if (!j) { manda(ws, { tipo: 'error', motivo: 'lleno' }); return ws.close(4002, 'lleno'); } j.ws = ws; ws.jugador = j; }
