@@ -5,6 +5,8 @@ export const LENGUA = g === 'en' || g === 'es' ? g : /^(es|ca|gl|eu)/i.test(navi
 export const cambia = () => { const l = LENGUA === 'es' ? 'en' : 'es'; try { localStorage.setItem('idioma', l); } catch {} const u = new URL(location.href); if (u.searchParams.has('idioma')) u.searchParams.set('idioma', l); location.replace(u.href); };
 const T = {
   // el perfil, el prestigio y la paga
+  'El barco se ha ido sin ti. Esto es lo que llevas hecho.': 'The ship has left without you. This is what you\'ve earned so far.',
+  'Lo que falta lo pone el patrón': 'The master covers the rest', 'Te vas antes de salir, pero lo que le ha pasado a la carga ya no tiene arreglo.': 'You\'re leaving before we sail, but what happened to the cargo can\'t be undone.',
   'Perfil': 'Profile', 'Tu perfil': 'Your profile', 'Carrera': 'Career', 'Faenas': 'Work', 'Hazañas': 'Deeds', 'Hazaña': 'Deed',
   'Prestigio': 'Standing', 'Marinero': 'Seaman', 'Marinera': 'Seaman', 'Timonel': 'Helmsman', 'Patrón': 'Master', 'Patrona': 'Master',
   'Fragata': 'Frigate', 'Golpe a la carga': 'Cargo knocked', 'Compañero al suelo': 'Shipmate knocked down', 'Carga mal trincada, se soltó': 'Cargo badly lashed, broke loose', 'Pieza rota': 'Piece broken', 'Pieza por la borda': 'Piece overboard',

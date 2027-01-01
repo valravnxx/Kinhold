@@ -16,7 +16,7 @@ export function deAntes(viajes) { const c = nueva(); c.viajes = viajes || 0; c.p
 // ¿lo coge el patrón de ese barco? El cúter coge siempre, para que nadie se quede sin trabajo; a quien lleva dos viajes sin dar golpe, a media paga
 export function admite(c, b) { const f = AJUSTE.pide[b] - c.p.es; if (b === 'cuter' || !AJUSTE.exige) return { si: true, media: c.flojos >= 2 }; return f > 0 ? { si: false, falta: f } : c.flojos >= 2 ? { si: false, flojo: true } : { si: true }; }
 const suma = o => Object.values(o).reduce((a, b) => a + b, 0);
-// v: { barco, patron, base, tareas: { faena: cuántas había }, hechas: { faena: veces }, otros: faenas que hizo otro jugador, inc: [{ k, vale, salvado }], deja, corte: no estaba conectado }
+// v: { barco, patron, base, tareas: { faena: cuántas había }, hechas: { faena: veces }, otros: faenas que hizo otro jugador, inc: [{ k, vale, salvado }], deja, corte: no estaba conectado, antes: se fue sin llegar a salir }
 export function cierra(c0, v) {
   const c = JSON.parse(JSON.stringify(c0)), A = AJUSTE, T = { base: v.base ?? TIPOS[TIPO_DE[v.barco]].base, tareas: v.tareas || TIPOS[TIPO_DE[v.barco]].tareas }, l = [], total = suma(T.tareas), hechas = {}; for (const k in T.tareas) { const n = Math.min(T.tareas[k], v.hechas[k] || 0); if (n) hechas[k] = n; } const mias = suma(hechas), libres = Math.max(0, total - (v.otros || 0));
   // el hombro: de lo que quedaba por hacer, qué parte. Si los compañeros lo hicieron todo antes, nadie es un vago
@@ -24,6 +24,8 @@ export function cierra(c0, v) {
   // lo que salió mal cuenta igual si luego deja el barco
   let quita = 0, pMe = 0, pGr = 0, me = 0, gr = 0; const malas = []; for (const i of v.inc || []) { const I = INCIDENTES[i.k], salvado = I.grave && i.salvado, valor = Math.round((i.vale || 0) * A.parte), n = salvado ? Math.max(INCIDENTES.golpe.cuesta, Math.round(valor * A.salvado)) : I.grave ? valor : I.cuesta; malas.push([i.k, 1, -n, !!salvado]); quita += n; if (I.grave && !salvado) { gr++; pGr += I.p; } else { me++; pMe += 1; } if (salvado) c.rescates++; }
   c.menores += me; c.graves += gr; if (gr) c.sinGrave = 0;
+  // se va sin salir: no es un viaje, pero lo que ha roto, roto está
+  if (v.antes) { c.p.es = Math.max(0, antes - pMe - pGr); c.limpios = 0; return { c, r: { l: [], c: 0, antes, ahora: c.p.es, pAntes, pAhora: puestoDe(c.p.es), hombro, nuevas: [], tono: 'antes' } }; }
   if (v.deja) { c.p.es = Math.max(0, antes - A.deja - pGr); c.dejados++; c.limpios = 0; return { c, r: { deja: true, l: [], c: 0, antes, ahora: c.p.es, pAntes, pAhora: puestoDe(c.p.es), hombro, nuevas: [], tono: 'deja' } }; }
   l.push(['base', 1, media ? Math.round(T.base / 2) : T.base]); for (const k in hechas) l.push([k, hechas[k], hechas[k] * PAGA[k]]);
   const cobra = l.reduce((s, q) => s + q[2], 0); l.push(...malas);
