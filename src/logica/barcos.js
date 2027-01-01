@@ -1,9 +1,10 @@
 // Kinhold 2 — la ficha de cada barco (lógica pura): su suelo, sus medidas, sus puestos y cómo atraca. Una nave lleva la suya en n.F, y nadie
 // más guarda un sitio de un barco concreto: para un barco nuevo, su suelo (como barco.js o balandra.js) y una ficha aquí.
-import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' }; import BERGANTIN from './bergantin.json' with { type: 'json' }; import { plantas } from './plantas.js'; import FRAGATA from './fragata.json' with { type: 'json' }; import { crearJarcia } from './jarcia.js'; import { crearArriba } from './arriba.js';
+import * as cuter from './barco.js'; import * as balandra from './balandra.js'; import { suelos, crearCamino } from './suelos.js'; import URCA from './urca.json' with { type: 'json' }; import BERGANTIN from './bergantin.json' with { type: 'json' }; import { plantas } from './plantas.js'; import FRAGATA from './fragata.json' with { type: 'json' }; import { crearJarcia } from './jarcia.js'; import { crearArriba } from './arriba.js'; import { enBarco } from './pulso_sitios.js';
 // la clase de cada barco, para decirla siempre junto a su nombre: «el cúter La Golondrina»
 const CLASE = { cuter: ['el', 'cúter'], cuter_liso: ['el', 'cúter'], balandra: ['la', 'balandra'], urca: ['la', 'urca'], bergantin: ['el', 'bergantín'], fragata: ['la', 'fragata'] }, alta = t => t[0].toUpperCase() + t.slice(1);
 export const claseDeBarco = tipo => alta(CLASE[tipo][1]), conClase = (tipo, nombre) => `${CLASE[tipo].join(' ')} ${nombre}`, ConClase = (tipo, nombre) => alta(conClase(tipo, nombre));
+URCA.choques.cubc.push(enBarco('urca')); BERGANTIN.choques.alcc.push(enBarco('bergantin')); FRAGATA.choques.alcc.push(enBarco('fragata'));   // el tonel de los pulsos de cada uno
 const urca = suelos(URCA), UP = URCA.puestos, bergantin = suelos(BERGANTIN), GP = BERGANTIN.puestos, GZ = BERGANTIN.carga.z, fragata = plantas(FRAGATA), FP = FRAGATA.puestos, FZ = FRAGATA.carga.z;
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 // los dos atraques del muelle. El segundo se toma con la proa a tierra: así el portalón de estribor queda siempre en el muelle.
