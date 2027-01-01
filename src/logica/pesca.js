@@ -24,7 +24,7 @@ export function avanza(C) { if (C.fase === 'boya') C.fase = 'potala'; else if (C
 export const SITIO_PESCA = { cala: n => n.F.PESCA.cala, cobra: n => n.F.PESCA.cobra };
 export const QUE_TRAE = ['Pescado', 'Poca pesca'];
 // ---- de vuelta: la red y el pescado, a la vez si hay dos. vu: por faena, quién está (q), desde cuándo (t0) y si ya está hecha (1, alguien; 2, la tripulación)
-export const DEVUELTA = ['red', 'sal'], TARDA_RED = 14, TARDA_PEZ = 2.5, FRESCOS = 3; const AGUANTA_V = 900, nadie = () => ({ q: null, t0: 0, sem: 0, ya: 0 }), TIPOS_PEZ = ['sama', 'caballa', 'mero', 'vieja'];
+export const DEVUELTA = ['red', 'sal'], TARDA_RED = 5, TARDA_PEZ = 2.5, FRESCOS = 3; const AGUANTA_V = 900, nadie = () => ({ q: null, t0: 0, sem: 0, ya: 0 }), TIPOS_PEZ = ['sama', 'caballa', 'mero', 'vieja'];
 export const tiposDe = (sem, n) => { const az = azarDe(sem), k = Math.floor(az() * 4); return Array.from({ length: n }, (_, i) => i < 4 ? TIPOS_PEZ[(k + i) % 4] : TIPOS_PEZ[Math.floor(az() * 4)]); };
 // los bultos, según lo que se ha dejado fresco: cestos y cajones. Los cestos, encima, que salen antes
 export const bultosDe = (k, peces, frescos) => { const f = lim(Math.round(k * frescos / Math.max(1, peces)), frescos ? 1 : 0, frescos < peces ? k - 1 : k); return 'j'.repeat(k - f) + 'p'.repeat(f); };
@@ -66,7 +66,9 @@ export function calada(n, cal) { n.pe.cal = cal; pasa(n, 'espera'); n.dice(cal >
 // el mundo empieza con el barco ya fuera: con la red a bordo y de vuelta
 export function enElCaladero(n) { const c = caladeroDe(n); Object.assign(n.b, { x: c.x, z: c.z, rumbo: 0, v: 3 }); Object.assign(n.pe, { paso: 'vuelta', cal: .7, vu: { red: { ...nadie(), ya: 2 }, sal: { ...nadie(), ya: 2 }, peces: 5 } }); n.encargo = nuevoEncargo(MAR, n.trabajo.de, QUE_TRAE[0], bultosDe(3, 5, 2), 'bodega'); n.faenado = true; n.ruta.pon(rutaPesca(n, true)); }
 // parte: qué parte de los peces ha salido entera. Lo que se trae ocupa de dos a cinco bultos
-export function cobrada(n, parte) { const r = n.pe.cal * parte, k = 2 + Math.round(3 * lim(r, 0, 1)), m = n.m; m.sueltaBrazos(n); n.sueltos = []; n.encargo = nuevoEncargo(MAR, n.trabajo.de, QUE_TRAE[r > .35 ? 0 : 1], 'p'.repeat(k), 'bodega'); n.pe.vu = { red: nadie(), sal: nadie(), peces: Math.max(2, Math.round(cuantosPeces(n.pe.nivel, n.pe.cal) * parte)) }; n.trinca = 0; n.faenado = true; pasa(n, 'vuelta'); n.ruta.pon(rutaPesca(n, true)); n.llevaMateo(); n.dice(r > .6 ? '¡Buena pesca! Vela arriba. De camino, a remendar la red y a salar el pescado.' : 'Red a bordo. Vela arriba. De camino, a remendar la red y a salar el pescado.'); m.cambio(n); }
+export function cobrada(n, parte) { const r = n.pe.cal * parte, k = 2 + Math.round(3 * lim(r, 0, 1)), m = n.m; m.sueltaBrazos(n); n.sueltos = []; n.encargo = nuevoEncargo(MAR, n.trabajo.de, QUE_TRAE[r > .35 ? 0 : 1], 'p'.repeat(k), 'bodega'); n.pe.vu = { red: nadie(), sal: nadie(), peces: Math.max(2, Math.round(cuantosPeces(n.pe.nivel, n.pe.cal) * parte)) }; n.trinca = 3; n.faenado = true; pasa(n, 'vuelta'); n.ruta.pon(rutaPesca(n, true)); n.llevaMateo(); n.dice(r > .6 ? '¡Buena pesca! Vela arriba. De camino, a remendar la red y a salar el pescado.' : 'Red a bordo. Vela arriba. De camino, a remendar la red y a salar el pescado.'); m.cambio(n); }
+// quien está con una faena de la pesca va agarrado y a lo suyo: un golpe de mar no se lo lleva
+export const conLaPesca = (n, j) => !!n.pe && (n.pe.quien === j.id || !!n.pe.vu && (n.pe.vu.red.q === j.id || n.pe.vu.sal.q === j.id));
 export const pescaLenta = n => n.pe && { paso: n.pe.paso, quien: n.pe.quien, npc: !!n.pe.npc, cal: Math.round(n.pe.cal * 100) / 100, ...(n.pe.vu ? { vu: { red: [n.pe.vu.red.q, n.pe.vu.red.ya], sal: [n.pe.vu.sal.q, n.pe.vu.sal.ya] } } : {}) };
 // ---- lo que se le añade al mundo
 export const DePesca = {
