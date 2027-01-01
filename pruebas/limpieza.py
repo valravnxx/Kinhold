@@ -18,14 +18,16 @@ with sync_playwright() as p:
     e(toca,'board' if en else 'tablón');foto('1_tablon');e("(()=>{const l=document.querySelector('#tlista'),h=[...l.children].find(c=>/Limpiar el barco|Clean the/.test(c.textContent));h.scrollIntoView();})()");foto('2_hoja')
     e("[...document.querySelectorAll('#tlista .hoja')].find(c=>/Limpiar el barco|Clean the/.test(c.textContent)).querySelector('.coge').click()");foto('3_cogido')
     e(pon,['f0',0,-3.2,2.6,1.2,'cubierta']);foto('4_abordo')
-    for q in range(2):
+    for q in range(0 if 'corta' in sys.argv else 2):
         e(toca,'Scrub' if en else 'Fregar');foto(f'{5+q*2}_friega');g.mouse.move(W/2,H/2);g.mouse.down()
         for i in range(60):g.mouse.move(W/2+W*.28*math.sin(i*.7),H*.5+H*.1*math.sin(i*.13));pasa(2)
         foto(f'{6+q*2}_frota');g.mouse.up();pasa(3)
         g.keyboard.press('Escape') if not mo else None;pasa(3)
         if e("[...document.querySelectorAll('button')].some(b=>b.offsetParent!==null&&/Dejarlo|Stop/.test(b.textContent))"):e(toca,'Stop' if en else 'Dejarlo');pasa(5)
         if q==0:e(pon,['f0',0,.75,0.4,.1,'sollado']);foto('7a_sollado')
-    e(pon,['p0',-4.4,-10.1,3.14,1.68,'cubierta']);pasa(5);e(toca,'board' if en else 'tablón');foto('9a_mia');e(toca,'Dejar la limpieza');pasa(6);e(toca,'Ir de peón');pasa(6)
+    e("""()=>{const n=MUN.naves.get('f0'),S=n.fr.s.cubierta;const q=S.z_[0];for(let c=0;c<S.zona.length;c++)if(S.zona[c]===0){S.mugre[c]=0;S.brea[c]=0;S.agua[c]=1;}q.h=[q.n,0];q.capa=2;for(let c=0;c<S.zona.length;c++)if(S.zona[c]===0&&S.x(c%S.nx)<-.2){S.agua[c]=0;S.limpio[c]=1;q.h[1]++;}return 0}""")
+    e("K.al({tipo:'mugre',n:'f0',nave:'f0',f:MUN.naves.get('f0').fr.foto()});0");pasa(3);e(pon,['f0',-1.1,-5.2,2.6,1.2,'cubierta']);foto('8b_seca');e(toca,'Secar aquí');foto('8c_secando');e(toca,'Dejarlo');pasa(4)
+    e(pon,['p0',-4.4,-10.1,3.14,1.68,'cubierta']);pasa(5);e(toca,'board' if en else 'tablón');foto('9a_mia');e("[...document.querySelectorAll('#tlista button')].find(b=>/Ir de peón/.test(b.textContent)).scrollIntoView({block:'end'});0");foto('9a2_ofrece');e(toca,'Dejar la limpieza');pasa(6);e(toca,'Ir de peón');pasa(6)
     if not e("!document.querySelector('#tablon').hidden"):e(toca,'tablón')
     foto('9b_peon')
     print('errores',g.errores);b.close()
