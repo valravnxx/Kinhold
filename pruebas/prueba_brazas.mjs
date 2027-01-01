@@ -1,5 +1,7 @@
 // Bracear la urca: la orden, la gente, el compás, la banda que afloja y lo que pasa cuando se hace mal. Con y sin jugadores
 import assert from 'assert'; import { Mundo } from '../src/logica/mundo.js'; import { COMPAS, puestoB, AFLOJA } from '../src/logica/brazas.js'; import { abordoFlota } from '../src/logica/prueba.js';
+// gente con prestigio de sobra: aquí se prueban las faenas, no quién puede hacerlas (eso, en prueba_prestigio.mjs)
+Mundo.prototype.entra = (f => function (...a) { const j = f.apply(this, a); if (j) j.carrera.p.es = Math.max(j.carrera.p.es, 500); return j; })(Mundo.prototype.entra);
 let n_ = 0; const si = (a, t) => { n_++; assert(a, t); };
 const nuevo = () => { const M = new Mundo({ hora: 1000, flota: true, costaEn: () => 5000 }), dichos = [], j = M.entra({ nombre: 'Ana', envia: m => dichos.push(m) }); let h = 1000; const pasa = (s, f) => { for (let i = 0; i < s * 20; i++) { M.tic(h += .05); if (f?.()) return true; } return false; }; return { M, j, dichos, pasa, get h() { return h; } }; };
 export { nuevo };

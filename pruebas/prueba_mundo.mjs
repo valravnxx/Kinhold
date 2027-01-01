@@ -1,6 +1,8 @@
 import { limpiaAspecto, conArmario } from '../src/logica/aspecto.js';
 // El mundo entero sin red: dos personas, un cúter, el viaje completo de una isla a otra con el encargo. Todo por mensajes, como los navegadores.
 import assert from 'assert'; import { readFileSync } from 'fs'; import { gunzipSync } from 'zlib'; import { Mundo, TIC } from '../src/logica/mundo.js'; import { lectorCosta } from '../src/logica/costa.js'; import { anda } from '../src/logica/barco.js'; import { andaTierra, PUERTOS } from '../src/logica/puertos.js'; import { CASAS } from '../src/logica/pueblo.js'; import { girar, escotaBuena, tramo } from '../src/logica/viaje.js'; import { rutaEntre, total, nuevoEncargo, mete, saca } from '../src/logica/trabajos.js'; import { bocaDe } from '../src/logica/puertos.js';
+// gente con prestigio de sobra: aquí se prueban las faenas, no quién puede hacerlas (eso, en prueba_prestigio.mjs)
+Mundo.prototype.entra = (f => function (...a) { const j = f.apply(this, a); if (j) j.carrera.p.es = Math.max(j.carrera.p.es, 500); return j; })(Mundo.prototype.entra);
 const costaEn = lectorCosta(gunzipSync(readFileSync(new URL('../src/logica/costa.bin.gz', import.meta.url)))); let h = 5000, bien = 0; const M = new Mundo({ flota: false, costaEn, hora: h, gracia: 60, ayuda: false }), si = (c, t) => { assert(c, t); bien++; };
 const entra = (nombre, clave) => { const c = { m: [], v: {} }; c.j = M.entra({ nombre, clave, envia: m => c.m.push(JSON.parse(JSON.stringify(m))) }); c.de = t => c.m.filter(q => q.tipo === t); c.p = m => M.mensaje(c.j, m); return c; }, corre = (s, f) => { for (let i = 0; i < s / TIC; i++) { h += TIC; M.tic(h); f?.(); } };
 // anda hasta (x, z) como lo haría el navegador: pasos de 10 por segundo

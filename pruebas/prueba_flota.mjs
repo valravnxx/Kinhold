@@ -1,5 +1,7 @@
 // Kinhold 2 — prueba de los barcos con itinerario: van solos a su hora durante medio día, no pierden carga, y se puede trabajar en ellos.
 import { readFileSync } from 'fs'; import { gunzipSync } from 'zlib'; import { lectorCosta } from '../src/logica/costa.js'; import { Mundo, TIC } from '../src/logica/mundo.js'; import { FLOTA, TRAMO, CADA, trabajoDe, salidaDe } from '../src/logica/flota.js'; import { PUERTOS } from '../src/logica/puertos.js';
+// gente con prestigio de sobra: aquí se prueban las faenas, no quién puede hacerlas (eso, en prueba_prestigio.mjs)
+Mundo.prototype.entra = (f => function (...a) { const j = f.apply(this, a); if (j) j.carrera.p.es = Math.max(j.carrera.p.es, 500); return j; })(Mundo.prototype.entra);
 const costaEn = lectorCosta(gunzipSync(readFileSync(new URL('../src/logica/costa.bin.gz', import.meta.url)))); let bien = 0; const si = (v, t) => { if (!v) throw new Error('MAL: ' + t); bien++; }, r = Math.round;
 const llevan = (M, n) => [...M.gente.values(), ...M.tr, ...M.ay].filter(j => j.carga === n.id && j.pz !== null).map(j => j.pz);
 // toda la carga, en un sitio y solo en uno
