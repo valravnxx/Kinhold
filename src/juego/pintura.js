@@ -177,13 +177,13 @@ ${{ tela: 'bri=.02;pul=10.;ao=mix(.62,1.,smoothstep(.04,.50,kq.r));tra=.08;', ba
 ${que.moja && que.obra ? `// por fuera, el costado chorrea: hierro y tanino bajo cada herraje, y la franja de sal y verdín junto al agua
 if(ti<4&&abs(n.y)<.75&&abs(vLo.x)>.9){float c1=vn(vec2(vLo.z*5.3,vLo.y*.35+3.)),c2=vn(vec2(vLo.z*17.,vLo.y*.7)),ch=smoothstep(.56,.92,c1*.6+c2*.4+.10*vn(vLo.zy*vec2(41.,3.)));float fu=smoothstep(.2,.9,abs(n.x)+abs(n.z)*.6);alb*=mix(vec3(1.),vec3(.60,.50,.42),ch*.62*fu*smoothstep(3.4,1.2,vLo.y));float ola=vn(vLo.zz*vec2(1.3,.2))*.16+vn(vLo.zy*vec2(9.,5.))*.10,h=vLo.y-ola;alb=mix(alb,alb*vec3(.50,.58,.42),(1.-smoothstep(.02,.26,h))*.75*fu);alb=mix(alb,vec3(.55,.53,.48)*(.6+.4*c2),smoothstep(.20,.30,h)*(1.-smoothstep(.30,.52,h))*.26*fu*smoothstep(.3,.7,c2));}` : ''}
 ${que.friega ? `if(uFreSi>.5&&n.y>.6){vec2 q=(vFr.xz-uFreR.xy)*uFreR.zw;vec4 f=texture(uFre,q);float en=step(abs(vFr.y-(f.a*6.-2.)),.10);if(en>.5&&q.x>0.&&q.x<1.&&q.y>0.&&q.y<1.){
- float a1=vn(vFr.xz*7.)*.6+vn(vFr.xz*19.+3.)*.4,a2=vn(vFr.xz*vec2(38.,9.)+7.),a3=vn(vFr.xz*2.3+11.),m=f.r*3.,br=smoothstep(.52,.72,f.b+.10*(a1-.5)),li=smoothstep(.15,.5,min(f.b,.5))*(1.-smoothstep(.5,.55,f.b));
+ float a1=vn(vFr.xz*7.)*.6+vn(vFr.xz*19.+3.)*.4,a2=vn(vFr.xz*vec2(38.,9.)+7.),a3=vn(vFr.xz*2.3+11.),m=f.r*3.,bz=f.b+.16*(a1-.5)+.06*(a2-.5),br=smoothstep(.53,.80,bz),bn=smoothstep(.72,.98,bz),li=smoothstep(.15,.5,min(f.b,.5))*(1.-smoothstep(.5,.55,f.b));
  // limpia: la madera clarea y pierde el gris
  alb=mix(alb,${que.friega === 'sollado' ? 'alb*vec3(1.95,1.90,1.80)+vec3(.075,.066,.050)' : 'alb*vec3(1.50,1.40,1.24)+vec3(.030,.024,.014)'},li*.85);
  // mugre: barro seco, más cargado en las juntas y a corros
  float k=smoothstep(.02,1.05,m*(.55+.9*a1)),su=dot(alb,vec3(.33));vec3 ba=mix(vec3(.205,.176,.140),vec3(.345,.300,.236),a3*.6+a2*.4);alb=mix(alb,ba*(.50+.35*a2+.30*a1)*(.55+smoothstep(.02,.22,su)*.75),k*.94);bri*=1.-k;
- // brea: negra y con brillo de grasa
- alb=mix(alb,vec3(.016,.013,.011),br);bri=mix(bri,.55,br);pul=mix(pul,60.,br);
+ // brea: parda y rala en el borde, más cargada en medio, con la veta y las juntas debajo y brillo de grasa
+ {vec3 vt=alb*(.55+.9*a2);alb=mix(alb,mix(vt*vec3(.46,.36,.27),vt*vec3(.24,.19,.15)+vec3(.012,.008,.005),bn),br*.94);bri=mix(bri,.30,br*bn);pul=mix(pul,34.,br);}
  // mojada: oscura, y brilla
  float w=smoothstep(.12,.62,f.g+.22*(a1-.5))*(1.-br);alb*=mix(vec3(1.),${que.friega === 'sollado' ? 'vec3(.50,.37,.27)' : 'vec3(.64,.50,.38)'},w);bri=mix(bri,1.05,w*(.55+.45*a3));pul=mix(pul,120.,w);n=normalize(mix(n,vec3((a1-.5)*.10,1.,(a2-.5)*.06),w*.8));
  // lo poco que falta, marcado
