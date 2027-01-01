@@ -1,5 +1,8 @@
 """La forma del casco del cúter: las mismas fórmulas de siempre, así que choques, puestos y flotación no cambian."""
+import os
 import numpy as np
+GRADA=bool(os.environ.get("GRADA"))   # el casco a medio hacer, en la grada: madera cruda y un trozo de tres tracas que pone el juego
+LISO=GRADA or bool(os.environ.get("LISO"))   # LISO=1: el cúter que compra un jugador, solo con lo que hace falta para navegar
 A=np.asarray
 # ---------- formas
 YK=-2.05; ZF,ZB=8.7,-8.5
@@ -25,4 +28,5 @@ def media_d(z,d=.0): return media(z,float(yd(z))+d)
 
 PORT=[(-3.7,.30),(4.1,.30)];GATE=(-2.55,.46);HUECOS=sorted(PORT+[GATE]);YS=-.62;ZM=1.9
 def s_de_z(z,v):return (z-zst(v))/(zbo(v)-zst(v))
+S0,S1=s_de_z(-1.62,.5),s_de_z(1.52,.5)   # el trozo que se calafatea, en la banda de babor
 def piso(z):return max(media(z,YS)-.20,.0)

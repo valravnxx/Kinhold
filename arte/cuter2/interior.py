@@ -149,9 +149,28 @@ def bomba(P):
         P(tubo([(-.080,1.12,-.17),(.080,1.12,-.17)],.016,12),'hierro','hierro2');P(caja((0,.80,-.105),(.135,.10,.045),b=.008),'hierro','hierro')
         # canal de madera que lleva el agua a la banda
         P(cose([[(.30+.0,.30,z),(.36,.30,z),(.36,.32,z),(.30,.32,z)] for z in(-.05,.05)]),'roble','roble') if False else None
-    cubo(P,bx+.36,YS+.0,bz+.02,k=.92,ry=.8)
+    LISO or cubo(P,bx+.36,YS+.0,bz+.02,k=.92,ry=.8)
     with P.grupo('palanca'):
         with P.en((bx,YS+1.12,bz-.17)):P(tubo([(0,.0,.20),(0,.006,.17),(0,.012,0),(0,.02,-.40),(0,.0,-.72),(0,0,-.745)],[.014,.022,.030,.027,.022,.012],14),'roble','claro',.03);P(torno([(.030,-.028),(.036,-.022),(.036,.022),(.030,.028)],14).en((0,.012,0),rot(0,0,PI/2)),'hierro','hierro');P(tubo([(-.205,0,-.72),(-.195,0,-.72),(-.10,0,-.72),(0,0,-.72),(.10,0,-.72),(.195,0,-.72),(.205,0,-.72)],[.010,.018,.021,.024,.021,.018,.010],14),'roble','oscura')
+def camara_lisa(P):
+    """la cámara como sale del astillero: la mesa donde se marca el rumbo, la repisa de popa y la puerta"""
+    y=YS+.76
+    for k in range(4):P(caja((0,y,-4.85-.30+.2*k),(1.06,.045,.197),b=.006),'roble','forro',.07)
+    for sz in(-.31,.31):P(caja((0,y-.075,-4.85+sz),(.90,.10,.036),b=.006),'roble','forro',.05)
+    for sx in(-.44,.44):
+        P(caja((sx,y-.075,-4.85),(.036,.10,.60),b=.006),'roble','forro',.05);P(caja((sx,YS+.16,-4.85),(.045,.06,.56),b=.006),'roble','forro',.05)
+        for sz in(-.31,.31):P(caja((sx,(YS+y-.022)/2,-4.85+sz),(.070,y-.022-YS,.070),b=.008),'roble','forro',.05)
+    P(caja((0,.25,-7.35),(2*(media(-7.35,.3)-.12),.045,.92),b=.012),'roble','forro',.04);P(caja((0,.25,-7.93),(2*(media(-8.05,.3)-.10),.045,.30),b=.012),'roble','forro',.04)
+    P(caja((0,YS+.045,-6.885),(2*(media(-6.88,YS+.06)-.19),.11,.05),b=.010),'roble','costilla',.04)   # rodapié
+    for s in(1,-1):   # el listón que remata el mamparo bajo contra el costado
+        q=np.linspace(-.60,.21,9);P(barre([[s*(media(-6.88,v)-.235),v,-6.885] for v in q],redondo(.11,.07,.012),(0,0,1)),'roble','costilla',.04)
+def puerta(P):
+    # sus goznes, en (1.36, -3.30): girada -1,25 queda abierta contra la banda; a -pi, cerrada
+    with P.grupo('puerta'):
+        with P.en(A([1.36,0,-3.30]),rot(0,-1.25,0)):
+            for i in range(5):P(caja((.08+.156*i,(YS+1.2)/2+.03,-.02),(.152,1.2-YS-.05,.036),b=.008),'roble','forro',.10)
+            for y in(-.2,.85):P(caja((.39,y,-.052),(.74,.11,.028),b=.008),'roble','costilla');P(caja((.33,y,-.070),(.62,.045,.008),b=.003),'hierro','hierro')
+            for z,s in((-.040,-1),(-.002,1)):P(caja((.70,.40,z),(.070,.15,.008),b=.003),'hierro','hierro');P(aro(.036,.007,18,7).en((.70,.36,z+s*.014),rot(PI/2)),'hierro','hierro')
 def camara(P):
     # mesa de cartas, atornillada al piso, con su reborde para que nada se caiga con la mar
     y=YS+.76
@@ -246,37 +265,41 @@ def ventanas_dentro(P):
         for dy in(-.16,.0,.16):P(caja((sx,.615+dy,z),(.60,.022,.024),b=.006),'pintada','crema')
         for d in(-.335,.335):P(caja((sx+d,.615,z+.01),(.09,.76,.07),b=.014),'roble','roble2')
         for dy in(-.335,.335):P(caja((sx,.615+dy,z+.01),(.76,.08,.08),b=.014),'roble','roble2')
-        for s in(1,-1):   # cortinillas recogidas
+        for s in(1,-1) if not LISO else ():   # cortinillas recogidas
             G=[[(sx+s*(.30-.10*k*(.35+.65*abs(2*q-1)**1.3)),.94-.62*q,z+.055+.014*math.sin(k*19)) for k in np.linspace(0,1,15)] for q in np.linspace(0,1,14)];P(lamina(A(G),.006),'lana','rojo',.02)
-        P(tubo([(sx-.38,.955,z+.055),(sx+.38,.955,z+.055)],.010,9),'bronce','bronce')
+        LISO or P(tubo([(sx-.38,.955,z+.055),(sx+.38,.955,z+.055)],.010,9),'bronce','bronce')
     P(caja((0,.62,z-.012),(.50,.72,.03)),'roble','roble2',.03)
+def vivienda(P):
+    """lo que hay bajo cubierta en los barcos de los demás: víveres, fogón, coyes, herramienta y la cámara puesta"""
+    for x,z,t in((-1.55,.33,.2),(-1.52,1.04,1.1),(-1.10,.70,2.)):barril(P,x,YS,z,ry=t)
+    P(caja((-1.42,YS+.735,.66),(.62,.03,.30),rot(0,.5,0),.006),'roble','forro');barril(P,-1.42,YS+.75+.20,.66-.27,.20,.52,rot(PI/2,0,0)@rot(0,.3,0));
+    for d in(-.17,.17):P(caja((-1.42+d,YS+.775,.66),(.06,.055,.26),b=.01),'roble','oscura')
+    soga(P,[(-.98,YS+.02,.18),(-1.06,YS+.50,.30),(-1.30,YS+.78,.45),(-1.62,YS+.74,.86),(-1.86,YS+.56,1.28),(-1.98,YS+.50,1.36)],.016,'cabo',30)
+    cajon(P,1.34,YS,2.79,(.78,.52,.62),.05);cajon(P,1.28,YS+.525,2.80,(.52,.38,.44),-.22,'claro');cofre(P,1.93,YS+.18,2.80,(.40,.34,.46),1.5,'roble',.0) if False else None
+    fogon(P);loza(P)
+    for a in((.55,YS,4.78,1.05,.3),(1.02,YS,4.62,1.,1.4),(.80,YS,5.22,1.,2.2),(1.32,YS+.04,5.05,.9,.6),(-.42,YS,5.22,1.05,.8),(-.86,YS,5.25,.9,2.6)):saco(P,*a)
+    saco(P,.72,YS+.40,4.98,.86,1.1,.22);aduja(P,-.30,5.62,.0,1) if False else None
+    # cable del ancla adujado a proa, en su pañol
+    aduja(P,-.95,5.32,.30,1,.030,YS) if False else None
+    coy(P,1,1.35,4.25,.64,1.66)
+    # estribor: coyes enrollados y trincados contra la banda
+    for i,(z0,y) in enumerate(((-2.75,.50),(-1.55,.50),(-2.15,.74))):
+        zz=np.linspace(z0,z0+1.05,15);x=lambda z:-(media(z,y)-.36);P(barre([[x(z),y,z] for z in zz],[(.105*math.cos(t)*(1+.05*math.sin(5*t)),.095*math.sin(t)*(1+.05*math.cos(4*t))) for t in np.arange(18)*2*PI/18],(0,1,0),[.35,.75,.95,1,1.02,1,.98,1,1.02,1,.98,1,.95,.75,.35]),'lona','lona' if i%2 else 'lona2',.02)
+        for q in np.linspace(z0+.13,z0+.92,6):P(aro(.108,.007,22,6).en((x(q),y,q),rot(PI/2)),'cabo','cabo2',soga=.007)
+    zz=np.linspace(-2.85,-.42,9)
+    P(barre([[-(media(z,.38)-.36),.385,z] for z in zz],redondo(.24,.032,.008)),'roble','roble2')
+    for z in(-2.8,-1.62,-.47):P(caja((-(media(z,.38)-.32),.32,z),(.18,.11,.035),b=.010),'roble','oscura')
+    # herramientas y cabos colgados a babor
+    for i,z in enumerate((-2.6,-2.1,-1.6,-1.1)):
+        x=media(z,.72)-.32;P(torno([(.012,-.09),(.015,0),(.011,.012)],9).en((x,.74,z),rot(0,0,PI/2-.3)),'roble','claro');madeja(P,x-.05,.72,z,.085+.01*(i%2),.42+.05*(i%3),5,g=.013,ry=0.)
+    bomba(P);camara(P);ventanas_dentro(P)
 def interior(P):
     with P.grupo('interior'):
         solado(P);escala(P);mamparo(P,-3.25,(.50,1.32));mamparo(P,6.0);mamparo(P,-6.92,None,.235)
         P(caja((0,float(yc(0,-3.5))-.235,-3.83),(.08,.08,1.18),b=.012),'roble','oscura')
         for z in(.68,4.62):w=media(z,.95)-.22;P(caja((0,float(yc(1.6,z))-.215,z),(2*w,.085,.095),b=.014),'roble','oscura')
-        for x,z,t in((-1.55,.33,.2),(-1.52,1.04,1.1),(-1.10,.70,2.)):barril(P,x,YS,z,ry=t)
-        P(caja((-1.42,YS+.735,.66),(.62,.03,.30),rot(0,.5,0),.006),'roble','forro');barril(P,-1.42,YS+.75+.20,.66-.27,.20,.52,rot(PI/2,0,0)@rot(0,.3,0));
-        for d in(-.17,.17):P(caja((-1.42+d,YS+.775,.66),(.06,.055,.26),b=.01),'roble','oscura')
-        soga(P,[(-.98,YS+.02,.18),(-1.06,YS+.50,.30),(-1.30,YS+.78,.45),(-1.62,YS+.74,.86),(-1.86,YS+.56,1.28),(-1.98,YS+.50,1.36)],.016,'cabo',30)
-        cajon(P,1.34,YS,2.79,(.78,.52,.62),.05);cajon(P,1.28,YS+.525,2.80,(.52,.38,.44),-.22,'claro');cofre(P,1.93,YS+.18,2.80,(.40,.34,.46),1.5,'roble',.0) if False else None
-        fogon(P);loza(P)
-        for a in((.55,YS,4.78,1.05,.3),(1.02,YS,4.62,1.,1.4),(.80,YS,5.22,1.,2.2),(1.32,YS+.04,5.05,.9,.6),(-.42,YS,5.22,1.05,.8),(-.86,YS,5.25,.9,2.6)):saco(P,*a)
-        saco(P,.72,YS+.40,4.98,.86,1.1,.22);aduja(P,-.30,5.62,.0,1) if False else None
-        # cable del ancla adujado a proa, en su pañol
-        aduja(P,-.95,5.32,.30,1,.030,YS) if False else None
-        coy(P,1,1.35,4.25,.64,1.66)
-        # estribor: coyes enrollados y trincados contra la banda
-        for i,(z0,y) in enumerate(((-2.75,.50),(-1.55,.50),(-2.15,.74))):
-            zz=np.linspace(z0,z0+1.05,15);x=lambda z:-(media(z,y)-.36);P(barre([[x(z),y,z] for z in zz],[(.105*math.cos(t)*(1+.05*math.sin(5*t)),.095*math.sin(t)*(1+.05*math.cos(4*t))) for t in np.arange(18)*2*PI/18],(0,1,0),[.35,.75,.95,1,1.02,1,.98,1,1.02,1,.98,1,.95,.75,.35]),'lona','lona' if i%2 else 'lona2',.02)
-            for q in np.linspace(z0+.13,z0+.92,6):P(aro(.108,.007,22,6).en((x(q),y,q),rot(PI/2)),'cabo','cabo2',soga=.007)
-        zz=np.linspace(-2.85,-.42,9)
-        P(barre([[-(media(z,.38)-.36),.385,z] for z in zz],redondo(.24,.032,.008)),'roble','roble2')
-        for z in(-2.8,-1.62,-.47):P(caja((-(media(z,.38)-.32),.32,z),(.18,.11,.035),b=.010),'roble','oscura')
-        # herramientas y cabos colgados a babor
-        for i,z in enumerate((-2.6,-2.1,-1.6,-1.1)):
-            x=media(z,.72)-.32;P(torno([(.012,-.09),(.015,0),(.011,.012)],9).en((x,.74,z),rot(0,0,PI/2-.3)),'roble','claro');madeja(P,x-.05,.72,z,.085+.01*(i%2),.42+.05*(i%3),5,g=.013,ry=0.)
-        bomba(P);camara(P);ventanas_dentro(P)
+        if LISO:bomba(P);camara_lisa(P);puerta(P);ventanas_dentro(P)
+        else:vivienda(P)
     with P.grupo('mecha'):   # el resto del palo, bajo cubierta. Aparte: se quita de en medio al darle a la bomba
         P(tubo([[0,YS-.05,ZM],[0,.1,ZM],[0,.758,ZM],[0,.770,ZM]],[.17,.17,.17,.160],24,(0,0,1)),'roble','palo',0,.8);[P(torno([(r-.0035,.7695),(r,.7712),(r+.0035,.7695)],26).en((0,0,ZM)),'roble','roble2',0) for r in(.028,.055,.082,.108,.132,.150)]
         P(torno(suave([(.30,0),(.30,.10),(.24,.14),(.19,.145)],2),24).en((0,YS,ZM)),'roble','oscura');
@@ -287,4 +310,5 @@ def interior(P):
             y0=o[1];P(tubo(curva([(o[0],y0+.012,o[2]),(o[0]+.016,y0-.004,o[2]),(o[0],y0-.020,o[2])],7),.005,6),'hierro','hierro');P(tubo([(o[0],y0-.012,o[2]),(o[0],y0-.16,o[2])],.0045,6,(0,0,1)),'hierro','hierro');farol(P,o[0],y0-.16-.42,o[2],1.,True)
     with P.grupo('interior'):
         for g,o in FAROLES.items():P(torno([(.020,0),(.024,.006),(.010,.014)],10).en((o[0],o[1]+.008,o[2]),rot(PI)),'hierro','hierro')
-FAROLES=dict(farolA=(0.,float(yc(0,-3.7))-.285,-4.30),farolB=(1.52,float(yc(1.6,.68))-.265,.68),farolC=(-1.25,float(yc(1.6,4.62))-.265,4.62))
+FAROLES_=dict(farolA=(0.,float(yc(0,-3.7))-.285,-4.30),farolB=(1.52,float(yc(1.6,.68))-.265,.68),farolC=(-1.25,float(yc(1.6,4.62))-.265,4.62))
+FAROLES={k:v for k,v in FAROLES_.items() if not(LISO and k=='farolC')}   # el tercero alumbra el fogón

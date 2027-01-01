@@ -16,6 +16,8 @@ for (const z of [-3.7, 4.1]) for (const s of [1, -1]) { const w = cubiertaAncho(
 // bajo cubierta
 export const BODEGA = { x: .74, z: .46 }, ESTIBA = [[1.26, .22], [1.26, .70], [1.72, .24], [1.72, .72], [1.30, .47], [1.70, .47]];   // los dos últimos, encima
 const BAJO = [[1.04, .0, 9, .94], [.4, -3.38, .5, -3.12], [1.32, -3.38, 9, -3.12], [-9, -3.38, .5, -3.12], [-.55, -5.28, .55, -4.42], [-9, -5.75, -1.05, -3.75], [1.12, -5.05, 9, -4.1], [-9, -6.9, 9, -6.2], [-9, .0, -.95, 1.35], [.9, 2.4, 9, 3.15], [-9, 2.75, -.82, 4.3], [.25, 4.4, 9, 9], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 4.9, -.1, 9], [-9, 5.6, 9, 9], [-.23, -4.27, .13, -3.83], [1.24, 1.30, 9, 4.28], [-9, -2.95, -2.12, -.4], [1.48, -3.3, 9, -2.6], [-9, 4.62, -1.1, 9]], BCIRC = [[0, 1.9, .24]];
+// el cúter que compra un jugador, sin nada dentro: quedan las escotillas, el palo, el molinete, la bomba, los mamparos, la mesa del rumbo y el sitio de la carga
+const LISO = { CAJAS: CAJAS.slice(0, 4), CIRC: CIRC.slice(0, 1), BAJO: [BAJO[0], BAJO[1], BAJO[2], BAJO[3], BAJO[4], [-9, -9, 9, -6.88], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 5.75, 9, 9]], BCIRC, popa: -6.62, ancho: z => lee(CUTER.estrecho, z) - .08 }, LLENO = { CAJAS, CIRC, BAJO, BCIRC, popa: -6.2, ancho: z => lee(CUTER.sollado, z) };
 // las zancas de la escala, vistas desde el sollado: se pasa por los lados, no por en medio
 const ESC_BAJO = [-.55, -2.2, .55, -.55];
 function empuja(p, cajas, circ) {
@@ -27,22 +29,23 @@ export function peldano(z) { const ya = cubiertaY(0, ESCALA.z0), i = Math.floor(
 const enEscala = (x, z) => Math.abs(x) < ESCALA.x + .12 && z > ESCALA.z0 && z < ESCALA.z1;
 export const sueloY = p => p.nivel === 'cubierta' ? cubiertaY(p.x, p.z) : p.nivel === 'sollado' ? YP : (() => { const k = Math.min(1, Math.max(0, (p.z - ESCALA.z0) / (ESCALA.z1 - ESCALA.z0))); return cubiertaY(0, ESCALA.z0) * (1 - k) + YP * k; })();
 // Da un paso (dx, dz) desde p = { x, z, nivel } y devuelve dónde se queda. nivel: 'cubierta' | 'escala' | 'sollado'
-export function anda(p, dx, dz) {
+export const anda = (p, dx, dz) => andaCon(p, dx, dz, LLENO), andaLiso = (p, dx, dz) => andaCon(p, dx, dz, LISO);
+function andaCon(p, dx, dz, L) {
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let q = { x: p.x, z: p.z, nivel: p.nivel };
-  for (let k = 0; k < n; k++) q = paso(q, dx / n, dz / n);
+  for (let k = 0; k < n; k++) q = paso(q, dx / n, dz / n, L);
   q.y = sueloY(q); return q;
 }
-function paso(p, dx, dz) {
+function paso(p, dx, dz, L) {
   const q = { x: p.x + dx, z: p.z + dz, nivel: p.nivel };
   if (p.nivel === 'escala') { q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); if (q.z <= ESCALA.z0) q.nivel = 'cubierta'; else if (q.z >= ESCALA.z1) q.nivel = 'sollado'; return q; }
   if (p.nivel === 'cubierta') {
     // basta con ir hacia el hueco: si vas un poco de lado, entras centrándote
     if (p.z <= ESCALA.z0 + .02 && q.z > ESCALA.z0 - .05 && dz > 0 && Math.abs(q.x) < .86 && dz > Math.abs(dx) * .35 && q.z < ESCALA.z0 + .3) { q.nivel = 'escala'; q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); return q; }
-    empuja(q, [[-HUECO.x, HUECO.z0 + RADIO, HUECO.x, HUECO.z1]], []); empuja(q, CAJAS, CIRC);
+    empuja(q, [[-HUECO.x, HUECO.z0 + RADIO, HUECO.x, HUECO.z1]], []); empuja(q, L.CAJAS, L.CIRC);
     q.z = Math.max(-7.35, Math.min(7.5, q.z)); const w = Math.max(0, cubiertaAncho(q.z) - .22); q.x = Math.max(-w, Math.min(w, q.x)); return q;
   }
   if (p.z >= ESCALA.z1 - .02 && q.z < ESCALA.z1 + .05 && dz < 0 && Math.abs(q.x) < .72 && -dz > Math.abs(dx) * .35) { q.nivel = 'escala'; q.x = Math.max(-ESCALA.x, Math.min(ESCALA.x, q.x)); return q; }
-  empuja(q, [ESC_BAJO, ...BAJO], BCIRC); q.z = Math.max(-6.2, Math.min(5.8, q.z)); const w = Math.max(.2, lee(CUTER.sollado, q.z)); q.x = Math.max(-w, Math.min(w, q.x)); return q;
+  empuja(q, [ESC_BAJO, ...L.BAJO], L.BCIRC); q.z = Math.max(L.popa, Math.min(5.8, q.z)); const w = Math.max(.2, L.ancho(q.z)); q.x = Math.max(-w, Math.min(w, q.x)); return q;
 }
 export { NIVELES } from './suelos.js'; const MIOS = ['cubierta', 'escala', 'sollado', 'jarcia', 'cofa'];
 export const ENTRADA = { x: .9, z: -5.9, nivel: 'cubierta' };
@@ -50,7 +53,8 @@ export const TIMON = { x: .52, z: -6.35, giro: 0 }, ALCANCE = 1.7;     // dónde
 export const CABILLERO = { x: 0, z: 1.1 };                              // desde donde se largan y se cargan las velas
 // ¿Puede haber llegado de a a b en dt segundos? (el servidor no se fía de lo que manda cada navegador)
 export const VEL_MAX = 6.8;
-export function valido(b) { if (![b.x, b.z].every(Number.isFinite) || !MIOS.includes(b.nivel)) return false; const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return b.nivel === 'escala' ? enEscala(b.x, b.z) || Math.abs(b.z - ESCALA.z0) < .2 || Math.abs(b.z - ESCALA.z1) < .2 : Math.hypot(q.x - b.x, q.z - b.z) < .12; }
+export const valido = b => validoCon(b, anda), validoLiso = b => validoCon(b, andaLiso);
+function validoCon(b, anda) { if (![b.x, b.z].every(Number.isFinite) || !MIOS.includes(b.nivel)) return false; const q = anda({ x: b.x, z: b.z, nivel: b.nivel }, 0, 0); return b.nivel === 'escala' ? enEscala(b.x, b.z) || Math.abs(b.z - ESCALA.z0) < .2 || Math.abs(b.z - ESCALA.z1) < .2 : Math.hypot(q.x - b.x, q.z - b.z) < .12; }
 
 // ---- cómo navega el casco (lo lleva el servidor; el navegador lo adelanta entre dato y dato)
 export const VELAS = { cargadas: 0, media: .55, todas: 1 };

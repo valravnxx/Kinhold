@@ -26,6 +26,12 @@ def casco(P):
         for k in range(0,len(c),2):s=curva_s(c[k],c[k+1],30);ambos(P,lamina(np.stack([fila(s,v,-.071) for v in np.linspace(.79,.985,5)]),.003),'brea','brea',0)
         for i,(a,b) in enumerate(zip(VT[:-1],VT[1:])):
             m=(a+b)/2;mat,col,out=('brea','fondo',0) if b<=.46 else ('brea','brea',.004) if b<=.51 else ('brea','cinta',.055) if .60<m<.67 else ('pintada','ocre',.022) if .74<m<.80 else ('roble','casco',0) if m<.8 else ('pintada','amura',0)
+            if GRADA:
+                mat,col,out=('roble','casco',0) if m<.8 else ('roble','casco',0)
+                if 6<i<10:
+                    for x in([0.,.17,S0],[S1,.80,1.]):
+                        for a0,b0 in zip(x[:-1],x[1:]):traca(P,a,b,a0+(.0007 if a0 else 0),b0,30,mat,col,out,.075,.09)
+                    q=curva_s(S0,S1,20);am=ambos.__globals__;viejo=am['ambos'];am['ambos']=lambda P,m_,mt,cl,var=.05,**k:P(mir(m_,-1),mt,cl,var,**k);traca(P,a,b,S0,S1,20,mat,col,out,.075,.09);am['ambos']=viejo;continue
             if m>.80:
                 c=[0.]+[s_de_z(z+d,m) for z,w in (HUECOS if i<len(VT)-2 else [GATE]) for d in(-w,w)]+[1.]
                 for k in range(0,len(c),2):
@@ -42,10 +48,10 @@ def casco(P):
                         for e in(-.0045,.0045):
                             for v in(a+(b-a)*.28,a+(b-a)*.72):
                                 p=fila(np.array([q+e-.002,q+e,q+e+.002]),v,out)[1];n=fila(np.array([q+e-.002,q+e,q+e+.002]),v,out+1)[1]-p
-                                for sg in(1,-1):clavo(P,p*A([sg,1,1]),n*A([sg,1,1]),.011,.005,'hierro2' if mat!='roble' else 'oscura','hierro' if mat!='roble' else 'roble',6)
+                                for sg in(1,-1):clavo(P,p*A([sg,1,1]),n*A([sg,1,1]),.011,.005,'hierro2' if mat!='roble' else 'oscura','hierro' if mat!='roble' else 'roble',12 if GRADA else 6)
         f=lambda v,d=0.:lambda z:YK+v*(float(yr(z))-YK)+d
-        moldura(P,-8.33,8.02,70,f(.665,.012),.022,.040,'cinta','brea');moldura(P,-8.33,7.98,70,f(.598,-.004),.022,.036,'cinta','brea')
-        for a,b in((-8.38,GATE[0]-GATE[1]-.1),(GATE[0]+GATE[1]+.1,8.18)):moldura(P,a,b,34,f(.803,.0),.026,.012,'ocre')
+        if not GRADA:moldura(P,float(zst(.665))+.012,8.02,70,f(.665,.012),.022,.040,'cinta','brea');moldura(P,float(zst(.598))+.012,7.98,70,f(.598,-.004),.022,.036,'cinta','brea')
+        for a,b in((-8.38,GATE[0]-GATE[1]-.1),(GATE[0]+GATE[1]+.1,8.18)) if not LISO else ():moldura(P,a,b,34,f(.803,.0),.026,.012,'ocre')
         # forro de dentro (palmejares)
         for a,b in[(.17,.30),(.30,.42),(.42,.53),(.53,.64),(.64,.75)]:
             for h,(aa,bb) in enumerate(((a,(a+b)/2),((a+b)/2,b))):
@@ -66,6 +72,8 @@ def casco(P):
             for k in range(0,len(zc),2):
                 zz=np.linspace(zc[k],zc[k+1],24);x=lambda z,d,o:max(media_d(z,d)-.076-o,.025)
                 ambos(P,cose([[(x(z,d0,0),float(yd(z))+d0,z),(x(z,d1,0),float(yd(z))+d1,z),(x(z,d1,.024),float(yd(z))+d1,z),(x(z,d1-.008,.032),float(yd(z))+d1-.008,z),(x(z,d0+.008,.032),float(yd(z))+d0+.008,z),(x(z,d0,.024),float(yd(z))+d0,z)] for z in zz]),'pintada','dentro',.05)
+        if LISO:   # la tabla que cierra la rendija de debajo de la regala
+            for a,b in((-8.0,GATE[0]-GATE[1]-.02),(GATE[0]+GATE[1]+.02,8.0)):zz=np.linspace(a,b,40);x=lambda z,d,o:max(media_d(z,d)-.076-o,.025);ambos(P,cose([[(x(z,.728,0),float(yd(z))+.728,z),(x(z,.85,0),float(yd(z))+.85,z),(x(z,.85,.028),float(yd(z))+.85,z),(x(z,.736,.028),float(yd(z))+.736,z),(x(z,.728,.020),float(yd(z))+.728,z)] for z in zz]),'pintada','dentro',.05)
         # regala: tabla ancha con el canto redondeado, en tramos con su junta, y el batayol debajo
         pf=A([(-.155,-.045),(.155,-.045),(.176,-.024),(.180,.004),(.168,.028),(.138,.044),(-.138,.044),(-.168,.028),(-.180,.004),(-.176,-.024)])
         for a,b in((-8.42,-5.6),(-5.594,GATE[0]-GATE[1]),(GATE[0]+GATE[1],.9),(.906,4.4),(4.406,None)):
@@ -92,16 +100,26 @@ def casco(P):
         o=[]
         for a,b in zip(q,ba):o.append([(-.055,b[1],b[2]),(.055,b[1],b[2]),(.048,a[1],a[2]-.03),(.026,a[1],a[2]),(-.026,a[1],a[2]),(-.048,a[1],a[2]-.03)])
         P(cose(o),'roble','oscura',.03)
-        t=np.linspace(0,2.15*2*PI,54);R=.165*np.exp(-t/7.2);c=A([0,2.93,zq(2.86)+.80+.02]);e=A([c+A([0,math.sin(w+.6)*k,math.cos(w+.6)*k]) for w,k in zip(t,R)]);P(tubo(e,np.linspace(.052,.018,54),10,(1,0,0)),'pintada','ocre',.02);P(torno([(.03,-.06),(.034,0),(.03,.06)],12).en(c,rot(0,0,PI/2)),'pintada','ocre')
+        t=np.linspace(0,2.15*2*PI,54);R=.165*np.exp(-t/7.2);c=A([0,2.93,zq(2.86)+.80+.02]);e=A([c+A([0,math.sin(w+.6)*k,math.cos(w+.6)*k]) for w,k in zip(t,R)])
+        if not LISO:P(tubo(e,np.linspace(.052,.018,54),10,(1,0,0)),'pintada','ocre',.02);P(torno([(.03,-.06),(.034,0),(.03,.06)],12).en(c,rot(0,0,PI/2)),'pintada','ocre')
         for s in(1,-1):
-            g=curva([(s*.10,2.50,zq(2.5)-.02),(s*.09,2.56,zq(2.5)+.28),(s*.07,2.72,zq(2.7)+.52),(s*.055,2.84,zq(2.86)+.70)],14);P(tubo(g,np.linspace(.045,.03,14),8),'pintada','ocre',.02)
+            g=curva([(s*.10,2.50,zq(2.5)-.02),(s*.09,2.56,zq(2.5)+.28),(s*.07,2.72,zq(2.7)+.52),(s*.055,2.84,zq(2.86)+.70)],14);LISO or P(tubo(g,np.linspace(.045,.03,14),8),'pintada','ocre',.02)
             # escobenes: por aquí sale el cabo del ancla
             c=A([s*.24,2.86,8.45]);n=nz(A([s*.55,-.12,.83]));u=nz(np.cross([0,1.,0],n));Rm=np.stack([u,n,np.cross(u,n)],1);P(aro(.075,.030,22,9).en(c,Rm),'hierro','plomo');P(torno([(.076,-.16),(.082,-.16),(.082,0),(.076,0)],22).en(c,Rm),'hierro','negro') if False else None;P(torno([(.066,-.03),(.068,.0),(.0,.002)],20).en(c-n*.0,Rm),'liso','negro',0)
         vv=np.linspace(0,1,10);p=A([[0,YK+v*(yr(-8.5)-YK)-.1,zst(v)-.10] for v in vv]);P(barre(p,redondo(.18,.22,.02),(1,0,0)),'roble','oscura',.03)
-        popa(P)
-        portas(P);mesas(P)
+        popa(P);portas(P)
+        if not GRADA:mesas(P)
 def espejo(P,y0,y1,x0f,x1f,mat,col,o=0.,e=.07,var=.05):
     def w(y):v=(y-YK)/(float(yr(-8.5))-YK);return float(ancho(0.,min(v,1.)))-.01,float(zst(min(v,1.)))
+    if LISO and y1-y0<.30 and mat=='pintada' or LISO and y1-y0<.30 and mat=='roble':   # a la vista y sin pintar: tablas con su canto matado, su junta y sus clavos
+        a,b=x0f(w((y0+y1)/2)[0]),x1f(w((y0+y1)/2)[0]);n=max(1,round((b-a)/1.7));f=.12*(int(y0*100)%5-2)/2;c=[0.]+[(i+f)/n for i in range(1,n)]+[1.]
+        for k0,k1 in zip(c[:-1],c[1:]):
+            g=.0015/max(b-a,.1);ks=np.linspace(k0+(g if k0 else 0),k1-(g if k1<1 else 0),6)
+            G=A([[[x0f(w(y)[0])*(1-k)+x1f(w(y)[0])*k,y,w(y)[1]-o+(.013 if j in(0,4) else 0)] for k in ks] for j,y in enumerate((y0+.0015,y0+.014,(y0+y1)/2,y1-.014,y1-.0015))]);m=lamina(G,.05);m.U=m.U[...,::-1];P(m,mat,col,.11,.62)
+            for k in (ks[0]+.05/max(b-a,.1),ks[-1]-.05/max(b-a,.1)):
+                for y in(y0+.045,y1-.045):
+                    if y1-y0>.12:clavo(P,(x0f(w(y)[0])*(1-k)+x1f(w(y)[0])*k,y,w(y)[1]-o-.001),(0,0,-1),.011,.005,'oscura','roble',6)
+        return
     ys=[y0+.002,y0+.012,(y0+y1)/2,y1-.012,y1-.002];G=A([[[x0f(w(y)[0])*(1-k)+x1f(w(y)[0])*k,y,w(y)[1]-o+(.008 if j in(0,4) else 0)] for k in np.linspace(0,1,7)] for j,y in enumerate(ys)]);m=lamina(G,.05);m.U=m.U[...,::-1];P(m,mat,col,var)
 def popa(P):
     lad=lambda a:lambda w:a
@@ -119,16 +137,16 @@ def popa(P):
         z=zz(.6);P(caja((sx,.615,z+.012),(.60,.60,.016)),'vidrio','negro',0);P.p[-1]=('vidrios',*P.p[-1][1:6],.25);P(caja((sx,.615,z+.034),(.60,.60,.016)),'vidrio','negro',0);P.p[-1]=('vidrios',*P.p[-1][1:6],.75)
         for dx in(-.10,.10):P(caja((sx+dx,.615,z+.006),(.022,.62,.05),b=.006),'pintada','crema')
         for dy in(-.16,.0,.16):P(caja((sx,.615+dy,z+.005),(.62,.020,.046),b=.006),'pintada','crema')
-        for d in(-.345,.345):P(caja((sx+d,.615,z-.005),(.085,.76,.13),b=.016),'roble','regala');P(torno(suave([(.024,-.3),(.032,-.27),(.020,-.24),(.028,0),(.020,.24),(.032,.27),(.024,.3)]),12).en((sx+d,.615,z-.085)),'pintada','ocre')
+        for d in(-.345,.345):P(caja((sx+d,.615,z-.005),(.085,.76,.13),b=.016),'roble','regala');LISO or P(torno(suave([(.024,-.3),(.032,-.27),(.020,-.24),(.028,0),(.020,.24),(.032,.27),(.024,.3)]),12).en((sx+d,.615,z-.085)),'pintada','ocre')
         P(caja((sx,.255,z-.03),(.84,.075,.19),b=.018),'roble','regala');P(caja((sx,.975,z-.03),(.82,.07,.17),b=.016),'roble','regala')
-        t=np.linspace(-1,1,17);P(barre([[sx+.40*q,1.02+.10*(1-q*q),z-.05] for q in t],redondo(.10,.05,.014),(0,1,0)),'pintada','ocre',.02)
+        t=np.linspace(-1,1,17);LISO or P(barre([[sx+.40*q,1.02+.10*(1-q*q),z-.05] for q in t],redondo(.10,.05,.014),(0,1,0)),'pintada','ocre',.02)
     # molduras de lado a lado y coronamiento tallado
-    for y,r in((1.12,.030),(1.245,.036),(2.02,.024)):
+    for y,r in((1.12,.030),(1.245,.036),(2.02,.024)) if not LISO else ():
         q=np.linspace(-1,1,15);t=np.arange(10)*2*PI/10;P(barre([[we(y)*k*1.0,y,zz(y)-.045] for k in q],np.stack([np.cos(t)*r,np.sin(t)*r],1)),'pintada','ocre',.02)
     def hoja(p,q,r,b=.0,g=.020):
         # hoja tallada: gruesa en medio, en punta en los cabos
         P(tubo(curva([p,(A(p)+q)/2+A([0,b,-.012]),q],12),np.maximum(.004,r*np.sin(np.linspace(.05,PI-.02,12))**.8),9,(0,0,1)),'pintada','ocre',.03)
-    for s in(1,-1):   # talla dorada de popa: roleos con sus hojas a los lados de la estrella
+    for s in(1,-1) if not LISO else ():   # talla dorada de popa: roleos con sus hojas a los lados de la estrella
         zc=lambda y:zz(y)-.062
         for x0,y0,R0,g,f in((.70,1.66,.20,1,.4),(1.28,1.62,.15,-1,.2),(.36,1.52,.09,-1,1.)):
             t=np.linspace(0,3.4*PI,46);R=R0*np.exp(-t/5.2);e=A([(s*(x0+math.cos(w+f)*k*g),y0+math.sin(w+f)*k,zc(y0)) for w,k in zip(t,R)]);P(tubo(e,np.linspace(R0*.19,.010,46),9,(0,0,1)),'pintada','ocre',.02);P(torno(suave([(.001,-.016),(.022,-.010),(.026,.002),(.001,.022)]),12).en((s*x0,y0,zc(y0)-.004),rot(-PI/2)),'pintada','ocre')
@@ -145,7 +163,7 @@ def popa(P):
         z=zz(max(y,-1.7))-.12
         for s in(1,-1):P(caja((s*.105,y,z-.02),(.016,.06,.40),b=.005),'hierro','hierro')
         P(torno([(.030,-.07),(.036,-.06),(.036,.06),(.030,.07)],12).en((0,y,z-.20)),'hierro','hierro')
-    farol(P,-1.42,float(yr(-8.5))+.16,-8.50,1.6)
+    if not GRADA:farol(P,-1.42,float(yr(-8.5))+.16,-8.50,1.6)
 def farol(P,x,y,z,k=1.,cuelga=False):
     """farol de seis vidrios, con su techo de cobre y su llama"""
     with P.en((x,y,z)):
@@ -161,6 +179,7 @@ def portas(P):
     for z,w in PORT:
         ya0,ya1=[YK+v*(float(yr(z))-YK) for v in(.80,.93)]
         for sg in(1,-1):
+            if LISO:porta_cerrada(P,sg,z,ya0,ya1);continue
             for d in(-.32,.32):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for q in(ya0-.05,(ya0+ya1)/2,ya1+.05)],redondo(.09,.155,.014),(0,0,1)),'pintada','rojo',.03)
             for q in(ya0,ya1):P(barre([[sg*(media(z+d,q)-.04),q,z+d] for d in(-.35,0,.35)],redondo(.08,.165,.014),(0,1,0)),'pintada','rojo',.03)
             # la tapa, levantada: por fuera del color del casco y por dentro roja, con sus dos bisagras
@@ -168,6 +187,25 @@ def portas(P):
             for k in range(2):P(caja(c+d*(h*(.25+.5*k)+.02)+R[:,1]*.014,(h/2-.004,.030,.60),R,.007),'pintada','amura',.03);P(caja(c+d*(h*(.25+.5*k)+.02)-R[:,1]*.014,(h/2-.02,.026,.55),R,.007),'pintada','rojo',.03)
             for e in(-.2,.2):P(caja(c+d*(h*.45)+R[:,1]*.034+A([0,0,e]),(h*.86,.010,.042),R,.004),'hierro','hierro');P(torno([(.020,-.035),(.020,.035)],10).en(c+A([0,.0,e]),rot(PI/2)),'hierro','hierro')
             for e in(-.2,.2):soga(P,[c+d*(h*.86)+R[:,1]*.03+A([0,0,e]),c+d*(h*.42)+A([0,.12,e*.9]),A([sg*(media(z,float(yr(z)))+.06),float(yr(z))+.0,z+e*.8])],.008,'cabo2',8,6)
+def porta_cerrada(P,sg,z,ya0,ya1):
+    """sin cañón, la porta va cerrada: tres tablas que siguen la curva del costado, metidas en su marco, con sus dos bisagras y su tranca por dentro"""
+    # el marco, con la curva del costado
+    W=lambda d,q,o:(sg*(media(z+d,q)+o),q,z+d)
+    for e in(-1,1):P(cose([[W(e*a,q,o) for a,o in((.275,-.112),(.275,.022),(.283,.030),(.352,.030),(.360,.022),(.360,-.112))] for q in np.linspace(ya0-.045,ya1+.045,5)]),'pintada','rojo',.04)
+    for y,b in((ya0,-1),(ya1,1)):P(cose([[(W(d,y+k*b,o)) for k,o in((-.040,-.110),(-.040,.018),(-.032,.026),(.032,.026),(.040,.018),(.040,-.110))] for d in np.linspace(-.274,.274,7)]),'pintada','rojo',.04)
+    y0,y1=ya0+.043,ya1-.043;Z=np.linspace(-.268,.268,7);x=lambda d,q,o:sg*(media(z+d,q)+o);h=(y1-y0)/3
+    for k in range(3):a,b=y0+h*k+.002,y0+h*(k+1)-.002;P(cose([[(x(d,a,-.066),a,z+d),(x(d,b,-.066),b,z+d),(x(d,b,.012),b,z+d),(x(d,b-.008,.020),b-.008,z+d),(x(d,a+.008,.020),a+.008,z+d),(x(d,a,.012),a,z+d)] for d in Z]),'pintada','amura',.07)
+    for e in(-.17,.17):
+        q=[y0+.045,(y0+y1)/2,y1-.02,y1+.012,ya1+.035];o=[.024,.024,.024,.046,.046];P(barre([[x(e,b,c),b,z+e] for b,c in zip(q,o)],redondo(.045,.011,.003),(0,0,1)),'hierro','hierro');P(torno([(.014,-.036),(.014,.036)],10).en((x(e,y1+.004,.050),y1+.004,z+e),rot(PI/2)),'hierro','hierro')
+        for b in(y0+.075,(y0+y1)/2,y1-.055):clavo(P,(x(e,b,.030),b,z+e),(sg,0,0),.012,.006)
+        P(caja((x(e,(y0+y1)/2,-.076),(y0+y1)/2,z+e),(.022,y1-y0-.03,.075),b=.006),'roble','costilla',.05)   # barrotes de dentro
+    # guarnición de dentro: tapa el canto del forro
+    t=[(-1,0),(1,0)]
+    for d in(-.335,.335):P(barre([[x(d,q,-.122),q,z+d] for q in(ya0-.075,(ya0+ya1)/2,ya1+.075)],redondo(.028,.125,.008),(0,0,1)),'roble','regala',.04)
+    for q in(ya0-.015,ya1+.015):P(barre([[x(d,q,-.120),q,z+d] for d in(-.27,0,.27)],redondo(.026,.115,.008),(0,1,0)),'roble','regala',.04)
+    P(cose([[(x(d,v,o),v,z+d) for v,o in((ya1+.005,-.076),(float(yd(z+d))+.735,-.076),(float(yd(z+d))+.735,-.106),(ya1+.005,-.106))] for d in np.linspace(-.335,.335,7)]),'pintada','dentro',.05)   # la tabla de encima
+    m=(y0+y1)/2;P(barre([[x(d,m,-.166),m,z+d] for d in(-.40,0,.40)],redondo(.045,.075,.010),(0,1,0)),'roble','claro',.04)
+    for d in(-.335,.335):P(barre([[x(d,m-.075,-.140),m-.075,z+d],[x(d,m-.052,-.196),m-.052,z+d],[x(d,m,-.198),m,z+d],[x(d,m+.052,-.196),m+.052,z+d],[x(d,m+.075,-.140),m+.075,z+d]],redondo(.034,.010,.003),(0,0,1)),'hierro','hierro')
 def mesas(P):
     zz=np.linspace(-.62,1.92,10)
     ambos(P,cose([[(media(z,float(yr(z))-.3)+o,float(yr(z))-.30+h,z) for o,h in((-.02,-.045),(.29,-.035),(.312,-.018),(.312,.018),(.29,.035),(-.02,.042))] for z in zz]),'pintada','amura',.03)

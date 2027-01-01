@@ -1,5 +1,8 @@
 """Palo, mastelero, bauprés y la jarcia que no se mueve; botavara, pico, timón, ancla y las piezas sueltas del aparejo."""
 from interior import *
+import sys;sys.path.insert(0,'..')
+from subida import subida,cofa_chica
+YCO=10.44;FLE=[3.07+.38*k for k in range(19)]   # suelo de la cofa y altura de cada escalón de los obenques (los mismos que en src/logica/jarcia.js)
 O_=A([0,0,ZM]);yb=ym+2.06;bo0,bo1=A([0,yb,-.24]),A([0,yb+.62,-10.6]);pk0,pk1=A([0,9.35,-.20]),A([0,12.75,-6.1])
 b0=A([0,float(yd(6.0))+.42,5.9]);b1=A([0,4.62,14.0]);EST=.031
 def vigota(P,c,d,s):
@@ -16,10 +19,9 @@ def palo(P):
         y=np.linspace(10.15,16.2,12);P(tubo([[0,q,ZM+.27] for q in y],np.interp(y,[10.15,11.7,16.2],[.092,.088,.036]),18,(0,0,1)),'roble','palo',0,.8);P(caja((0,10.13,ZM+.27),(.16,.13,.16),b=.02),'roble','oscura')
         # tamborete, baos de la cofa y crucetas
         P(caja((0,11.55,ZM+.13),(.30,.13,.64),b=.03),'roble','oscura')
-        for s in(1,-1):P(caja((s*.155,10.28,ZM+.10),(.075,.13,.86),b=.016),'roble','oscura')
-        for z in(-.20,.12,.42):P(caja((0,10.375,ZM+z),(1.02 if z!=.12 else .80,.070,.085),b=.018),'roble','oscura')
+        cofa_chica(P,globals(),ZM,YCO,.92,.092,.27,.165)
         for s in(1,-1):P(barre(curva([(s*.13,9.72,ZM),(s*.165,9.95,ZM),(s*.17,10.2,ZM)],8),redondo(.05,.15,.012),(0,0,1)),'roble','oscura')
-        for k in range(4):P(aro(.150+.006*k,.019,26,7).en((0,10.44+.034*k,ZM-.02)),'cabo','alq',soga=.019)
+        for k in range(4):P(aro(.150+.006*k,.019,26,7).en((0,10.36+.034*k,ZM-.02)),'cabo','alq',soga=.019)
         P(torno(suave([(.034,0),(.062,.012),(.078,.030),(.078,.05),(.050,.075),(.004,.085)],2),20).en((0,16.18,ZM+.27)),'bronce','bronce')
         P(torno(suave([(.10,-.02),(.155,-.01),(.155,.03),(.12,.045)],2),24).en((0,yb-.115,ZM)),'roble','oscura')
         # guía de la driza de la mayor: por aquí pasa el cabo que se iza
@@ -65,6 +67,7 @@ def palo(P):
         # marchapiés del bauprés
         for s in(1,-1):
             q=[yq(z)+A([s*.13,-.02-.34*(1-((z-11.0)/2.6)**2)*(1 if abs(z-11)<2.6 else 0),0]) for z in np.linspace(8.95,13.4,13)];P(tubo(q,.011,6),'cabo','alq',soga=.011)
+    subida(P,globals(),lambda s:pies(s)[1],lambda s:tope*A([s,1,1]),FLE,FLE[1:17],YCO,ZM,.215,ZO[0]+.36,float(yd(ZO[0]+.36)),media_d)
     with P.grupo('mayor'):
         with P.en(O_):
             q=np.linspace(0,1,12)[:,None];P(tubo(bo0*(1-q)+bo1*q,np.interp(q[:,0],[0,.55,.95,1],[.088,.118,.080,.074]),20),'roble','palo',0,.8);d=nz(bo1-bo0);R=np.stack([[1.,0,0],d,np.cross([1.,0,0],d)],1)
