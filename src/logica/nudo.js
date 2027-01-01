@@ -46,7 +46,7 @@ export function queda(r, mano) {
   const c = [...l.at(-1)], dx = mano[0] - c[0], dz = mano[2] - c[2], u = Math.min(1, Math.max(0, -(c[0] * dx + c[2] * dz) / (dx * dx + dz * dz || 1))), cerca = Math.hypot(c[0] + dx * u, c[2] + dz * u), sale = (1 - lisa((cerca - .005) / .085)) * (r > .02 ? lisa(r * 3) : 0), lejos = PUNTAS[r >= 1 && c[1] > .065 ? 1 : 0], n = 16;
   let d = 0; for (let q = l.length - 1; q > 2; q--) { if (q < l.length - 1) d += Math.hypot(...l[q].map((v, e) => v - l[q + 1][e])); const w = sale * (1 - lisa(d / .22)); if (w <= 0) break; l[q] = [l[q][0], l[q][1] + (lejos - l[q][1]) * w, l[q][2]]; }
   for (let q = 1; q < n; q++) { const e = q / n, w = sale * (1 - lisa((e - u) / (1.02 - u))), v = c[1] + (mano[1] - c[1]) * e; l.push([c[0] + dx * e, v + (lejos - v) * w, c[2] + dz * e]); }
-  // con la última vuelta fuera, el cabo solo puede pasar por encima
-  if (a < 1) for (const p of l.slice(3)) { const R = GRUESO(p[1]) + .016; if (R > .016 && p[0] > -R && p[0] < .14) p[2] = Math.max(p[2], p[0] > 0 ? R : Math.sqrt(R * R - p[0] * p[0])); }
-  for (const p of l.slice(3)) { const h = Math.hypot(p[0], p[2]), R = GRUESO(p[1]); if (R > 0 && h < R + .016 && h > 1e-4) { const f = (R + .016) / h; p[0] *= f; p[2] *= f; } }
+  // con la última vuelta fuera, el cabo solo puede pasar por encima; y se alisa, que un cabo tenso no hace picos
+  const fuera = () => { for (const p of l.slice(3)) { const R = GRUESO(p[1]) + .016; if (R <= .016) continue; if (a < 1 && p[0] > -R && p[0] < .14) p[2] = Math.max(p[2], p[0] > 0 ? R : Math.sqrt(R * R - p[0] * p[0])); const h = Math.hypot(p[0], p[2]); if (h < R && h > 1e-4) { p[0] *= R / h; p[2] *= R / h; } } };
+  fuera(); const liso = lisa((1.2 - a) / .5); if (liso > 0) for (let v = 0; v < 8; v++) { const A = l.map(p => [...p]), m = [...A, mano]; for (let q = 3; q < l.length; q++) for (let e = 0; e < 3; e++) l[q][e] = A[q][e] + ((m[q - 1][e] + m[q + 1][e]) / 2 - A[q][e]) * .5 * liso; fuera(); }
   return l; }
