@@ -7,7 +7,7 @@ try:
         g.evaluate("(async n=>{const q=s=>document.querySelector(s),b=t=>[...document.querySelectorAll('#eotras button')].find(x=>x.textContent===t),w=async f=>{for(let i=0;i<200&&!f();i++)await new Promise(r=>setTimeout(r,50));return f()};await w(()=>b('Tengo un código de invitación'));b('Tengo un código de invitación').click();b('Entrar solo con el código').click();q('#ecuenta [name=nombre]').value=n;q('#empieza').click()})('Valravn')");g.wait_for_function("document.documentElement.classList.contains('juega')",timeout=120000)
         g.evaluate("K.creaGente.tanda=4000;0");pre("bot");time.sleep(1);pre('reto,'+L);g.evaluate("window.OTRO=()=>[...K.co.gente.values()].find(p=>p.id[0]==='j'&&p.id!==K.co.yo)");g.wait_for_function("OTRO()?.v?.vestido&&OTRO().as[36]===1",timeout=150000);time.sleep(3)
         g.evaluate("(()=>{const a=K.co.gente.get(K.co.yo).as;K.yoV.viste(a.slice())})()")
-        g.evaluate("(()=>{const o=OTRO();K.C.a=Math.atan2(o.x-K.pos.x,o.z-K.pos.z)+%s;K.C.d=4})()"%('.15' if movil else '.5'));time.sleep(8);foto('0antes')
+        g.evaluate("(()=>{const o=OTRO();K.C.a=K.C.da=Math.atan2(K.pos.x-o.x,K.pos.z-o.z)+%s;K.C.d=6})()"%('.15' if movil else '.5'));time.sleep(8);foto('0antes')
         if 'mira' in sys.argv:
             pre('bot-caro');time.sleep(1);pre('reto,'+L);time.sleep(3);pre('bot-dos');g.wait_for_function("K.esgrima.est!=='libre'",timeout=60000)
             for k in range(8):time.sleep(5);g.evaluate("(()=>{const o=[...K.co.gente.values()].filter(p=>p.id[0]==='j'&&p.id!==K.co.yo),x=(o[0].x+o[1].x)/2,z=(o[0].z+o[1].z)/2;K.C.a=Math.atan2(x-K.pos.x,z-K.pos.z);K.C.d=3})()");time.sleep(1);foto('m%d'%k);print(g.evaluate("[K.esgrima.est,K.esgrima.modo,K.esgrima.aqui,K.esgrima.lista,K.pos.x,K.pos.z]"))
