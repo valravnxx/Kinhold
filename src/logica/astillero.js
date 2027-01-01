@@ -1,8 +1,8 @@
 // Kinhold 2 — los trabajos del astillero (lógica pura): qué faenas hay en cada puerto, dónde está el maestro que las da y dónde se hacen, cuánto se paga y qué se comprueba.
 // valravnx, 1 ene 2027: labrar la costilla, poner la tabla y calafatear, aprobadas las tres; en El Carenero, todas; en Puerto Aldaba, la costilla. Se cobra por pieza.
-// El casco de la grada no crece todavía: eso llega con los barcos de encargo. LA PAGA ES PROVISIONAL: sale de 1 min 54 s por costilla a lo que dejan los viajes, unos 7,5 reales el minuto.
+// El casco de la grada no crece todavía: eso llega con los barcos de encargo. LA PAGA, nivelada con los viajes (valravnx, 1 ene, 14:03): unos 4 reales el minuto, algo menos que navegando en cúter. La costilla sale de 1 min 54 s medidos a valravnx; la tabla y el calafateado, calculados, a falta de saber cuánto tarda una persona.
 import { PUERTOS, YM } from './puertos.js'; import { nuevaPieza, golpea, L as LARGO, N as PUNTOS } from './talla.js';
-export const PAGA_PIEZA = { costilla: 15, tabla: 15, calafate: 15 };
+export const PAGA_PIEZA = { costilla: 8, tabla: 6, calafate: 10 };
 export const FAENAS = { costilla: 'Labrar la costilla', tabla: 'Poner la tabla', calafate: 'Calafatear' };
 // maestro: dónde atiende. banco: dónde están los caballetes de labrar. grada: el centro del casco en el que se trabaja
 export const ASTILLEROS = [
