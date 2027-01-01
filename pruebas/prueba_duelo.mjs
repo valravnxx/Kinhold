@@ -15,6 +15,7 @@ const hay = (ev, q, i) => ev.some(e => e[1] === q && (i === undefined || e[2] ==
 { const P = cerca(1.5), ev = corre(P, { 2: { e: 1 } }, {}, 40); ok(P.p[1].vida === R.vida - 1, 'la estocada quita uno si no hay guardia'); }
 { const P = cerca(1.4), ev = corre(P, { 2: { e: 1 } }, { 0: { g: 1 } }, 40); ok(P.p[1].vida === R.vida, 'con guardia, la rompe pero no hiere'); }
 { const P = cerca(1.4), ev = corre(P, { 2: { e: 1 } }, { 2: { a: 1 }, 5: {} }, 40); ok(P.p[0].vida === R.vida - 1 && !hay(ev, 'patada'), 'el rápido se adelanta a la estocada'); }
+{ const P = cerca(4.5); let m = { ...nadie(), a: true }, n = 0, h = 0; for (let k = 0; k < 90; k++) { if (k === 45) m = nadie(); for (const e of P.paso([m, nadie()])) if (e[0] === 'fuerte') n++; if (P.hielo > 0) h++; } ok(n === 1 && h === 0, 'soltar el fuerte al aire no para el tiempo: la pausa es solo del que da'); }
 { const P = cerca(1.5), ev = corre(P, { 2: { a: 1 }, 60: {} }, { 14: { a: 1 }, 17: {} }, 70); ok(P.p[0].vida === R.vida - 1 && !hay(ev, 'fuerte'), 'el rápido corta al fuerte'); }
 { const P = cerca(1.5), ev = corre(P, { 2: { a: 1 }, 20: { g: 1 } }, { 14: { a: 1 }, 17: {} }, 60); ok(hay(ev, 'amaga', 0) && hay(ev, 'para', 0), 'el amago: del fuerte a la guardia, y para'); }
 { const P = cerca(1.5), ev = corre(P, { 2: { a: 1 }, 22: { a: 1, e: 1 } }, { 0: { g: 1 } }, 60); ok(hay(ev, 'patada') && P.p[1].est === 'rota', 'el amago: del fuerte a la estocada'); }

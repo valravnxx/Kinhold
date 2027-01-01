@@ -5,6 +5,7 @@ import * as THREE from 'three'; import { RACHA_GLSL } from '../logica/rachas.js'
 THREE.ShaderChunk.shadowmap_pars_fragment = THREE.ShaderChunk.shadowmap_pars_fragment.replaceAll('interleavedGradientNoise( gl_FragCoord.xy )', '.21');
 const V4 = n => Array.from({ length: n }, () => new THREE.Vector4());
 export const PU = {   // lo que comparten todos los materiales
+  uGol: { value: new THREE.Vector4() }, cGol: { value: new THREE.Vector3(1, .9, .7) },
   uSol: { value: new THREE.Vector3(0, 1, 0) }, cSol: { value: new THREE.Color() }, cCielo: { value: new THREE.Color() }, cRebote: { value: new THREE.Color() }, cAlto: { value: new THREE.Color() }, cBajo: { value: new THREE.Color() }, cNube: { value: new THREE.Color() }, cPanza: { value: new THREE.Color() },
   cAire: { value: new THREE.Color() }, cHondo: { value: new THREE.Color() }, cMedio: { value: new THREE.Color() }, cClaro: { value: new THREE.Color() }, uNoche: { value: 0 }, uGris: { value: 0 }, uT: { value: 0 }, uTrazo: { value: 1 }, uTex: { value: null }, uObC: { value: null }, uObN: { value: null }, uBajo: { value: 0 }, uCasaI: { value: new THREE.Matrix4() }, uCasaC: { value: new THREE.Vector4() }, uCasaD: { value: 0 }, uCam: { value: new THREE.Vector3() }, uFar: { value: Array.from({ length: 8 }, () => new THREE.Vector4()) }, uMojado: { value: 0 }, uLluvia: { value: 0 }, uDir: { value: 0 }, uOr: { value: new THREE.Vector2() }, uWo: { value: new THREE.Vector2() }, uNub: { value: 0 }, uLoc: { value: new THREE.Vector4(0, 0, 1, 0) },
   // los vanos: puertas, ventanas y escotillas por las que entra (o sale) la luz. uV0 centro y fuerza, uV1 ancho, uV2 alto, uV3 hacia dónde va y si es ventana con travesaños
@@ -21,7 +22,7 @@ float vano(int i,vec3 p){vec3 q=p-uV0[i].xyz,d=uV3[i].xyz,nr=cross(uV1[i].xyz,uV
 export const MODO = { simple: false }; const SIMPLE = f => MODO.simple ? '#define SIMPLE\n' + f : f;
 const RUIDO = (() => { let h = 9; const d = new Uint8Array(65536).map(() => (h = Math.imul(h ^ h >>> 15, 1 | h) + 0x6D2B79F5 | 0, (h ^ h >>> 13) & 255)), t = new THREE.DataTexture(d, 256, 256, THREE.RedFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true; return t; })(); PU.uRu = { value: RUIDO };
 export const GLSL = `uniform sampler2D uRu;
-uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
+uniform vec3 uSol,cSol,cCielo,cRebote,cAlto,cBajo,cNube,cPanza,cAire,uCam;uniform float uNoche,uGris,uT,uTrazo,uMojado;uniform highp sampler2DArray uTex;uniform vec4 uFar[8];uniform vec4 uGol;uniform vec3 cGol;uniform vec4 uLoc;uniform float uLluvia,uDir,uNub;uniform vec2 uOr,uWo;
 #ifndef SIMPLE
 ${VANO}
 #endif
@@ -66,6 +67,8 @@ float nl=dot(n,uSol),l=clamp(nl*1.04+.02,0.,1.);l=mix(l,smoothstep(0.,.85,l),.35
  c+=alb*cSol*trans*max(-nl,0.)*sol*vec3(1.05,.86,.60)+alb*cSol*trans*.16*sol;
  vec3 h=normalize(v+uSol);float s=pow(max(dot(n,h),0.),pule)*brillo*sol*step(0.,nl);c+=cSol*s;
  float fr=pow(1.-max(dot(n,v),0.),4.);c+=cieloLiso(reflect(-v,n))*fr*(.05+brillo*.5)*ao*(1.-den*.8);
+ // la luz de un golpe de sable: un instante, desde donde ha dado
+ if(uGol.w>.004){vec3 q=uGol.xyz-P;float d=dot(q,q);c+=(alb*.85+.02)*cGol*(uGol.w*(max(dot(n,q)/sqrt(d+1e-4),0.)*.62+.38)/(1.+d*7.));}
  for(int i=0;i<8;i++){if(uFar[i].w<.004)continue;vec3 q=uFar[i].xyz-P;float d=dot(q,q),k=uFar[i].w*max(dot(n,normalize(q))*.7+.3,0.)/(1.+d*.55);
 #ifndef SIMPLE
 if(uPN>0&&k>.015)k*=mix(1.,sombraGente(P,uFar[i].xyz),.95);
