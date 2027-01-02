@@ -1,4 +1,4 @@
-# Equipar tu barco y pescar con él: el panel, lo que se ve a bordo, la carta con los caladeros, echar la red, la bodega y el tablón. PAGINA=http://… python3 pruebas/equipo.py [movil] [ingles] [apaisado] -> capt/eq_<n>_<toma>.jpg
+# Equipar tu barco y pescar con él: el panel, lo que se ve a bordo, la carta con los caladeros, echar la red, la bodega y el tablón. PAGINA=http://… python3 pruebas/aparejos.py [movil] [ingles] [apaisado] -> capt/eq_<n>_<toma>.jpg
 import sys,json;sys.path.insert(0,'pruebas')
 from foto import abre
 from playwright.sync_api import sync_playwright

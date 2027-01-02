@@ -1,7 +1,7 @@
 // Kinhold 2 — las salidas de pesca (lógica pura). Un cúter o una balandra sale con la red, la cala en el caladero, espera a la deriva, la cobra y vuelve al mismo puerto a vender. Por el camino de vuelta se remienda la red y se sala el pescado; en tierra, a la lonja: se pesa en la romana y se vende
 // (valravnx, 31 dic 2026 y 1 ene 2027). Cinco faenas son de mano: calar la red por la popa, sacar los peces, remendar, salar y pesar. Lo que no hace nadie lo hace la tripulación.
 // El servidor no se fía: la calada se repite aquí con lo que ha hecho la mano, y de los peces se mira que salgan los que había y en un tiempo posible.
-import { PUERTOS, bocaDe, enRomana, atraquesPropios } from './puertos.js'; import { Calada } from './cala.js'; import { nuevoEncargo, TIPOS } from './trabajos.js'; import { huecos } from './equipo.js'; import { AJUSTE } from './carrera.js';
+import { PUERTOS, bocaDe, enRomana, atraquesPropios } from './puertos.js'; import { Calada } from './cala.js'; import { nuevoEncargo, TIPOS } from './trabajos.js'; import { huecos } from './aparejos.js'; import { AJUSTE } from './carrera.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), girar = a => Math.atan2(Math.sin(a), Math.cos(a));
 // dónde se pesca desde cada puerto y por dónde se va. Con el viento del norte, de través a la ida y a la vuelta. lado: lo que se aparta cada barco
 export const CALADEROS = [{ x: -5430, z: -7560, paso: [{ x: -6600, z: -7600 }] }, { x: -5430, z: -7560, paso: [{ x: -3900, z: -7300 }] }, { x: 2260, z: 4900, paso: [] }], MAR = -9;
