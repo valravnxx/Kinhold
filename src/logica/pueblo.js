@@ -47,5 +47,5 @@ export const PUEBLOS = {
   G: crea('G', DG, [-96, -84, 84, 69.4], (x, z) => (z < -3.5 && z > -36 && x > -9 && x < 15 ? 'Plaza' : DG.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0] || 'Los Hornos')),
   C: crea('C', DC, [-96, -92, 94, 69.4], (x, z) => enLugar(DC, x, z) || (z < -3.5 && z > -24 && Math.abs(x) < 22 ? 'Ribera' : 'El Carenero')),
   K: crea('K', DK, [-96, -96, 96, 69.4], (x, z) => enLugar(DK, x, z) || (z < -3.5 && z > -24 && Math.abs(x) < 22 ? 'Ribera' : 'Los Corrales')),
-  S: crea(DS, [-246, -192, 210, 92], (x, z) => enLugar(DS, x, z) || 'San Telmo del Abrigo') };
+  S: crea('S', DS, [-246, -192, 210, 92], (x, z) => enLugar(DS, x, z) || 'San Telmo del Abrigo') };
 export const { CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco } = PUEBLOS.A; export { RADIO };
