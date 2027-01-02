@@ -98,3 +98,13 @@ MMO de barcos para el navegador, hacia 1710, de valravnx. Kinhold 1 (medieval) e
 ## San Telmo del Abrigo (puerto `S`, índice 5)
 La ciudad sale del chat de San Telmo (`03_Arte`, «San Telmo generadores.zip»). Para rehacerla: `arte/puerto/suelo.py S`, `arte/pueblo/datos.py S`, `arte/pueblo/aligera_s.py` (aligera **pieza a pieza**: un aligerador normal rompe los sillares en lascas), `empaqueta_s.sh`, `huellas.py` y `vecinos.mjs S`. Las piezas repetidas y las tejas las dibuja `src/juego/ciudad.js`. Capturas: `pruebas/san_telmo.py`.
 La cámara no se mueve sola: en todos los pueblos, cuanto más tapa una casa, más grande el hueco, y la casa en la que se mete la cámara deja de dibujarse (`tapada()` en `pueblo_vista.js`).
+
+## Los barcos fondean y a tierra se va en lancha
+valravnx, 2 ene 2027: «todo en lanchas, que queda más chulo», menos la carga muy grande de una urca. Reglas en `src/logica/lanchas.js`.
+- **Quién va a la rada** (`radaDe`): los de la compañía, salvo los que traen o se llevan piezas de las que se izan (`pes`) y los de pesca, que van a su muelle. Para el resto del código siguen «amarrados», con `atraque` desde `RADA_0` (10): su sitio en `RADA` (`puertos.js`). `n.lancha` dice si es así.
+- **Puerto nuevo:** sus sitios salen de `node herramientas/rada.mjs` (fondo, giros abiertos y sin estorbar a los muelles). Las tres escalas (`ESCALAS`) valen para todos los muelles de la carga, siempre a la derecha; ahí no puede haber botes de adorno.
+- **La lancha** es el `Bote` de siempre. Quien no tiene pescantes la lleva a remolque por la popa. Sale sola cuando está cargada o hay gente sentada (`quiere`); rema un marinero o un jugador. Caben ocho bultos.
+- **La carga:** a bordo la mueve la tripulación por el portalón (`DeTripulante`); en tierra, los estibadores de cada puerto (`Estibador`). Un jugador cobra al dejar un bulto en la lancha.
+- **Echar el ancla** es la tarea `cabo`, y **levar**, la tarea `amarra`.
+- Los barcos de los jugadores siguen como estaban.
+- Pruebas: `prueba_lanchas.mjs`. Las demás suben a bordo sin esperar la lancha con `pruebas/rada.mjs`. Capturas: `pruebas/lanchas.py`.
