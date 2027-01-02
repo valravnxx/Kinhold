@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { SITIOS } from '../logica/cana.js'; import { SITIO } from '../logica/cana_pesca.js'; import { crearRocas, crearAguaClara, crearHondura, crearVara } from './cana/orilla.js'; import { crearPescaCana } from './cana/vista.js'; import { crearCabo } from './cabos_vista.js'; import { pinta } from './pintura.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), mez = (a, b, k) => a + (b - a) * k, G_ = Math.PI / 180, SE_VEN = 170, SE_PIDEN = 130, V = (...q) => new THREE.Vector3(...q);
 // uRoca: [x, z, medio ancho, medio fondo] en las medidas del puerto, donde el suelo del juego se quita porque lo ponen las rocas
-export function crearCana({ $, cam, escena, grupoDe, hueco, marV, mar, creaGente, aspecto, envia, pide, abreUno, prepara, tactil, poco, dice, alEntrar, alSalir }) {
+export function crearCana({ $, cam, escena, grupoDe, hueco, marV, mar, creaGente, aspecto, envia, pide, abreUno, prepara, tactil, poco, dice, viste, alEntrar, alSalir }) {
   const el = $('#pcana'), R = SITIOS.map(() => ({})), otros = new Map(); let hoy = null, act = null, pz = null, hundida = null; const a = V(), b = V(), c = V();
   const grupo = s => { const S = SITIOS[s], r = R[s]; if (!r.g) { r.g = new THREE.Group(); r.g.position.set(S.x, 0, S.z); r.g.rotation.y = S.giro; grupoDe(S.puerto).add(r.g); r.g.updateWorldMatrix(true, true); } return r.g; };
   const hondura = () => hundida ??= abreUno('cana_hondura').then(crearHondura).catch(e => { hundida = null; throw e; });
@@ -21,7 +21,7 @@ export function crearCana({ $, cam, escena, grupoDe, hueco, marV, mar, creaGente
     ayuda(si) { if (act) si ? act.P.ayuda() : act.P.escapa(); },
     // quien esté pescando en estas mismas rocas no se dibuja encima de uno
     tapa: p => !!act && Math.hypot(p.x - SITIOS[act.s].x, p.z - SITIOS[act.s].z) < 9,
-    dibuja(dt) { if (!act) return; const { P } = act, g = grupo(act.s); g.updateWorldMatrix(true, false); P.cuadro(Math.min(dt, .1)); g.localToWorld(cam.position.copy(P.lc.position)); g.localToWorld(this.mira.copy(P.foco)); cam.up.set(0, 1, 0); cam.fov = P.lc.fov; cam.updateProjectionMatrix(); cam.lookAt(this.mira); cam.updateMatrixWorld(); this.nitido = cam.position.distanceTo(this.mira); act.gc.children[0].position.copy(marV.malla.position); if ((K.ve -= dt) < 0) { K.ve = .15; envia({ tipo: 'pescacana', v: 've', d: P.ve().map(x => Math.round(x * 100) / 100) }); } },
+    dibuja(dt) { if (!act) return; const { P } = act, g = grupo(act.s); g.updateWorldMatrix(true, false); viste?.(P.mozo); P.cuadro(Math.min(dt, .1)); g.localToWorld(cam.position.copy(P.lc.position)); g.localToWorld(this.mira.copy(P.foco)); cam.up.set(0, 1, 0); cam.fov = P.lc.fov; cam.updateProjectionMatrix(); cam.lookAt(this.mira); cam.updateMatrixWorld(); this.nitido = cam.position.distanceTo(this.mira); act.gc.children[0].position.copy(marV.malla.position); if ((K.ve -= dt) < 0) { K.ve = .15; envia({ tipo: 'pescacana', v: 've', d: P.ve().map(x => Math.round(x * 100) / 100) }); } },
     // cada cuadro: qué rocas se ven. cerca: dónde está la cámara
     paso(dt, ip, h) { SITIOS.forEach((S, s) => { const G = grupoDe(S.puerto); a.set(S.x, 0, S.z); G.localToWorld(a); const d = Math.hypot(a.x - cam.position.x, a.z - cam.position.z); if (d < SE_PIDEN && G.visible) traeRocas(s); const r = R[s]; if (!r.n) return; r.n.visible = d < SE_VEN; if (r.n.visible) hueco(S.puerto, S, act?.s === s); else hueco(S.puerto, null); }); },
     // ---- otro pescando: dónde pisa, cómo lleva la caña y dónde tiene el hilo. Devuelve si lo ha dibujado

@@ -76,7 +76,8 @@ def normales_(V,F):
 # las dos cuevas: un corro de peñas con un hueco en medio, que se ve desde arriba. Lo oscuro lo pone la tarjeta
 CUEVA=[((gx+.74*math.cos(a+.4*k),-1.98+.10*math.sin(a*3+k),-4.05+k_*.66*math.sin(a+.4*k)),(.40+.07*math.cos(a*2+k),.46+.06*math.sin(a*5),.36),40+k*7+n,a) for k,gx in((0,-3.4),(1,2.9)) for k_ in(1,) for n,a in enumerate((.3,1.5,2.7,3.9,5.2))]
 PIED=CUEVA+[ ((-7.3,-.35,-4.0),(1.25,1.15,1.05),7,.4),((-8.9,-.3,-5.6),(1.6,1.7,1.3),8,1.4),((-6.6,-1.2,-5.2),(.7,.7,.6),9,.2),((8.6,-.5,-3.9),(1.2,1.3,1.1),10,.9),((9.9,-.3,-6.1),(1.7,1.6,1.5),11,2.2),((.2,-2.35,-4.6),(.75,.55,.6),12,.5),((-1.3,-2.5,-5.6),(.9,.6,.7),13,1.9),((5.2,-2.4,-5.0),(.85,.6,.75),14,.8),((1.1,-2.0,-2.4),(.34,.26,.30),15,.4),((-1.1,-1.75,-2.3),(.30,.26,.28),16,.9),((5.0,-1.9,-3.9),(.40,.30,.34),17,1.4),((-5.2,-2.2,-2.3),(.45,.34,.40),18,2.2),
- ((-9.2,.85,.4),(.8,.75,.7),19,.7),((9.0,.85,.9),(1.0,.9,.8),20,1.2),((-4.9,.78,2.5),(.75,.55,.6),21,.1),((-5.9,.80,2.0),(.42,.34,.40),22,1.7),((3.7,.80,2.6),(.9,.6,.7),23,2.4),((7.2,.88,2.0),(.6,.5,.55),24,1.9),((-12.5,.2,-7.2),(2.6,2.4,2.0),25,.6),((13.2,.1,-7.6),(2.8,2.2,2.3),26,1.3)]
+ ((-9.2,.85,.4),(.8,.75,.7),19,.7),((9.0,.85,.9),(1.0,.9,.8),20,1.2),((-4.9,.78,2.5),(.75,.55,.6),21,.1),((-5.9,.80,2.0),(.42,.34,.40),22,1.7),((3.7,.80,2.6),(.9,.6,.7),23,2.4),((7.2,.88,2.0),(.6,.5,.55),24,1.9),((-12.5,.2,-7.2),(2.6,2.4,2.0),25,.6),((13.2,.1,-7.6),(2.8,2.2,2.3),26,1.3),
+ ((-4.1,-.15,4.5),(1.25,.85,1.05),27,.8),((-6.9,-.35,4.1),(1.5,1.15,1.1),28,2.0),((-5.5,-.55,5.9),(.8,.62,.72),29,.3),((-9.9,-.2,2.9),(1.5,1.25,1.3),30,1.1),((-2.7,-.1,3.7),(.62,.5,.55),31,2.6),((3.6,-.25,4.9),(1.15,.9,1.0),32,1.5),((6.1,-.3,4.3),(1.45,1.1,1.2),33,.5),((4.9,-.6,6.3),(.75,.6,.7),34,2.9),((8.7,-.25,3.4),(1.25,1.05,1.0),35,1.9),((11.0,-.1,1.4),(1.6,1.3,1.4),36,.2),((-11.8,-.2,.2),(1.5,1.3,1.5),37,2.4),((8.0,-.7,5.7),(.62,.5,.55),38,1.0)]
 def lapa(V,N,p,n,r,sem):
     q=np.random.default_rng(sem);u=np.cross(n,[.3,.1,1]);u/=np.linalg.norm(u);w=np.cross(n,u);m=14;e=[[p+(u*math.cos(a)+w*math.sin(a))*r*k*(1+.07*math.cos(a*7+sem))+n*h*r for a in np.arange(m)*2*math.pi/m] for k,h in((1.,-.25),(1.,.02),(.72,.34),(.40,.60),(.14,.72))];b=len(V);V+=[x for l in e for x in l]+[p+n*.74*r,p-n*.25*r];F=[]
     for i in range(4):
@@ -109,7 +110,9 @@ def glb(f,piezas):
 if __name__=='__main__':
     G,are=tierra();TJ=json.load(open('terreno.json'));from scipy.ndimage import map_coordinates as mc;hj=A(TJ['h']).reshape(TJ['nz'],TJ['nx']);X,Z=G[...,0],G[...,2]
     juego=mc(hj,[(Z-TJ['z0'])/TJ['paso'],(X-TJ['x0'])/TJ['paso']],order=1,mode='nearest')
-    on=.9*fb(G*A([1,0,1]),2.3,3,12);w=np.maximum.reduce([sm(9.3,12.2,np.abs(X)+on),sm(1.9,4.7,Z+on*.7),sm(-9.5,-13.,Z+on)]);bajo=np.where(w>.97,.16,0.)   # donde ya manda el terreno del juego, un palmo por debajo
+    # por detrás no es un muro: a los lados de la arena la roca baja al agua en rampas rotas, unas más largas que otras
+    la=sm(1.3,3.4,np.abs(X));zz=Z+.7*fb(G*A([1,0,1]),1.5,3,71);la1=fb(np.stack([X,X*0,X*0],-1),3.1,2,17);cae=(.86-np.maximum(0,zz-1.5)*(.46-.30*la1)-.30*np.maximum(0,zz-3.6));G[...,1]=np.where(Z>1.5,G[...,1]*(1-la)+np.minimum(G[...,1],cae+.42*(G[...,1]-.95-np.maximum(0,Z-2.2)*.30)+.16*fb(G,.9,3,44))*la,G[...,1]);lar=la*(1.6+3.2*la1)
+    on=.9*fb(G*A([1,0,1]),2.3,3,12);w=np.maximum.reduce([sm(9.3,12.2,np.abs(X)+on),sm(1.9,4.7,Z-np.maximum(0,lar+1.2*la)+on*.7),sm(-9.5,-13.,Z+on)]);bajo=np.where(w>.97,.16,0.)   # donde ya manda el terreno del juego, un palmo por debajo
     G[...,1]=G[...,1]*(1-w)+(juego-bajo*sm(.97,1.,w)*1.)*w+.16*w*(1-w)*4*fb(G,.8,3,33)*1.;are=np.maximum(are,sm(.6,.95,w)*sm(-.2,-1.,G[...,1]));G[...,1]-=.14*sm(.985,1.,w);n,m=G.shape[:2];V=G.reshape(-1,3);q=lambda i,j:i*m+j;F=[]
     i,j=np.meshgrid(np.arange(n-1),np.arange(m-1),indexing='ij');a,b,c,d=q(i,j),q(i+1,j),q(i+1,j+1),q(i,j+1);F=np.concatenate([np.stack([a,b,c],-1).reshape(-1,3),np.stack([a,c,d],-1).reshape(-1,3)])
     if normales_(V,F)[:,1].mean()<0:F=F[:,::-1]
@@ -146,7 +149,7 @@ if __name__=='__main__':
         v=np.zeros(len(e.vertices)*3);e.vertices.foreach_get('co',v);v=v.reshape(-1,3);f=A([list(q.vertices) for q in e.polygons]);_,w=cKDTree(V).query(v);print('  menos',len(f),'abiertas',abiertas(f));return v,f,C[w]
     for n,k in(('',.34),('_m',.13)):
         m=slice(None) if not n else slice(0,len(Fa)*3//5//1)
-        glb(f'cana_rocas{n}_b.glb',dict(suelo=menos(V,F,Cs,k),piedras=menos(Vp,Fp,Cp,k*.75),lapas=(Vl,Fl,np.c_[np.ones(len(Vl)),r.uniform(0,1,len(Vl)),np.zeros(len(Vl)),np.ones(len(Vl))]),algas=(A(Va),A(Fa),A(Ca,float))))
+        glb(f'cana_rocas{n}_b.glb',dict(suelo=menos(V,F,Cs,k),piedras=menos(Vp,Fp,Cp,k*.52),lapas=(Vl,Fl,np.c_[np.ones(len(Vl)),r.uniform(0,1,len(Vl)),np.zeros(len(Vl)),np.ones(len(Vl))]),algas=(A(Va),A(Fa),A(Ca,float))))
     # la altura, de 0,2 en 0,2 m: de x=-12 a 12 y de z=-12 a 4
     xs=np.arange(-12,12.01,.2);zs=np.arange(-12,4.01,.2);H=A([[ar.ray_cast(Vector((x,6,z)),dirs,30)[0].y for x in xs] for z in zs]);np.round(H*1000).astype('<i2').tofile('../../rec/cana_hondura.bin')
     # y detrás, la franja que se pisa, de 5 en 5 cm: los pies apoyan de verdad

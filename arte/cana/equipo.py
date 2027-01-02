@@ -25,6 +25,11 @@ def catalejo(P):
         tubo_z(P,Z[k]+.008,Z[k+1]+.012,R[k],'liso',VERDE,.25);dorados(P,Z[k]+.030,Z[k+1]-.016,R[k])
         if k:casq(P,Z[k]+.004,R[k],.011)
     cuerpo(P,Z[3],True)
+def catalejo_p(P):
+    """plegado, para llevarlo en la mano. El ocular, en el origen; la boca, a +z"""
+    ocular(P,0,.0150)
+    for z,r in((.018,.0180),(.028,.0212)):casq(P,z,r,.010)
+    tubo_z(P,.010,.040,.0150,'liso',VERDE,.25);cuerpo(P,.036,True)
 def catalejo_c(P):
     """cerrado y en su funda de cuero, colgando del cinto: la tapa en el origen, y cuelga hacia -y"""
     r=.0345;L=.300;P(torno(suave([(.0005,-L-.006),(r*.72,-L-.004),(r*.97,-L+.006),(r,-L+.03),(r*1.02,-.085),(r*1.01,-.030),(r*.5,-.029),(.0005,-.029)],2),40),'liso',CUERO,.08,e=.6)
@@ -56,11 +61,11 @@ def cana_atada(P):
             pts=[[0,0,0]]*len(an);h=np.array(o);dh=(np.roll(h,-1)-np.roll(h,1))/(2*(an[1]-an[0]));pts=[[math.cos(g)*h[i]-math.sin(g)*dh[i],c+k*.0040+.0006*math.sin(g*2+k),math.sin(g)*h[i]+math.cos(g)*dh[i]] for i,g in enumerate(an)]
             P(tubo(pts+[pts[0]],[.0021]*(len(pts)+1),4,(0,1,0)),'cabo','#8b7a58',.06,soga=.0021) if 1 else None
     # el hilo, devanado en una tablilla
-    P(caja((-.0165,-.30,-.0245),(.030,.115,.008),None,.0025),'roble','#8d6a42')
-    for k in range(13):P(aro(.0170,.0016,24,6).en((-.0165,-.335+k*.0058,-.0245),None,(1,1,.55)) if 0 else caja((-.0165,-.335+k*.0058,-.0245),(.0345,.0048,.0125),None,.0020),'cabo','#d8cfb4',.06)
+    P(caja((-.0165,-.30,-.0195),(.030,.115,.008),None,.0025),'roble','#8d6a42')
+    for k in range(13):P(aro(.0170,.0016,24,6).en((-.0165,-.335+k*.0058,-.0195),None,(1,1,.55)) if 0 else caja((-.0165,-.335+k*.0058,-.0195),(.0345,.0048,.0125),None,.0020),'cabo','#d8cfb4',.06)
 if __name__=='__main__':
     P=Barco(1711)
-    for f in(catalejo,catalejo_c,cana_atada):
+    for f in(catalejo,catalejo_p,catalejo_c,cana_atada):
         with P.grupo(f.__name__):f(P)
     if len(sys.argv)>1:
         import ver
