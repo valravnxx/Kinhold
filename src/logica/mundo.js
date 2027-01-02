@@ -11,7 +11,7 @@ const num = Number.isFinite, red = (v, k = 1000) => Math.round(v * k) / k, lim =
 // puede apartarse de donde el servidor calcula que está. Si cambias a qué se anda en main.js, cambia esto
 export const CORRE_MAX = 4.2, CARGADO_MAX = 2.4, APARTA = .25, APARTA_B = .35, AGUANTA_RED = 13, DE_GOLPE = 1;   // AGUANTA_RED: los metros que se le deben a quien vuelve de un corte de unos tres segundos, que llegan en muchos pasos cortos. DE_GOLPE: lo más que avanza uno solo
 // lo que se apunta de cada uno: no echa a nadie, porque una mala red también lo hace de vez en cuando; se mira en el panel
-export const AVISOS = ['prisas', 'muros', 'carreta', 'aparejo', 'sinparar', 'astillero', 'cana'], SIN_PARAR = 8 * 3600, OLVIDA = 30 * 86400;
+export const AVISOS = ['prisas', 'muros', 'carreta', 'aparejo', 'sinparar', 'astillero', 'pescacana'], SIN_PARAR = 8 * 3600, OLVIDA = 30 * 86400;
 const DEL_BOTE = new Set(['perfil', 'bote', 'agua', 'di', 'gesto', 'aspecto', 'mar']), DEL_AGUA = new Set(['perfil', 'nada', 'agua', 'di', 'mar']);   // lo único que se puede pedir sentado en el bote, y nadando
 const SIN_DUELO = new Set(['carga', 'subir', 'bajar', 'tiro', 'bote', 'dados', 'faena', 'agua', 'gorro']);   // lo que no se puede hacer batiéndose
 export const GESTOS = ['saludar', 'aplaudir', 'reir', 'bailar', 'si', 'no', 'senalar', 'reverencia', 'hurra', 'ni_idea', 'enfado', 'pena', 'otear'];
