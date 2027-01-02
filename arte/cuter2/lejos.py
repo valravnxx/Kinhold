@@ -2,7 +2,7 @@
 from palo import *
 P=Barco(5);P.g='lejos'
 def rej(R):return cose(R)
-for a,b,m,c in((0,.48,'brea','brea'),(.48,.60,'roble','casco'),(.60,.67,'brea','cinta'),(.67,.80,'pintada','casco' if LISO else 'ocre'),(.80,1.,'pintada','amura')):
+for a,b,m,c in((0,.48,'brea','brea'),(.48,.60,'roble','casco'),(.60,.67,'brea','cinta'),*(((.67,.74,'roble','casco'),(.74,.80,'pintada','ocre')) if LISO else ((.67,.80,'pintada','ocre'),)),(.80,1.,'pintada','amura')):
     P(rej([[punto(k,a),punto(k,b),punto(k,b)*A([-1,1,1]),punto(k,a)*A([-1,1,1])] for k in np.linspace(0,1,13)]),m,c,0)
 R=[]
 for z in np.linspace(-8.3,8.2,9):w=max(media_d(z)-.1,.05);y=float(yd(z));R.append([(-w,y,z),(w,y,z),(w,y-.1,z),(-w,y-.1,z)])
