@@ -21,14 +21,15 @@ export function ponCara(T, g0, n, { ver, P, R, N }) {
   return geo;
 }
 // tCara: R y G, hacia dónde mira la piel (en el marco de la cabeza); B, las cejas; A, dónde vale. tColor: el color, en proporción al de la piel; A, dónde vale
-export const caraFina = (s, tCara, tColor, tNariz, piel) => { Object.assign(s.uniforms, { tCara, tColor, tNariz, cPiel: { value: piel } });
+// dn: cuánto más arriba tiene la base de la nariz (ella)
+export const caraFina = (s, tCara, tColor, tNariz, piel, dn = 0) => { const y = v => (v + dn).toFixed(4); Object.assign(s.uniforms, { tCara, tColor, tNariz, cPiel: { value: piel } });
   s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vCx,vCy;').replace('#include <defaultnormal_vertex>', '#include <defaultnormal_vertex>\nvCx=normalMatrix*(skinMatrix*vec4(1.,0.,0.,0.)).xyz;vCy=normalMatrix*(skinMatrix*vec4(0.,1.,0.,0.)).xyz;');
   const f = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vCx,vCy;uniform sampler2D tCara,tColor,tNariz;vec4 kNar=vec4(0.);uniform vec3 cPiel;vec4 kCara=vec4(0.);float kCol=0.;vec2 kBajo=vec2(0.);')
     .replace('#include <map_fragment>', `#include <map_fragment>\n{vec2 cu=vec2((vRep.x-(${X0}))/${X1 - X0},(${Y1}-vRep.y)/${(Y1 - Y0).toFixed(3)});vec4 kk=texture2D(tCara,cu),kc=texture2D(tColor,cu);if(vRep.z>-.03&&cu.y>0.&&cu.y<1.&&cu.x>0.&&cu.x<1.){kCara=kk;vec3 cz0=normalize(cross(vCx,vCy));float nz=dot(normalize(vNormal),cz0);
 // la parte baja de la nariz, con la vista desde abajo: ahí la de frente no llega
-kBajo=vec2(smoothstep(.0312,.0245,abs(vRep.x))*smoothstep(.7660,.7705,vRep.y)*smoothstep(.796,.785,vRep.y)*smoothstep(.068,.076,vRep.z),0.);if(kBajo.x>0.)kNar=texture2D(tNariz,vec2(vRep.x/.064+.5,(.692-dot(vRep.yz,vec2(.76604,.64279)))/.080));
+kBajo=vec2(smoothstep(.0312,.0245,abs(vRep.x))*smoothstep(${y(.7660)},${y(.7705)},vRep.y)*smoothstep(${y(.796)},${y(.785)},vRep.y)*smoothstep(.068,.076,vRep.z),0.);if(kBajo.x>0.)kNar=texture2D(tNariz,vec2(vRep.x/.064+.5,(.692-dot(vRep.yz,vec2(.76604,.64279)))/.080));
 kCol=kc.a*mix(smoothstep(.12,.42,nz),1.,kBajo.x);
-vec3 pin=pow(kc.rgb*2.,vec3(2.2)),pn=pow(texture2D(tColor,vec2(cu.x,(.92-.7795)/.24)).rgb*2.,vec3(2.2))*mix(vec3(.50,.27,.21),vec3(1.),smoothstep(.25,.85,kNar.b));
+vec3 pin=pow(kc.rgb*2.,vec3(2.2)),pn=pow(texture2D(tColor,vec2(cu.x,(.92-${y(.7795)})/.24)).rgb*2.,vec3(2.2))*mix(vec3(.50,.27,.21),vec3(1.),smoothstep(.25,.85,kNar.b));
 diffuseColor.rgb=mix(diffuseColor.rgb,cPiel*mix(pin,pn,kNar.a*kBajo.x),kCol);}}`)
     .replace('vec3 m=texture2D(pMa,vMapUv).rgb;', 'vec3 m=mix(texture2D(pMa,vMapUv).rgb,vec3(1.,0.,0.),kCol);').replace('ce*smoothstep(.56,.28,lz)', 'ce*(1.-kCol)*smoothstep(.56,.28,lz)')
     .replace('#include <lights_lambert_fragment>', 'diffuseColor.rgb=mix(diffuseColor.rgb,pow(tCeja*.86,vec3(2.2)),kCara.b*kCol*.82);\n#include <lights_lambert_fragment>')

@@ -8,7 +8,7 @@ from scipy.ndimage import gaussian_filter as G
 from PIL import Image
 import sys
 a_=np.radians(40);e=np.array([0,-np.sin(a_),np.cos(a_)]);u=np.array([0,np.cos(a_),np.sin(a_)]);X=.032;V0,V1=.612,.692;S=256
-k=sys.argv[1];a=np.load(f'a_{k}.npz');z=np.load(f'{k}.npz');T,TF=z['P'],z['F'];p2,i2=suelda(T);tn=nor(T[p2],i2[TF])[i2];bt=BVHTree.FromPolygons(T.tolist(),TF.tolist());br=BVHTree.FromPolygons(P0.tolist(),F0.tolist());Q=P0+a['R'];pri,inv=suelda(P0);vn=nor(Q[pri],inv[F0])[inv]
+k=sys.argv[1];a=np.load(f'{DIR}a_{k}.npz');z=np.load(f'{DIR}{k}.npz');T,TF=z['P'],z['F'];p2,i2=suelda(T);tn=nor(T[p2],i2[TF])[i2];bt=BVHTree.FromPolygons(T.tolist(),TF.tolist());br=BVHTree.FromPolygons(P0.tolist(),F0.tolist());Q=P0+a['R'];pri,inv=suelda(P0);vn=nor(Q[pri],inv[F0])[inv]
 N=np.zeros((S,S,3));N[...,2]=1;ao=np.ones((S,S));hid=np.zeros((S,S));rng=np.random.default_rng(3);R=rng.normal(size=(56,3));R/=np.linalg.norm(R,axis=1,keepdims=True);bad=0
 for j in range(S):
     v=V1-(j+.5)/S*(V1-V0)
@@ -18,7 +18,7 @@ for j in range(S):
         h=br.ray_cast(Vector(o),Vector(-e))
         # el labio tapa desde abajo la franja que va de él a la nariz: se sigue hasta dar con lo que interesa (de 764,5 mm para arriba)
         for _ in range(6):
-            if h[0] is None or h[0][1]>=.7645:break
+            if h[0] is None or h[0][1]>=.7645+DN:break
             h=br.ray_cast(h[0]+Vector(-e*1e-4),Vector(-e))
         if h[0] is None:continue
         p=np.array(h[0]);t=F0[h[2]];b=bar(p,*P0[t]);q=b@Q[t];n0=b@vn[t];n0/=np.linalg.norm(n0)
@@ -34,4 +34,4 @@ for j in range(S):
         ao[j,i]=1-s/28
 M=np.dstack([N[...,0],N@u,N@e]);M=np.dstack([G(M[...,c],2.2) for c in range(3)]);M/=np.linalg.norm(M,axis=-1,keepdims=True);M[...,2]=np.maximum(M[...,2],0)
 im=np.dstack([M[...,0]*.5+.5,M[...,1]*.5+.5,G(ao,2.2),G(hid,2.5)]);im=(np.clip(im,0,1)*255+.5).astype(np.uint8);im[...,3]=np.maximum(im[...,3],1)
-Image.fromarray(im).save(f'/tmp/caras/sal/{k}_nariz.webp',quality=92,method=6,exact=True);Image.fromarray(np.hstack([im[...,:3],np.repeat(im[...,3:],3,2)])).save(f'bn_{k}.png');print(k,'sin dato',bad,'ao min',ao.min())
+Image.fromarray(im).save(f'{DIR}sal/{k}_nariz.webp',quality=92,method=6,exact=True);Image.fromarray(np.hstack([im[...,:3],np.repeat(im[...,3:],3,2)])).save(f'{DIR}bn_{k}.png');print(k,'sin dato',bad,'ao min',ao.min())
