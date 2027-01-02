@@ -1,4 +1,4 @@
-// Busca los sitios de la rada de cada puerto (puertos.js, RADA). node herramientas/rada.mjs
+// Busca los sitios de la rada de cada puerto (puertos.js, RADA). node herramientas/rada.mjs [T]
 import { PUERTOS, desdeMar, salir, alFondeadero, atraquesPropios, FONDEOS, alMundo, curva, tramos, bocaDe } from '../src/logica/puertos.js'; import { BARCOS } from '../src/logica/barcos.js'; import { lectorCosta } from '../src/logica/costa.js'; import { gunzipSync } from 'zlib'; import { readFileSync } from 'fs';
 const costa = lectorCosta(gunzipSync(readFileSync(new URL('../src/logica/costa.bin.gz', import.meta.url)))), G = Math.PI / 180;
 const radio = r => { let m = 1e9; for (let s = 2; s < r.L - 4; s += 1.5) { if (r.cia && [0, 2, 4].some(k => r.cia(s - 2) !== r.cia(s + k))) continue; const a = r.rumbo(s), b = r.rumbo(s + 2), g = Math.abs(Math.atan2(Math.sin(b - a), Math.cos(b - a))); if (g > 1e-4 && 2 / g < m) m = 2 / g; } return m; };
@@ -7,7 +7,7 @@ const OTROS = { D: [[-125.1, -5, -.5934, 41]], S: [[-56, 54, 0, 34.4], [56, 47.5
 const recta = (a, b) => Array.from({ length: 40 }, (_, i) => [a[0] + (b[0] - a[0]) * i / 39, a[1] + (b[1] - a[1]) * i / 39]);
 const pts = r => { const l = []; for (let s = 0; s < r.L; s += 4) { const q = r.en(s); if (q.z < 185) l.push([q.x, q.z]); } return l; };
 const d = (l, x, z) => l.reduce((m, q) => Math.min(m, Math.hypot(q[0] - x, q[1] - z)), 1e9);
-for (const [p, P] of PUERTOS.entries()) { const co = (x, z) => { const w = alMundo(P, x, z); return costa(w.x, w.z); }, U = BARCOS.urca, vias = [];
+for (const [p, P] of PUERTOS.entries()) { if (process.argv[2] && process.argv[2] !== P.id) continue; const co = (x, z) => { const w = alMundo(P, x, z); return costa(w.x, w.z); }, U = BARCOS.urca, vias = [];
   for (const k of [0, 1]) { if (p === 2 && !k) continue; for (const g of [-20, 20]) vias.push(...pts(desdeMar(U, k, Math.sin(g * G) * 400, 100 + Math.cos(g * G) * 400, P))); vias.push(...pts(salir(U, k, P))); }
   if (P.muelle2) { const B = BARCOS.balandra; if (p < 2) { vias.push(...pts(desdeMar(B, 2, 30, 420, P)), ...pts(salir(B, 2, P))); } const C = BARCOS.cuter_liso; vias.push(...pts(desdeMar(C, 3, 30, 420, P)), ...pts(salir(C, 3, P))); }
   const W = filas(P), C = []; for (let x = -130; x <= 130; x += 6) for (let z = 20; z <= 130; z += 6) { if (Math.abs(x) < 34 || z < 44) continue; const de = x > 0 ? Math.hypot(x - 4, z - 20) : Math.hypot(x + 13, z - 76) + 26 + 56; if (de < 46 || de > 150 || co(x, z) < 34) continue; if (d(vias, x, z) < 24) continue; if (d(FONDEOS, x, z) < 30) continue; const remo = x > 0 ? recta([x, z], [14, 20]) : [...recta([x, z], [-13, 76]), ...recta([13, 76], [14, 20])]; if (W.length && remo.some(q => d(W, ...q) < 7)) continue; let m = null;

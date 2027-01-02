@@ -31,6 +31,11 @@ RUTAS = {
   '2-4': { cuter: [['Sal y barriles vacíos', 'sbsb'], ['Cal para curtir y harina', 'bsbsb'], ['Sal, vino y cuchillos', 'sbcs']] },
   '4-2': { cuter: [['Carne salada', 'bbbb'], ['Cueros y sebo', 'fcffc'], ['Tasajo, velas y cueros', 'bcfb']] },
   '1-5': { cuter: [['Azúcar, tabaco y miel', 'sfbs']], balandra: [['Azúcar, ron y tabaco', 'sbfsbf'], ['Pescado en salazón y lana', 'bfbfsb'], ['Cacao, miel y cueros', 'sbfbsf']] },
+  // El Tejar da teja, ladrillo y loza, y pide lo que gasta el horno y come su gente
+  '5-6': { cuter: [['Víveres y herramienta', 'bscs']], balandra: [['Harina, vino y herramienta', 'sbcsbc'], ['Aceite, cabo y paño', 'bfcfbs'], ['Carne salada, velas y vino', 'bcbbsb']] },
+  '6-5': { cuter: [['Teja y loza', 'cccc']], balandra: [['Teja y ladrillo', 'cccccc'], ['Loza y tinajas', 'cbcbcc'], ['Teja, loza y barro fino', 'ccsccs']] },
+  '2-6': { cuter: [['Cal y sal', 'bbsb'], ['Cal, leña y vino', 'bffb'], ['Cal apagada y cueros', 'sbfsb']] },
+  '6-2': { cuter: [['Loza y teja', 'cccc'], ['Tinajas y ladrillo', 'bcbcc']] },
   '5-1': { cuter: [['Aceite, loza y paño', 'bcfb']], balandra: [['Aceite, loza y papel', 'bcbfcb'], ['Vino, hierro y paño', 'bcfbcf'], ['Correo, herramienta y jabón', 'fccbcf']] } }, CARGAS = { cuter: MERCANCIAS, balandra: MAYORES, urca: DOBLES, bergantin: DOBLES, fragata: RANCHO };
 export const PERTRECHOS = [['Sal, cestos y redes', 'bcf'], ['Sal, boyas y cabos', 'bcc']];
 export const cargasDe = (barco, de, a) => RUTAS[de + '-' + a]?.[barco] || (a === HORNOS ? ABASTO[barco] : de === HORNOS ? CAL[barco] : null) || CARGAS[barco][de] || CARGAS[barco][0];
@@ -58,6 +63,7 @@ export class Tablon {
 // por dónde lleva Mateo el barco de un puerto a otro: por aguas limpias (lo comprueba la prueba del mundo)
 const PASOS = { '0-1': [{ x: -6600, z: -7600 }, { x: -3900, z: -7300 }], '0-2': [{ x: -3500, z: -2000 }, { x: 0, z: 4000 }], '2-0': [{ x: 0, z: 4000 }, { x: -1500, z: -4000 }, { x: -6500, z: -5500 }, { x: -7000, z: -8000 }], '0-3': [{ x: -7000, z: -8800 }, { x: 2200, z: -20900 }], '2-4': [{ x: -1300, z: 4700 }, { x: -8000, z: 9700 }],
   // a San Telmo: su bahía se abre al sur de la isla grande
+  '5-6': [{ x: 15000, z: -1300 }, { x: 17700, z: 1100 }], '2-6': [{ x: 14550, z: 3650 }], '0-6': [{ x: -6600, z: -7600 }, { x: -4200, z: -5700 }, { x: -2550, z: -5350 }, { x: 18000, z: 1100 }], '1-6': [{ x: -4300, z: -6620 }, { x: -4050, z: -5750 }, { x: -2850, z: -5400 }, { x: 18000, z: 1100 }], '3-6': [{ x: 2200, z: -20900 }, { x: 1100, z: -18300 }, { x: 1300, z: -15000 }, { x: 2000, z: -11000 }, { x: 2550, z: -7400 }, { x: 17400, z: 1100 }], '4-6': [{ x: -8000, z: 9700 }, { x: -5400, z: 7550 }, { x: 16350, z: 2450 }],
   '0-5': [{ x: -6600, z: -7600 }, { x: -4200, z: -5700 }, { x: -2400, z: -5350 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '1-5': [{ x: -4300, z: -6620 }, { x: -4050, z: -5750 }, { x: -2400, z: -5350 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '2-5': [{ x: 200, z: 4300 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '3-5': [{ x: 2200, z: -20900 }, { x: 1100, z: -18300 }, { x: 1300, z: -15000 }, { x: 2000, z: -11000 }, { x: 2000, z: -7400 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '4-5': [{ x: -8000, z: 9700 }, { x: -3000, z: 0 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }] };
 // cada sentido va por su lado, a 45 m del centro y por la derecha: los que se cruzan no se encuentran de frente
 const LADO = 45;

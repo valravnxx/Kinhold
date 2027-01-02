@@ -2,7 +2,7 @@
 Escribe terreno_<ID>.bin y puerto_<ID>.json en el formato de siempre; después, arte/pueblo/datos.py cose encima el suelo del pueblo."""
 import sys,json,struct,numpy as np
 from scipy.ndimage import map_coordinates
-ID,SAL=sys.argv[1:3];PT=dict(G=dict(x=-645.3,z=4325.7,rumbo=np.radians(20),sem=41),C=dict(x=3037.,z=-21060.,rumbo=np.radians(-90),sem=43),K=dict(x=-8208.,z=10494.5,rumbo=np.radians(180),sem=47),S=dict(x=8255.,z=-8090.,rumbo=np.radians(76),sem=53))[ID];OX,OZ=PT['x'],PT['z'];cr,sr=np.cos(PT['rumbo']),np.sin(PT['rumbo'])
+ID,SAL=sys.argv[1:3];PT=dict(G=dict(x=-645.3,z=4325.7,rumbo=np.radians(20),sem=41),C=dict(x=3037.,z=-21060.,rumbo=np.radians(-90),sem=43),K=dict(x=-8208.,z=10494.5,rumbo=np.radians(180),sem=47),S=dict(x=8255.,z=-8090.,rumbo=np.radians(76),sem=53),T=dict(x=18559.,z=822.,rumbo=np.radians(-15),sem=59),V=dict(x=8340.,z=2867.,rumbo=0.,sem=61),B=dict(x=18590.,z=-8066.,rumbo=0.,sem=67))[ID];OX,OZ=PT['x'],PT['z'];cr,sr=np.cos(PT['rumbo']),np.sin(PT['rumbo'])
 X0,Z0,L,F=-15200,-34200,67,17
 def suma(u,n,lado):
     b=u[:n*lado*lado].astype(int)|u[n*lado*lado:2*n*lado*lado].astype(int)<<8;d=((b>>1)^-(b&1)).reshape(n,lado,lado);d[:,:,0]=np.cumsum(d[:,:,0],1);return np.cumsum(d,2)
