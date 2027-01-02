@@ -7,7 +7,7 @@ const lee = k => { try { return localStorage.getItem(k); } catch { return null; 
 // por barco: dónde se pone el paño (XN, Z0), dónde se pisa, de relinga a centro, el centro de la regala de popa, qué cañones estorban y qué barandas se quitan de delante
 const MED = { balandra: { XN: 2.22, Z0: -1.62, pie: 1.6, ancho: 1.05, popa: [.92, 3.835, -11.21], canon: c => c.x > 0 && c.z < 1.5, estorba: (w, m) => m === 4 && w.z < -10.05 && w.z > -11.05 && Math.abs(w.x) < 1.9 && w.y > 3.12 && w.y < 3.6 || (m === 6 || m === 4) && w.x > 1.9 && w.x < 2.85 && w.y > 1.55 && w.y < 2.5 && w.z > -4.2 && w.z < 1 || w.x > -.5 && w.x < 1.05 && w.z > -3.3 && w.z < .2 && w.y > 2.02 },
   cuter: { XN: 1.45, Z0: -2.45, pie: 1.2, ancho: 1.05, popa: [.85, 2.97, -8.36], canon: c => c.x > 0 && Math.abs(c.z + 2.45) < 2.7, estorba: (w, m) => m === 4 && w.z < -6.7 && w.z > -7.95 && Math.abs(w.x) < 1.75 && w.y > 1.72 && w.y < 2.4 || w.x > -1.3 && w.x < 1.15 && w.z > -4 && w.z < -1 && w.y > 1.8 && w.y < 2.9 || w.x > 1.15 && w.x < 2.05 && w.z > -4.7 && w.z < -2.9 && w.y > 1.64 && w.y < 2.25 } };
-export const sePesca = tipo => !!MED[tipo];
+MED.cuter_liso = MED.cuter; export const sePesca = tipo => !!MED[tipo];
 // B: { M, cam, escena, mar, gente, tactil, fina }; G: el barco en que se está; F: su ficha; raiz: la capa de la página; ui.hecho: lo que se manda al acabar
 export function crearPesca(B, G, F, raiz, ui) {
   B = { ...B, foco: new THREE.Vector3(), desenfoque: [.006, .010, .32], nitido: 2.4 }; const D = MED[F.tipo], tactil = B.tactil, $ = s => raiz.querySelector(s), lz = raiz;

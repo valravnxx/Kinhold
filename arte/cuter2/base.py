@@ -7,7 +7,10 @@ CAPA=dict(roble=0,cubierta=1,pintada=2,brea=3,hierro=4,bronce=5,cabo=6,lona=7,la
 ES=dict(roble=.75,cubierta=.75,pintada=1.05,brea=1.5,hierro=.55,bronce=.4,cabo=1.,lona=1.1,lana=.45,ladrillo=.72,liso=.9,cobre=.5,vidrio=1.,luz=1.)
 def lin(h):h=[int(h[i:i+2],16)/255 for i in(1,3,5)];return A([c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4 for c in h])
 K={k:lin(v) for k,v in dict(brasa='#b83e12',roble='#7a5232',roble2='#5d3d25',claro='#a67c50',oscura='#4a3020',cub='#bd9668',cub2='#a48a66',forro='#8a6440',costilla='#775233',casco='#ad6c3a',fondo='#b9ab86',brea='#2a241f',cinta='#1c1d20',ocre='#b4853a',amura='#24333f',dentro='#8c3a2f',regala='#7e5230',palo='#b07c45',hierro='#3a3b40',hierro2='#5a5a5e',bronce='#b0853c',cabo='#bfa370',cabo2='#a58a58',alq='#352a21',lona='#d9ccb0',lona2='#cbbb99',papel='#d9c79a',rojo='#8c3026',azul='#34506a',verde='#3f5a45',crema='#d6cbb2',cuero='#5a3520',loza='#d8d2c2',cera='#e0cfa0',cobre='#96654a',plomo='#7d8085',negro='#17171a',blanco='#d8d4c8',teja='#a4624a').items()}
+# las zonas que puede pintar el dueño de un cúter (src/logica/pintado.js, mismo orden). Van en el alfa del color: 1 - zona/16
+ZONA=dict(costado=1,franja=2,amura=3,dentro=4,portas=5,popa=6,regala=7);ZCOL=dict(casco='costado',ocre='franja',amura='amura',dentro='dentro',rojo='portas',crema='portas',regala='regala')
 class Barco:
+    zona=None   # 'popa' o 'portas' mientras se hacen sus piezas: sus colores son los mismos que los del costado. '=franja': esa, sea cual sea el color
     def __init__(s,sem=1710):s.T=Taller(sem);s.p=[];s.r=np.random.default_rng(sem);s.pila=[(np.zeros(3),np.eye(3))];s.malas=[];s.g='casco'
     def en(s,o=(0,0,0),R=None,ry=0.):
         class C:
@@ -20,6 +23,8 @@ class Barco:
             def __exit__(c,*a):s.g=c.a
         return C()
     def __call__(s,m,mat,col='roble',var=.06,e=1.,soga=0.):
+        zn=0
+        if LISO and s.g in('casco','lejos') and mat in('roble','pintada') and isinstance(col,str):zn=ZONA.get(s.zona[1:] if (s.zona or '')[:1]=='=' else 'popa' if s.zona=='popa' and col=='ocre' else 'portas' if s.zona=='portas' and col in('amura','rojo','regala') else ZCOL.get(col),0)
         if LISO and mat=='pintada':mat='roble';col=dict(ocre='claro',amura='casco',dentro='forro',rojo='costilla',crema='claro').get(col,col)   # sin pintar: la madera tal cual
         O,R=s.pila[-1];V=m.V@R.T+O;F=m.F;U=m.U*1.;a,b,c=V[F[:,0]],V[F[:,1]],V[F[:,2]]
         if np.einsum('ij,ij->i',a-V.mean(0),np.cross(b-a,c-a)).sum()<0:F=F[:,::-1];U=U[:,::-1]
@@ -28,7 +33,7 @@ class Barco:
         k=((K[col] if col[0]!='#' else lin(col)) if isinstance(col,str) else A(col,float))*(1+s.r.uniform(-var,var))*(1+s.r.uniform(-var,var,3)*.3)
         if soga:U=np.stack([U[...,0]/(2*PI*soga),U[...,1]/(7*soga)],-1)
         else:U=U/A([ES[mat],ES[mat]*(2. if mat in('roble','cubierta','pintada','brea') else 1.)])/e+(s.r.uniform(0,1,2) if mat!='ladrillo' else 0)
-        s.p.append((s.g,mat,V,F,U,np.clip(k,0,1),s.r.uniform(.05,.95)));return m
+        s.p.append((s.g,mat,V,F,U,np.r_[np.clip(k,0,1),1-zn/16],s.r.uniform(.05,.95)));return m
 def soga(P,pts,r=.012,col='cabo',n=None,m=7,suave_=True):
     """cabo de tres cordones por unos puntos"""
     pts=A(pts,float);L=np.linalg.norm(np.diff(pts,axis=0),axis=1).sum();q=curva(pts,n or max(4,min(90,int(L/max(.06,r*5))+2))) if suave_ and len(pts)>2 else (pts if len(pts)>2 else np.linspace(pts[0],pts[1],n or 2));P(tubo(q,r,m,arr=(.31,.77,.55)),'cabo',col,.05,soga=r)
@@ -61,7 +66,7 @@ def saca_barco(P,f,ORI={},dm=1.6,suelto=(),n=36,ao=True):
         if ao:kk=np.c_[np.round(v*500),np.round(n_*5)].astype(np.int64);_,i2,j2=np.unique(kk,axis=0,return_index=True,return_inverse=True);o=np.clip(sombra(v[i2],nz(n_[i2]),ar,dm,n if g not in suelto else 20),.05,1)[j2.reshape(-1)]
         else:o=np.ones(len(v))
         t=j.reshape(-1,3);t=t[(t[:,0]!=t[:,1])&(t[:,1]!=t[:,2])&(t[:,0]!=t[:,2])];or_=A(ORI.get(g,(0,0,0)),float)
-        at=dict(POSITION=mete((v-or_).astype('f4'),'VEC3',5126,34962),NORMAL=mete(np.c_[np.round(n_*127),np.zeros(len(n_))].astype('i1'),'VEC3',5120,34962,True,4),COLOR_0=mete(np.c_[np.round(c*65535),np.full(len(c),65535)].astype('u2'),'VEC4',5123,34962,True),TEXCOORD_0=mete(u.astype('f4'),'VEC2',5126,34962),TEXCOORD_1=mete(np.c_[m,o].astype('f4'),'VEC2',5126,34962))
+        at=dict(POSITION=mete((v-or_).astype('f4'),'VEC3',5126,34962),NORMAL=mete(np.c_[np.round(n_*127),np.zeros(len(n_))].astype('i1'),'VEC3',5120,34962,True,4),COLOR_0=mete(np.round(c*65535).astype('u2'),'VEC4',5123,34962,True),TEXCOORD_0=mete(u.astype('f4'),'VEC2',5126,34962),TEXCOORD_1=mete(np.c_[m,o].astype('f4'),'VEC2',5126,34962))
         me.append(dict(name=g,primitives=[dict(attributes=at,indices=mete(t.reshape(-1).astype('u4'),'SCALAR',5125,34963),material=0)]));no.append(dict(name=g,mesh=len(me)-1,translation=[float(x) for x in or_]));print('  ',g,len(t),'triángulos; rincón %.2f'%o.mean(),flush=True)
     J=json.dumps(dict(asset=dict(version='2.0',generator='kinhold2 barco'),scene=0,scenes=[dict(nodes=list(range(len(no))))],nodes=no,meshes=me,materials=[dict(name='obra')],accessors=acc,bufferViews=bv,buffers=[dict(byteLength=len(B))])).encode();J+=b' '*(-len(J)%4)
     while len(B)%4:B.append(0)

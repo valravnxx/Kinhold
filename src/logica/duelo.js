@@ -37,7 +37,7 @@ export class Tablado {
   veda(x, z) { return this.est !== 'libre' && this.est !== 'espera' && this.S.liza(x, z); }
   // batiéndose o yendo a ello: lo lleva el duelo
   ocupa(j) { return this.sitio(j) >= 0 && this.est !== 'espera'; }
-  puede(j) { return j.marco === this.marco && j.nivel === 'cubierta' && j.carga === null && !j.fa && !j.ap && j.tiro == null && this.S.cerca(j.x, j.z) && !(this.m.dados?.sitio(j) >= 0); }
+  puede(j) { return j.marco === this.marco && j.nivel === 'cubierta' && j.carga === null && !j.fa && !j.ap && j.tiro == null && this.S.cerca(j.x, j.z) && !(this.m.dados?.sitio(j) >= 0) && !this.m.pulsos?.en(j) && !this.m.cartas?.en(j); }
   pide(j, m) {
     const k = this.sitio(j), v = m.v, no = t => this.m.aviso(j, t);
     if (v === 'm') { if (k < 0 || this.est !== 'juego' || !num(m.n)) return; const n = Math.floor(m.n), c = this.co[k]; if (num(m.d)) this.tarda[k] = Math.max(0, Math.min(.4, m.d)); if (n > this.n + 90 || c.length > 40) return; this.mar[k] = Math.min(this.mar[k], n - this.n); const b = m.b | 0; c.push({ n, m: { lado: eje(m.l), frente: eje(m.f), a: !!(b & 1), g: !!(b & 2), e: !!(b & 4) } }); return; }

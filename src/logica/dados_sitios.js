@@ -1,0 +1,8 @@
+// Kinhold 2 — dónde hay mesas de dados (lógica pura). Una mesa nueva es una línea aquí; si su taberna todavía no está en ningún puerto, no hace nada, y se pone sola cuando entra.
+// a, b, g: sitio y giro dentro de la casa. malla: por dónde buscan camino los de la taberna [x, z, casillas a lo ancho, casillas a lo largo]. riv: quiénes juegan, [nombre, cuerpo, mujer, tono, sitio y hacia dónde miran].
+// choca: la mesa y sus taburetes estorban desde aquí; los de Puerto Aldaba ya van en los datos del pueblo.
+export const MESAS_DADOS = [
+  { id: 'aldaba', casa: 'taberna', a: -1.55, b: -4.75, g: .12, malla: [-5.4, -8.4, 50, 53], riv: [['El estibador', 5, 0, 3, [-3.1, -3.35, -1.6]], ['La cocinera', 6, 1, 4, [.8, -1.75, 2.9]], ['La gaviera', 4, 1, 2, [-4.35, -3.4, 1.55]], ['El contramaestre', 0, 0, 5, [-4.5, -6.75, .9]]] },
+  { id: 'telmo', casa: 's_taberna', a: 3.7, b: -4.15, g: 0, choca: true, malla: [-4.2, -6.9, 72, 43], riv: [['El cordelero', 5, 0, 2, [2.2, -1.1, 2.68]], ['La lavandera', 6, 1, 3, [-3.1, -3, -1.05]], ['La alfarera', 4, 1, 5, [1.7, -5.2, 1.1]], ['El farolero', 0, 0, 4, [.35, -1.3, -2.78]]] }];
+// [x, z, medio ancho, medio fondo, giro, abajo, arriba]
+export const dadosEnPueblo = casas => MESAS_DADOS.filter(m => m.choca).flatMap(m => { const c = casas.find(c => c.c === m.casa); if (!c) return []; const C = Math.cos(m.g), S = Math.sin(m.g), pon = (x, z, u, w, h) => { const a = m.a + x * C + z * S, b = m.b - x * S + z * C; return [c.x + a * c.co + b * c.si, c.z - a * c.si + b * c.co, u, w, c.ry + m.g, c.y + .02, c.y + h]; }; return [pon(0, 0, .71, .45, .78), pon(0, .72, .17, .17, .47), pon(0, -.72, .17, .17, .47)]; });
