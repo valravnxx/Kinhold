@@ -1,7 +1,7 @@
 // Kinhold 2 — calafatear: meter estopa en la junta de dos tablas, apretarla a golpe de mazo, darle brea y echar agua a ver si pierde.
 // Se elige la herramienta cuando se quiera, en el orden que se quiera. No hay puntos que seguir ni nota: la junta aguanta o no aguanta.
 // Coordenadas del casco: x babor, y arriba, z proa. Todo cuelga de `grupo`, que las lleva a su sitio en el puerto.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { toca as suena, sigue } from '../sonido/motor.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), mez = (a, b, k) => a + (b - a) * k, sua = x => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); }, PI = Math.PI;
 const inter = (v, X, Y) => { if (v <= X[0]) return Y[0]; for (let i = 1; i < X.length; i++) if (v <= X[i]) return mez(Y[i - 1], Y[i], (v - X[i - 1]) / (X[i] - X[i - 1])); return Y.at(-1); };
 // ---- la forma del casco del cúter (arte/cuter2/forma.py)
@@ -130,7 +130,7 @@ const O = { golpe() {}, moja() {}, suena() {} };
   }
   const FALTA = { estopa: i => cuanto(i) < .55, mazo: i => W.A[i] > 1 && W.d[i] < .8, brea: i => W.A[i] > 1 && W.d[i] >= .7 && pierde(i) > 0 }, porHacer = u => { const f = FALTA[u]; let k = lim(Math.round(E.kv), 2, W.N - 3); if (f(k)) { for (let q = k, h = 0; q >= 2 && h < 14; q--) if (f(q)) { k = q; h = 0; } else h++; return k; } for (k = 2; k < W.N - 2; k++) if (f(k)) return k; return -1; };
   function golpea(e) {
-    const c = Math.round(E.kv); W.golpes++; E.pega = 1; let cola = 0, bien = 0, m = 0; if (libre(c)) levantaBrea(c, 3);
+    const c = Math.round(E.kv); suena('mazo', null, { v: .65 + .55 * e, tono: 1.06 - .12 * e, siempre: 1 }); W.golpes++; E.pega = 1; let cola = 0, bien = 0, m = 0; if (libre(c)) levantaBrea(c, 3);
     for (let i = Math.max(0, c - 11); i <= Math.min(W.N - 1, c + 11); i++) { if (W.A[i] <= 1) continue; const g = Math.exp(-(((i - c) / 5) ** 2)), q = cuanto(i), f = e * g * lim(1.24 - W.w[i] * .022, .76, 1.12); if (Math.abs(i - c) <= 3 && (q < .5 ? f > .42 : q < .72 && f > .9)) { W.A[i] = 0; W.d[i] = .5; W.b0[i] = 20; cola++; continue; } const to = e > .72 && q > 1.15 ? 1.25 : 1; W.d[i] = Math.min(to, W.d[i] + f * 1.12 * Math.max(0, to - W.d[i]) / Math.max(.75, q)); W.b0[i] = Math.min(FONDO, W.b0[i] + f * 14 * (1 - (W.b0[i] - 20) / 16) / Math.max(.8, q)); if (Math.abs(i - c) <= 2) { m++; if (W.d[i] >= .8) bien++; } }
     ensucia(c - 13, c + 13); if (cola || !m) { W.colados += cola; O.golpe(cola ? 'colado' : 'vacio', e); let q = c + 3; while (q < W.N - 3 && !FALTA.mazo(q)) q++; if (q >= W.N - 3) q = porHacer('mazo'); if (q >= 0) E.k = E.salta = lim(q + 3, 2, W.N - 3); else O.golpe('ya', e); return; } const firme = bien >= m * .8; E.vib = firme ? 1 : .35; O.golpe(firme ? 'firme' : 'blando', e);
     if (firme) { const s = E.dir || 1, sg = Math.min(W.N - 3, Math.max(2, c + s * 8)), ph = sg >= W.N - 5 || !FALTA.mazo(sg) ? porHacer('mazo') : -1, q = ph >= 0 ? lim(ph + 2, 2, W.N - 3) : sg; if (q !== c) E.k = E.salta = q; if (porHacer('mazo') < 0) O.golpe('ya', e); }
@@ -156,6 +156,7 @@ const O = { golpe() {}, moja() {}, suena() {} };
     arriba() { if (E.baja && E.util === 'mazo' && E.carga > 0) E.suelta = Math.min(1, .28 + E.carga * 1.5); E.baja = false; }, agua(si) { W.agua = si ? Math.max(W.agua, .02) : 0; },
     porque: i => W.A[i] <= 1 || cuanto(i) < .5 ? 'estopa' : W.d[i] < .7 ? 'mazo' : 'brea', firmes() { let n = 0; for (let i = 0; i < W.N; i++) if (pierde(i) > .05) n++; return n; },
     paso(dt, t) {
+      if (E.baja && E.util === 'estopa' && dt) { E.son = (E.son || 0) + dt; if (E.son > .27) { E.son = 0; suena('estopa', null, { v: .9 }); } } if (E.baja && E.util === 'brea' && !E.mojando) sigue('brea', 'brea', 1, null, { vivo: 1 });
       if (!W.hecha && (E.baja || W.tiempo)) W.tiempo += dt; E.vib *= Math.exp(-dt * 9); E.pega *= Math.exp(-dt * 20);
       if (E.util === 'estopa') { if (E.baja) mete(dt); else E.kv = E.k; } else if (E.util === 'brea') { if (E.mojando > 0) { E.mojando -= dt; if (E.mojando < .35) E.moja = 1; if (E.mojando <= 0) E.mojando = 0; } else if (E.baja) { unta(dt); if (E.moja <= 0) O.moja_(); } else E.kv = E.k; }
       else { if (E.salta != null) { E.kv += (E.salta - E.kv) * (1 - Math.exp(-dt * 24)); if (Math.abs(E.salta - E.kv) < .05) { E.kv = E.k = E.salta; E.salta = null; } } if (E.baja && E.carga) { E.carga = Math.min(.6, E.carga + dt); E.sube += (Math.min(1, .28 + E.carga * 1.5) - E.sube) * (1 - Math.exp(-dt * 26)); } if (E.suelta) { E.sube -= dt * 13; if (E.sube <= 0) { E.sube = 0; const e = E.suelta; E.suelta = 0; E.carga = 0; if (E.salta != null) { E.kv = E.salta; E.salta = null; } golpea(e); } } else if (!E.baja) E.sube += (.18 - E.sube) * (1 - Math.exp(-dt * 10)); }

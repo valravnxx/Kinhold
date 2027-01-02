@@ -1,0 +1,1089 @@
+{
+ "proyecto": "kinhold2",
+ "negativo": "music, melody, singing, speech, talking, human voice, shrill, piercing, screeching, squealing, whistling, ringing, hiss, beeping, electronic, 8-bit, engine, traffic, distorted, clipping, low quality",
+ "sonidos": [
+  {
+   "nombre": "mar_calma",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Mar en calma",
+   "seccion": "Ambiente",
+   "prompt": "Small waves of a calm sea gently splashing and trickling against a wooden boat, clear soft water sounds, light foam, steady and relaxing. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "mar_brisa",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Mar con brisa",
+   "seccion": "Ambiente",
+   "prompt": "Sea waves rolling past a sailing boat on a breezy day: clear water swishing, splashing and soft foam fizzing away, steady rhythm. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "mar_temporal",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Mar con temporal",
+   "seccion": "Ambiente",
+   "prompt": "Heavy rough sea at a distance: big deep waves rolling and breaking, low rumbling water, powerful but not harsh. The sound is continuous and steady, with no start or end. Natural outdoor field recording, calm and spacious. No music, no voices, no engines."
+  },
+  {
+   "nombre": "orilla",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Olas en la playa",
+   "seccion": "Ambiente",
+   "prompt": "Gentle waves washing up on a sandy beach, clear soft swash of water and foam drawing back over the sand, relaxing, close. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "muelle_agua",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Agua bajo el muelle",
+   "seccion": "Ambiente",
+   "prompt": "Clear water lapping and gurgling around wooden pier posts, light splashes and drips, close and detailed. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "viento_suave",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Viento suave",
+   "seccion": "Ambiente",
+   "prompt": "A light breeze rustling softly through dry grass and leaves, gentle airy whoosh, continuous. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "viento_fuerte",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Viento fuerte",
+   "seccion": "Ambiente",
+   "prompt": "Strong wind blowing through ropes and sails of a ship, full airy gusts rising and falling, whooshing air, continuous. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "lluvia",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Lluvia",
+   "seccion": "Ambiente",
+   "prompt": "Steady rain pattering on wooden planks, many clear drops, full and even, close. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "trueno",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Trueno lejano",
+   "seccion": "Ambiente",
+   "prompt": "A distant thunder rolling slowly over the sea, very deep and long, soft. Two separate thunders with a long silence between them. Natural outdoor field recording, calm and spacious. No music, no voices, no engines."
+  },
+  {
+   "nombre": "campo_dia",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Campo de día",
+   "seccion": "Ambiente",
+   "prompt": "Birds singing in a sunny tropical garden, several different small birds chirping melodiously at medium distance, leaves rustling, clear. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "campo_noche",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Campo de noche",
+   "seccion": "Ambiente",
+   "prompt": "Tropical frogs croaking gently at night by a pond with a few slow crickets, rounded mellow croaks, clear and rhythmic. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "gaviotas",
+   "segundos": 25.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Gaviotas a lo lejos",
+   "seccion": "Ambiente",
+   "prompt": "Seagulls calling over a harbour, a few clear mellow calls one after another with pauses between them. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "palmeras",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Hojas de palmera",
+   "seccion": "Ambiente",
+   "prompt": "Big palm leaves swaying and rustling in the wind, clear dry swishing of fronds, close. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "bodega",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Dentro del barco",
+   "seccion": "Ambiente",
+   "prompt": "Old wooden ship creaking as it rocks, clear slow creaks of timber beams and water sloshing outside the hull, heard from inside the cabin. Natural outdoor field recording, calm and spacious. No music, no voices, no engines.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "taberna",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Murmullo de la taberna",
+   "seccion": "Ambiente",
+   "prompt": "A busy old tavern: crowd of men chatting and murmuring, wooden mugs clinking on tables, chairs moving, lively but relaxed. The sound is continuous and steady, with no start or end. Clear indoor recording. No music.",
+   "negativo": "music, singing, clear words, shouting, laughter close to the microphone, shrill, piercing, distorted, clipping, low quality, modern, television, low rumble, bass rumble, hum"
+  },
+  {
+   "nombre": "plaza",
+   "segundos": 30.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Vida del pueblo",
+   "seccion": "Ambiente",
+   "prompt": "An old town market square: people chatting in the background, footsteps on stone, baskets and wooden crates set down, lively but relaxed. The sound is continuous and steady, with no start or end. Clear outdoor recording. No music, no engines.",
+   "negativo": "music, singing, clear words, shouting, laughter close to the microphone, shrill, piercing, distorted, clipping, low quality, modern, television, low rumble, bass rumble, hum"
+  },
+  {
+   "nombre": "fuego",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Hogar y fogón",
+   "seccion": "Ambiente",
+   "prompt": "Campfire crackling: clear wood crackles and pops with flickering flames, close and cosy. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "paso_madera_pie",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Descalzo en cubierta",
+   "seccion": "Pasos",
+   "prompt": "Barefoot person walking on a wooden floor, clear separate footsteps, skin slapping gently on wood planks, one step after another. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "paso_madera",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Calzado en cubierta",
+   "seccion": "Pasos",
+   "prompt": "Slow walking footsteps, one step after another, clearly separated: leather shoes on wooden ship planks, hollow rounded wooden knocks. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "paso_piedra_pie",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Descalzo en piedra",
+   "seccion": "Pasos",
+   "prompt": "Barefoot person walking on stone tiles, clear separate footsteps, skin slapping gently on stone, one step after another. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "paso_piedra",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Calzado en piedra",
+   "seccion": "Pasos",
+   "prompt": "Slow walking footsteps, one step after another, clearly separated: leather soles on old stone paving, soft taps with a little scuff. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "paso_tierra",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "En tierra",
+   "seccion": "Pasos",
+   "prompt": "Slow walking footsteps, one step after another, clearly separated: footsteps on dry dirt path, gritty soft crunch. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "paso_arena",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "En arena",
+   "seccion": "Pasos",
+   "prompt": "Footsteps walking on dry sand, clear crunchy grains at every step, loud and close, one step after another. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "paso_hierba",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "En hierba",
+   "seccion": "Pasos",
+   "prompt": "Slow walking footsteps, one step after another, clearly separated: footsteps through short grass, gentle swish and soft step. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "escala",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Subir la jarcia",
+   "seccion": "Pasos",
+   "prompt": "Rope ladder creaking under a climbing person, clear rope squeaks and hands grabbing the rope, loud and close. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "cae_pies",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Caer de pie",
+   "seccion": "Pasos",
+   "prompt": "A person landing on both feet on wooden planks after a small jump: one rounded wooden thud. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "resbalon",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Resbalón",
+   "seccion": "Pasos",
+   "prompt": "A person slipping and falling on a wet wooden floor: a short slide and a soft body thud. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "chapuzon",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Caer al agua",
+   "seccion": "Pasos",
+   "prompt": "A person jumping into deep calm water: one full rounded splash with soft bubbles. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "nado",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Nadar",
+   "seccion": "Pasos",
+   "prompt": "Person swimming in a pool with slow strokes, clear water splashes and trickles, loud and close. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "estela",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Estela del barco",
+   "seccion": "El barco",
+   "prompt": "Water flowing along the hull of a wooden sailing ship under way: smooth soft rushing water, low and even. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "proa_ola",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "La proa en la ola",
+   "seccion": "El barco",
+   "prompt": "The bow of a wooden ship dipping into a wave: one deep soft thump of water and a rounded wash of foam. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "crujido_casco",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Crujido del casco",
+   "seccion": "El barco",
+   "prompt": "Old wooden beam creaking and groaning as it bends, a slow stretched wood creak, clear and detailed. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "crujido_cabo",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Crujido de los cabos",
+   "seccion": "El barco",
+   "prompt": "Thick rope creaking and stretching under heavy load, a slow fibrous squeak, clear and loud. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "vela_flamea",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Vela que flamea",
+   "seccion": "El barco",
+   "prompt": "Large canvas flag flapping in strong wind, clear cloth flutter and snaps, loud and close. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "vela_hincha",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Vela que toma viento",
+   "seccion": "El barco",
+   "prompt": "A large canvas sheet snapping open in the wind, a clear full cloth whoosh and flap, loud and close. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "vela_sube",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Izar la vela",
+   "seccion": "El barco",
+   "prompt": "Heavy canvas sail being hauled up a mast one pull at a time: soft cloth rustle and wooden rings sliding. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "vela_baja",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Arriar la vela",
+   "seccion": "El barco",
+   "prompt": "A heavy canvas sail coming down and folding onto a wooden deck: long soft rustle and a dull landing. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "timon",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Caña del timón",
+   "seccion": "El barco",
+   "prompt": "A heavy wooden tiller moving slowly: one soft wooden creak. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "arrima",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "El barco toca el muelle",
+   "seccion": "El barco",
+   "prompt": "A wooden ship gently touching a pier with rope fenders: one low dull wooden bump and a soft squeeze of rope. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "campana",
+   "segundos": 18.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Campana",
+   "seccion": "El barco",
+   "prompt": "An old bronze harbour bell rung once, mellow and low, soft attack, long gentle fade. Three separate rings with a long silence between them. Warm, round and distant tone. No music, no voices."
+  },
+  {
+   "nombre": "tira_cabo",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Tirar del cabo",
+   "seccion": "Faenas",
+   "prompt": "Hands hauling a thick hemp rope with one strong pull: soft fibre rub and a low wooden pulley turn. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "cabo_corre",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Cabo que corre",
+   "seccion": "Faenas",
+   "prompt": "Rope sliding fast through hands and over wood, clear fibrous rubbing sound, loud and close. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "vuelta_cabo",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Dar una vuelta al cabo",
+   "seccion": "Faenas",
+   "prompt": "Close, loud, detailed recording of a thick hemp rope sliding once around a wooden pin, clear rough fibre rub.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "cabo_firme",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cabo firme",
+   "seccion": "Faenas",
+   "prompt": "Close, clear recording of a thick hemp rope being pulled tight around a wooden post: crisp fibre creak, then it stops firm.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "cabo_aire",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Voltear el cabo",
+   "seccion": "Faenas",
+   "prompt": "A thrown coil of rope swishing through the air, clear light whoosh, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "cabo_agua",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cabo al agua",
+   "seccion": "Faenas",
+   "prompt": "A coil of wet rope falling into calm water: one soft flat splash. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "cabo_muelle",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cabo en el muelle",
+   "seccion": "Faenas",
+   "prompt": "A coil of thick rope landing on wooden planks: one soft dull slap. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "molinete",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Molinete del ancla",
+   "seccion": "Faenas",
+   "prompt": "An old wooden ship windlass turned by hand: one low wooden knock of the pawl and a creak of thick cable. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "ancla_agua",
+   "segundos": 18.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "El ancla cae",
+   "seccion": "Faenas",
+   "prompt": "A heavy iron anchor dropped into the sea: one deep full splash and a low gulp of water. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "bomba",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Bomba de achique",
+   "seccion": "Faenas",
+   "prompt": "An old wooden hand pump on a ship worked slowly: one low wooden stroke with a suck and gush of water. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "chorro",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Chorro de agua",
+   "seccion": "Faenas",
+   "prompt": "A burst of water spilling over a wooden deck: one rounded splash running away. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "braza",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cabo en el motón",
+   "seccion": "Faenas",
+   "prompt": "Close recording of thick rope running through a wooden ship pulley, clear wooden creaks and rope rub, natural warm tone.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "fregar",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Fregar",
+   "seccion": "Faenas",
+   "prompt": "Close, loud, detailed recording of a stiff bristle brush scrubbing a wet wooden deck back and forth, clear rhythmic scrubbing.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "escurre",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Escurrir el trapo",
+   "seccion": "Faenas",
+   "prompt": "A wet cloth wrung out over a wooden bucket: soft water dripping and pouring. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "remo",
+   "segundos": 18.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Remar",
+   "seccion": "Faenas",
+   "prompt": "One oar stroke of a small wooden rowing boat: soft dip in calm water, a gentle pull and a low wooden knock of the oar. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "bote_agua",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "El bote toca el agua",
+   "seccion": "Faenas",
+   "prompt": "A small wooden rowing boat landing on water, clear splash and light water slaps against planks, close.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "coge_bulto",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Coger un bulto",
+   "seccion": "Carga",
+   "prompt": "Hands grabbing and lifting a heavy wooden crate: a short soft wood scrape and a grip. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "barril_pon",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Dejar un barril",
+   "seccion": "Carga",
+   "prompt": "A full wooden barrel set down on planks: one low rounded wooden thump. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "caja_pon",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Dejar una caja",
+   "seccion": "Carga",
+   "prompt": "A heavy wooden crate set down on planks: one solid wooden thud. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "saco_pon",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Dejar un saco",
+   "seccion": "Carga",
+   "prompt": "A heavy grain sack dropped on wooden planks: one soft grainy thump. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "fardo_pon",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Dejar un fardo",
+   "seccion": "Carga",
+   "prompt": "A bale of cloth dropped on wooden planks: one soft padded thump. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "barril_rueda",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Barril que rueda",
+   "seccion": "Carga",
+   "prompt": "A wooden barrel rolling over wooden planks, clear hollow wooden knocks and rattle, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "carga_golpe",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Golpe de la carga",
+   "seccion": "Carga",
+   "prompt": "A heavy wooden load bumping hard into a ship hull: one deep dull wooden crash, short. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "carreta",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Carreta",
+   "seccion": "Carga",
+   "prompt": "An old wooden ox cart moving on cobblestones, clear squeaking wooden axle and wheels clattering on stone, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "buey",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Buey",
+   "seccion": "Carga",
+   "prompt": "An ox mooing once, clear natural farm animal call, close and loud.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "pezunas",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Pasos del buey",
+   "seccion": "Carga",
+   "prompt": "Cow hooves walking slowly on stone paving, clear separate clip-clop steps, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "aparejo",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Aparejo de carga",
+   "seccion": "Carga",
+   "prompt": "Wooden block and tackle hoisting a load: clear pulley squeaks and wooden clicks, rope straining, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "puerta_abre",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Abrir puerta",
+   "seccion": "Pueblo y menús",
+   "prompt": "An old wooden door opening, clear iron latch click and hinge creak, close and detailed.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "puerta_cierra",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cerrar puerta",
+   "seccion": "Pueblo y menús",
+   "prompt": "An old wooden door closing gently: one low wooden thud and a soft latch. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "monedas",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cobrar",
+   "seccion": "Pueblo y menús",
+   "prompt": "A few heavy old coins dropped into a leather pouch, clear warm clinks, close.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "paga",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Paga grande",
+   "seccion": "Pueblo y menús",
+   "prompt": "A handful of heavy old silver coins poured from a hand onto a wooden table, clear warm clinks, close.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "papel",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Abrir hoja",
+   "seccion": "Pueblo y menús",
+   "prompt": "Close, clear recording of a sheet of thick paper being picked up and unfolded, crisp natural paper rustle.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "mapa",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Abrir la carta",
+   "seccion": "Pueblo y menús",
+   "prompt": "Close, loud, detailed recording of a large paper map being unrolled on a wooden table, clear paper rustle.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "pluma",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Firmar",
+   "seccion": "Pueblo y menús",
+   "prompt": "Close, loud, detailed recording of a quill pen writing quickly on paper, clear scratching strokes.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "tela",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Ropa",
+   "seccion": "Pueblo y menús",
+   "prompt": "Close, clear recording of linen cloth being shaken and folded, crisp natural fabric rustle.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "toque",
+   "segundos": 10.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Botón",
+   "seccion": "Pueblo y menús",
+   "prompt": "A fingertip tapping once on a small piece of soft wood: one tiny soft wooden tap. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "aviso",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Aviso",
+   "seccion": "Pueblo y menús",
+   "prompt": "Two gentle knocks of knuckles on a wooden door. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "jarra",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Jarra en la mesa",
+   "seccion": "Pueblo y menús",
+   "prompt": "A wooden mug set down on a tavern table: one low soft knock. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "gallinas",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Gallinas",
+   "seccion": "Pueblo y menús",
+   "prompt": "Several hens clucking in a farmyard, clear natural clucks, close and loud.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "yunque",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Herrero a lo lejos",
+   "seccion": "Pueblo y menús",
+   "prompt": "A blacksmith hammer striking an anvil several times outdoors, clear ringing hits, close and natural.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "dados_vaso",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Agitar el vaso",
+   "seccion": "El viejo duende",
+   "prompt": "Bone dice shaken inside a leather cup, clear warm rattling knocks, close.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "dados_caen",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Caen los dados",
+   "seccion": "El viejo duende",
+   "prompt": "Bone dice thrown on a wooden table, clear warm wooden knocks as they tumble and stop, close.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "vaso_golpe",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Vaso en la mesa",
+   "seccion": "El viejo duende",
+   "prompt": "A leather dice cup turned down on a wooden table: one soft thump. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "dado_rompe",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Se rompe un dado",
+   "seccion": "El viejo duende",
+   "prompt": "A small bone die crushed on a wooden table: one short dry crack, low and soft. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "sable_saca",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Sacar el sable",
+   "seccion": "Sable",
+   "prompt": "A steel sword drawn from a leather scabbard, clear smooth metallic slide, natural tone, close and loud.",
+   "negativo": "low rumble, bass rumble, wind noise on microphone, hum, drone, music, singing, speech, human voice, shrill, piercing, whistling, engine, traffic, electronic, distorted, clipping, low quality"
+  },
+  {
+   "nombre": "sable_aire",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Tajo al aire",
+   "seccion": "Sable",
+   "prompt": "A sabre swung through the air: one soft whoosh. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "sable_para",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Parar el golpe",
+   "seccion": "Sable",
+   "prompt": "Two heavy sabres meeting in a parry: one short solid steel clank, damped. Repeated several times, each one separate, with a short silence between them. Warm, rounded tone, recorded close. No music, no voices."
+  },
+  {
+   "nombre": "sable_toca",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Golpe que llega",
+   "seccion": "Sable",
+   "prompt": "A blunt blow landing on a thick padded wool coat: one soft thump. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "red_agua",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Calar la red",
+   "seccion": "Pesca",
+   "prompt": "A wet fishing net sliding over a wooden rail into calm water: soft heavy rustle and small splashes. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "red_cobra",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Cobrar la red",
+   "seccion": "Pesca",
+   "prompt": "A wet heavy fishing net pulled by hand over a wooden rail: soft dripping water and rope rub. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "potala",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "La potala cae",
+   "seccion": "Pesca",
+   "prompt": "A heavy stone dropped into the sea: one deep round plunk. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "peces",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Peces en cubierta",
+   "seccion": "Pesca",
+   "prompt": "Several fish flapping weakly on a wet wooden deck: soft low wet slaps. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "pez_cesto",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Pez al cesto",
+   "seccion": "Pesca",
+   "prompt": "A wet fish dropped into a wicker basket: one soft wet thud. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "hilo_red",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Hilo de la red",
+   "seccion": "Pesca",
+   "prompt": "A cotton fishing net thread pulled free and snapping softly: one tiny soft fibre pluck. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "navaja",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Limpiar el pescado",
+   "seccion": "Pesca",
+   "prompt": "A knife slicing slowly on a wet wooden board: one short soft cut. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "sal",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Echar sal",
+   "seccion": "Pesca",
+   "prompt": "A handful of coarse salt sprinkled over a wooden board: short soft grainy shower. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "aguja_red",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Remendar",
+   "seccion": "Pesca",
+   "prompt": "Twine pulled through a fishing net with a wooden needle: one short soft fibre slide. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "romana",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Pesar",
+   "seccion": "Pesca",
+   "prompt": "A basket hung on an old iron balance scale: one low soft clink and a slow creak. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "azuela",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Golpe de azuela",
+   "seccion": "Astillero",
+   "prompt": "An adze chopping a thick oak timber: one low woody chop and a chip falling. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "lija",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Lijar",
+   "seccion": "Astillero",
+   "prompt": "Sanding a large oak beam by hand with long slow strokes: soft low wooden rub. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "raja",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Madera que se raja",
+   "seccion": "Astillero",
+   "prompt": "A thick oak plank splitting a little: one low dry wooden crack. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "agua_caliente",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Agua caliente en la tabla",
+   "seccion": "Astillero",
+   "prompt": "Hot water poured slowly over a wooden plank: soft full pouring and a gentle low steam hiss. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "tabla_dobla",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "La tabla se dobla",
+   "seccion": "Astillero",
+   "prompt": "A thick wet oak plank bending slowly under force: one long low wooden creak. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "estopa",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Meter la estopa",
+   "seccion": "Astillero",
+   "prompt": "Hemp fibres pushed into a wooden seam with an iron: one short soft fibrous press. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "mazo",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Mazo de calafate",
+   "seccion": "Astillero",
+   "prompt": "A wooden mallet hitting a caulking iron in a ship hull: one low hollow wooden knock. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "brea",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": true,
+   "para": "Brea caliente",
+   "seccion": "Astillero",
+   "prompt": "Thick hot tar poured and spread slowly with a brush: soft low sticky bubbling. The sound is continuous and steady, with no start or end. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "cubo_agua",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cubo de agua",
+   "seccion": "Astillero",
+   "prompt": "A bucket of water thrown gently against a wooden ship hull: one rounded splash running down. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "canonazo",
+   "segundos": 24.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cañonazo",
+   "seccion": "Cañones",
+   "prompt": "A small naval cannon firing on a wooden ship: one deep round boom with a soft low tail over the sea. Three separate shots with a long silence between them. Deep, full and low, natural open air recording, no harsh crackle. No music, no voices."
+  },
+  {
+   "nombre": "canonazo_lejos",
+   "segundos": 24.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Cañonazo lejano",
+   "seccion": "Cañones",
+   "prompt": "A naval cannon firing far away across the sea: one very deep muffled boom rolling slowly. Three separate shots with a long silence between them. Deep, full and low, natural open air recording, no harsh crackle. No music, no voices."
+  },
+  {
+   "nombre": "bala_casco",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Bala en el casco",
+   "seccion": "Cañones",
+   "prompt": "A cannonball hitting a thick oak ship hull: one deep wooden crash with planks splintering. Three separate impacts with a silence between them. Deep, full and low, natural open air recording, no harsh crackle. No music, no voices."
+  },
+  {
+   "nombre": "bala_agua",
+   "segundos": 20.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Bala en el agua",
+   "seccion": "Cañones",
+   "prompt": "A cannonball plunging into the sea: one big deep splash with water falling back. Three separate splashes with a silence between them. Deep, full and low, natural open air recording, no harsh crackle. No music, no voices."
+  },
+  {
+   "nombre": "ataca",
+   "segundos": 14.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Atacar el cañón",
+   "seccion": "Cañones",
+   "prompt": "A wooden ramrod pushed down a cannon barrel: one low hollow thump and a soft scrape. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "canon_rueda",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Mover el cañón",
+   "seccion": "Cañones",
+   "prompt": "A heavy cannon on small wooden wheels pushed across ship planks: one short low wooden rumble. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "bala_coge",
+   "segundos": 16.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Meter la bala",
+   "seccion": "Cañones",
+   "prompt": "A heavy iron ball rolling down a cannon barrel and stopping: one low hollow roll and dull clunk. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  },
+  {
+   "nombre": "mecha",
+   "segundos": 12.0,
+   "tomas": 2,
+   "bucle": false,
+   "para": "Mecha",
+   "seccion": "Cañones",
+   "prompt": "A slow match touching gunpowder: one short soft low fizz. Repeated several times, each one separate, with a short silence between them. Natural and warm, clearly audible, full body and detail, recorded close in a quiet place. No music, no voices."
+  }
+ ]
+}
