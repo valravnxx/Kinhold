@@ -1,9 +1,10 @@
 import numpy as np,bpy,json
+from quien import ELLA,DIR,OC,DN,TODAS
 from mathutils import Vector
-B='/tmp/caras/base/';FINA=True
+B=DIR+'base/';FINA=True
 def lee(n,d=B):
     if n=='piel' and FINA:
-        z=np.load('/tmp/caras/piel_fina.npz');return z['P'],z['F'],z['U'],z['N']
+        z=np.load(DIR+'piel_fina.npz');return z['P'],z['F'],z['U'],z['N']
     f=lambda k,t,c:np.fromfile(f'{d}{n}.{k}',t).reshape(-1,c)
     P=f('POSITION',np.float32,3).astype(float);return P,f('IDX',np.uint32,3).astype(int),f('TEXCOORD_0',np.float32,2).astype(float),f('NORMAL',np.float32,3).astype(float)
 def meta(): return json.load(open(B+'meta.json'))['meta']

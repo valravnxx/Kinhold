@@ -12,8 +12,8 @@ def bar(p,A,B,C):
     v0,v1,v2=B-A,C-A,p-A;d00,d01,d11,d20,d21=v0@v0,v0@v1,v1@v1,v2@v0,v2@v1;d=d00*d11-d01*d01
     if abs(d)<1e-18:return np.array([1.,0,0])
     v=(d11*d20-d01*d21)/d;w=(d00*d21-d01*d20)/d;return np.array([1-v-w,v,w])
-k=sys.argv[1];a=np.load(f'a_{k}.npz');z=np.load(f'{k}.npz');T,TF=z['P'],z['F'];p2,i2=suelda(T);tn=nor(T[p2],i2[TF])[i2];bt=BVHTree.FromPolygons(T.tolist(),TF.tolist());br=BVHTree.FromPolygons(P0.tolist(),F0.tolist())
-Q,N=normales(a,bt,tn,T,TF);np.savez(f'n_{k}.npz',Q=Q,N=N);fino=curva(T,TF,tn,5);ancho=curva(T,TF,tn,60);VN=nor(P0[suelda(P0)[0]],suelda(P0)[1][F0])[suelda(P0)[1]]
+k=sys.argv[1];a=np.load(f'{DIR}a_{k}.npz');z=np.load(f'{DIR}{k}.npz');T,TF=z['P'],z['F'];p2,i2=suelda(T);tn=nor(T[p2],i2[TF])[i2];bt=BVHTree.FromPolygons(T.tolist(),TF.tolist());br=BVHTree.FromPolygons(P0.tolist(),F0.tolist())
+Q,N=normales(a,bt,tn,T,TF);np.savez(f'{DIR}n_{k}.npz',Q=Q,N=N);fino=curva(T,TF,tn,5);ancho=curva(T,TF,tn,60);VN=nor(P0[suelda(P0)[0]],suelda(P0)[1][F0])[suelda(P0)[1]]
 o={q:np.zeros((H,W)+((3,) if q in 'nv' else (2,) if q=='uv' else ())) for q in ('n','v','uv','z','fino','ancho','zona','ojo','cara','d')};o['z'][:]=-1;pt=np.zeros((H,W,3))
 for j in range(H):
     y=Y1-(j+.5)/H*(Y1-Y0)
@@ -36,4 +36,4 @@ for j in range(H//2):
             h=bt.ray_cast(Vector(p),Vector(v/l),.035)
             if h[0] is not None:s+=1-h[3]/.035*.7
         ao[j,i]=1-s/40
-np.savez_compressed(f'h_{k}.npz',ao=ao,pt=pt,**o);print(k,'ao',ao.min(),'fino',np.percentile(o['fino'],[1,99]),'ancho',np.percentile(o['ancho'],[1,99]))
+np.savez_compressed(f'{DIR}h_{k}.npz',ao=ao,pt=pt,**o);print(k,'ao',ao.min(),'fino',np.percentile(o['fino'],[1,99]),'ancho',np.percentile(o['ancho'],[1,99]))
