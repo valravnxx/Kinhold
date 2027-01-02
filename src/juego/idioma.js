@@ -110,7 +110,7 @@ const T = {
   'Practicar esgrima': 'Practise fencing', 'Baltasar, maestro de armas': 'Baltasar, master-at-arms', 'El tablado está ocupado.': 'The stage is taken.', 'Acércate al tablado.': 'Come closer to the stage.', 'Deja antes lo que llevas.': 'Put down what you\'re carrying first.', 'Ahora mismo no hay nadie esperando rival.': 'Nobody is waiting for a rival right now.', 'El maestro está volviendo a su sitio.': 'The master is walking back to his place.', 'Cómo se pelea': 'How to fight', 'Dejar el duelo': 'Leave the duel',
   // los pulsos
   'Tu equipo': 'Your gear',
-  'Lo que compras en las tiendas de objetos se queda aquí para siempre. Coges una cosa cada vez, y se guarda sola si necesitas las manos.': 'What you buy in general stores stays here for good. You take out one thing at a time, and it is put away by itself when you need your hands.',
+  'Lo que compras en las tiendas de objetos se queda aquí para siempre. Coges una cosa cada vez, y se guarda sola si necesitas las manos.': 'What you buy from a grocer stays here for good. You take out one thing at a time, and it is put away by itself when you need your hands.',
   'Si marcas la casilla, los demás te la verán puesta cuando no la uses. Si no, no se ve.': 'Tick the box and others will see you wearing it when it is not in use. Otherwise it stays out of sight.',
   'La ropa y el sable se cambian en el vestidor de las tiendas.': 'Clothes and your sabre are changed in the dressing rooms of the shops.',
   'Lo que compres es para siempre. Lo tendrás en «Tu equipo», arriba a la derecha: desde ahí lo coges, lo guardas y eliges si se te ve puesto.': 'What you buy is yours for good. You will find it in “Your gear”, top right: take it out, put it away and choose whether it shows.',
