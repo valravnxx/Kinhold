@@ -5,7 +5,7 @@ from foto import abre
 from carga import JS
 from playwright.sync_api import sync_playwright
 mo='movil' in sys.argv;W,H=(390,844) if mo else (1280,800);n='m' if mo else 'p'
-MAS="""window.D=()=>MUN.dados;window.TOCA=t=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent!==null&&b.textContent.includes(t));if(!b)throw Error('no hay '+t);b.click();return 0};
+MAS="""window.D=()=>MUN.dados.L[0];window.TOCA=t=>{const b=[...document.querySelectorAll('button')].find(b=>b.offsetParent!==null&&b.textContent.includes(t));if(!b)throw Error('no hay '+t);b.click();return 0};
 window.SALE=(j,c,d,ya=true)=>{const m=D();m.P.turno=j;if(d)m.P.dados=d;const l=c.map(x=>(x-.5)/6);const az=m.azar;m.azar=()=>l.length?l.shift():Math.random();m.quiere=ya?{suelta:true}:null;m.agita=0;m.lista=MUN.hora;K.mesaD.al({...m.foto});window.AZ=az;return 0};
 window.OTRO=(nom,k)=>{const j=MUN.entra({nombre:nom,clave:nom,envia:()=>{}});j.reales=60;const M=[7.914,-19.212],N=[7.817,-20.649],p=k?N:M;Object.assign(j,{marco:'p0',x:p[0]+.6,z:p[1]+(k?-.35:.35),alto:{m:'p0',x:p[0]+.6,z:p[1]+(k?-.35:.35),y:D().riv[0].alto.y},toca:true});return j.id};0"""
 if __name__=='__main__':
