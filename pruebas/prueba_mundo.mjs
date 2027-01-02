@@ -1,4 +1,4 @@
-import { TIENDAS } from '../src/logica/tienda.js'; import { limpiaAspecto, conArmario } from '../src/logica/aspecto.js';
+import './rada.mjs'; import { TIENDAS } from '../src/logica/tienda.js'; import { limpiaAspecto, conArmario } from '../src/logica/aspecto.js';
 // El mundo entero sin red: dos personas, un cúter, el viaje completo de una isla a otra con el encargo. Todo por mensajes, como los navegadores.
 import assert from 'assert'; import { readFileSync } from 'fs'; import { gunzipSync } from 'zlib'; import { Mundo, TIC } from '../src/logica/mundo.js'; import { lectorCosta } from '../src/logica/costa.js'; import { anda } from '../src/logica/barco.js'; import { andaTierra, PUERTOS } from '../src/logica/puertos.js'; import { CASAS } from '../src/logica/pueblo.js'; import { girar, escotaBuena, tramo } from '../src/logica/viaje.js'; import { rutaEntre, total, nuevoEncargo, mete, saca } from '../src/logica/trabajos.js'; import { bocaDe } from '../src/logica/puertos.js';
 // gente con prestigio de sobra: aquí se prueban las faenas, no quién puede hacerlas (eso, en prueba_prestigio.mjs)

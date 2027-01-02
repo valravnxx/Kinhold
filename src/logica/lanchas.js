@@ -18,7 +18,7 @@ export function lleva(o, dt) { const n = o.n, m = n.m; if (!o.auto || n.fase !==
   if (o.est === 'aire' && ![...n.fa.values()].some(q => q.f === 'arriabote' || q.f === 'izabote')) { for (const i of [0, 1]) o.k[i] = Math.max(0, o.k[i] - dt * .10); if (o.k[0] <= 0 && o.k[1] <= 0) o.cambia('va'); return; }
   if (!['costado', 'muelle', 'suelto'].includes(o.est)) return;
   // un jugador a los remos manda él; si los deja, vuelve el marinero
-  const rema = [0, 1].some(i => o.as[i] && o.as[i] !== o.re?.id); if (!o.re) { if (rema || m.cruzando(o.marco)) return; o.pon(true); if (!o.re) return; o.llevada = true; }
+  const rema = [0, 1].some(i => o.as[i] && o.as[i] !== o.re?.id); if (!rema || o.R.some(r => r.i || r.d) || !o.tRema) o.tRema = h; if (!o.re) { if ((rema && h - o.tRema < 12) || m.cruzando(o.marco)) return; o.pon(true); if (!o.re) return; o.llevada = true; }
   if (o.re.meta) return; if (o.est === 'suelto') { o.re.meta = o.carga && n.encargo?.a === n.puerto ? 'muelle' : 'costado'; o.re.paso = null; return; }
   if (m.cruzando(o.marco)) return; const va = quiere(o); if (va) { o.re.meta = va; o.re.paso = null; } }
 // quién tiene en las manos algo que va a la lancha, a bordo o en tierra
