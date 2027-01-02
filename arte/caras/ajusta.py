@@ -116,7 +116,7 @@ def ajusta(k,det=1):
     R=Q-P;print(' dentro de la nariz',len(dentro),'metidos',met)
     d=np.array([bt.find_nearest(q)[3] for q in Q]);m=(zona>.95)&(ojo>.95);print(' distancia a la cara de Meshy mm: media %.2f, p95 %.2f'%(d[m].mean()*1e3,np.percentile(d[m],95)*1e3),' mueve máx %.1f mm'%(np.linalg.norm(R,axis=1).max()*1e3))
     fa=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]);fb=np.cross(Q[F[:,1]]-Q[F[:,0]],Q[F[:,2]]-Q[F[:,0]]);ca=(fa*fb).sum(1)/np.linalg.norm(fa,axis=1)/np.linalg.norm(fb,axis=1);print(' triángulos dados la vuelta',(ca<0).sum(),'casi',(ca<.3).sum())
-    return P0,F0,U,N0,R[inv],dict(mu=MU,zona=zona[inv],ojo=ojo[inv],lejos=ss(1.02,1.45,dOjo)[inv])
+    return P0,F0,U,N0,R[inv],dict(mu=MU,zona=zona[inv],ojo=ojo[inv],lejos=ss(.66,.92,dOjo)[inv])
 if __name__=='__main__':
     for k in sys.argv[1:] or IC:
         P,F,U,N,R,x=ajusta(k);np.savez(f'/tmp/caras/a_{k}.npz',P=P,F=F,U=U,R=R,**x)

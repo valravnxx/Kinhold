@@ -47,8 +47,8 @@ def ceja(c,sem):
     return f
 FI={'viejo':(1.25,9.5,.95,1.0),'joven':(1.06,7.0,.95,1.15),'ancho':(1.15,7.4,1.0,1.1),'labios':(.90,5.2,.85,1.0),'aguileno':(.92,7.2,.80,.9),'redondo':(1.0,6.0,.85,.95)}   # alto, largo del pelo, grosor, cuántos
 # cuánto bajan las cejas desde la cresta del hueso, de dentro a fuera, y cuánto caen las comisuras: es lo que da el ceño de cada escultura
-CAE={'viejo':(np.array([8.6,6.6,4.2,3.0,3.6]),1.0),'joven':(np.array([8.4,7.4,5.8,4.5,4.6]),0.),'ancho':(np.array([10.4,8.2,5.4,3.8,3.8]),1.2),'labios':(np.array([8.8,6.8,4.6,3.6,4.2]),0.),'aguileno':(np.array([8.4,6.4,4.2,3.2,3.6]),.8),'redondo':(np.array([6.0,4.8,3.8,3.6,4.6]),-.6)}
-CON={'viejo':.28,'joven':.34,'ancho':.28,'labios':.34,'aguileno':.26,'redondo':.26}   # cuánto se marcan los lados
+CAE={'viejo':(np.array([8.6,6.6,4.2,3.0,3.6]),1.0),'joven':(np.array([8.4,7.4,5.8,4.5,4.6]),0.),'ancho':(np.array([10.4,8.2,5.4,3.8,3.8]),1.2),'labios':(np.array([8.8,6.8,4.6,3.6,4.2]),0.),'aguileno':(np.array([8.4,6.4,4.2,3.2,3.6]),.8),'redondo':(np.array([6.0,4.8,3.8,3.6,4.6]),-1.5)}
+CON={'viejo':.28,'joven':.34,'ancho':.28,'labios':.34,'aguileno':.26,'redondo':.10}   # cuánto se marcan los lados
 def boca(h):
     f=G(h['fino'],1.2);h_,w_=f.shape;Y=Y1-(np.arange(h_)+.5)/h_*(Y1-Y0);X=X0+(np.arange(w_)+.5)/w_*(X1-X0);m=(Y<753)&(Y>744);x=np.arange(0,31,3.);v=[Y[m][(f[m][:,abs(X-a).argmin()]+f[m][:,abs(X+a).argmin()]).argmax()] for a in x]
     return np.polyval(np.polyfit(x[1:-1],v[1:-1],2),x)
@@ -122,7 +122,7 @@ def hace(k):
     mul(G(la,2.2)*c['labio_f']*.62,np.array(c['labio']));P*=(1+la*.05*(estr-1)*10)[...,None]*1;mul(la*(yy>ra)*.28,(.86,.78,.78));mul(bola(0,745,10,1.6,0)*.35,(1.10,1.06,1.05))
     d=np.abs(yy-ra);mul(np.exp(-(d/((.55+.35*(1-u))*c.get('raya',1.)))**2)*(ax<m+1.5)*ss(1.06,.9,ax/m)*.72,(.46,.28,.24));mul(bola(28.5,750,2.6,2.2)*.22,(.70,.52,.46));mul(bola(0,739.5,13,2.2,0)*.35,(.80,.66,.60))
     # ojo: cerca del párpado, la pintura de siempre
-    dO=np.sqrt(((ax-34.5)/np.where(ax>34.5,22.5,19.5))**2+((yy-823.5)/9.5)**2);qo=(1-ss(1.0,1.55,dO))*(1-ss(833,836.5,yy));cc=col/med_l;cc=np.where((xx>0)[...,None],cc[:,::-1],cc);gr=cc.mean(-1,keepdims=True);cc=gr*np.array([1.03,.985,.985])*.75+cc*.25
+    dO=np.sqrt(((ax-34.5)/np.where(ax>34.5,22.5,19.5))**2+((yy-823.5)/9.5)**2);qo=(1-ss(.72,1.02,dO))*(1-ss(833,836.5,yy));cc=col/med_l;cc=np.where((xx>0)[...,None],cc[:,::-1],cc);gr=cc.mean(-1,keepdims=True);cc=gr*np.array([1.03,.985,.985])*.75+cc*.25
     P=P*(1-qo[...,None])+np.clip(cc,0,1.35)*qo[...,None]
     ce=ceja(hueso(k,c),7);mul(ce*0+G(ce,3)*.35,(.80,.70,.66))
     if cic.any():bo=np.clip(G(cic,3.2)*1.6-cic,0,1);mul(bo*.7,(.72,.46,.42));mul(G(cic,.8),(1.20,1.02,1.00))
