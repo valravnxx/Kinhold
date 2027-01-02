@@ -28,7 +28,7 @@ export function buscaSitio(p, a, b, ocupadas = []) { const mx = (a.x + b.x) / 2,
 export class Retos {
   constructor(m) { this.m = m; this.l = []; this.no = new Map(); }
   de(j) { return this.l.find(r => r.a === j.id || r.b === j.id); }
-  libre(j) { const m = this.m; return !!j.envia && j.marco[0] === 'p' && j.marco.length === 2 && j.nivel === 'cubierta' && j.carga === null && !j.fa && !j.ap && !j.ob && j.tiro == null && m.hora >= j.pasa && m.hora >= (j.caido || 0) && !(m.dados?.sitio(j) >= 0) && !m.duelos.some(d => d.sitio(j) >= 0); }
+  libre(j) { const m = this.m; return !!j.envia && j.marco[0] === 'p' && j.marco.length === 2 && j.nivel === 'cubierta' && j.carga === null && !j.fa && !j.ap && !j.ob && j.tiro == null && m.hora >= j.pasa && m.hora >= (j.caido || 0) && !(m.dados?.sitio(j) >= 0) && !m.pulsos?.en(j) && !m.cartas?.en(j) && !m.duelos.some(d => d.sitio(j) >= 0); }
   pies(j) { return { x: j.x, z: j.z, y: this.m.altoDe(j) ?? YM + .03 }; }
   // dónde sería, o por qué no: { s: número de duelo, S: el sitio si es en la calle } o { no: lo que se dice }
   donde(a, b) { const m = this.m, p = m.puertoDe(a); /* sin sable propio los dos, no hay reto, tampoco en el tablado ni en la Marina (valravnx, 1 ene, 14:48) */ if (!conSable(a.as)) return { no: 'Para batirte tienes que llevar tu sable al cinto. En la herrería de Puerto Aldaba los venden.' }; if (!conSable(b.as)) return { no: `${b.nombre} no lleva sable.` }; if (p === 0) { const k = SITIOS.findIndex(s => s.cerca(a.x, a.z) && s.cerca(b.x, b.z)); if (k >= 0) return m.duelos[k].est === 'libre' && !m.duelos[k].vuelve ? { s: k } : { no: 'Ahora está ocupado.' }; }
