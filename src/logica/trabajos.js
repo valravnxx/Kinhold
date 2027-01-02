@@ -29,7 +29,9 @@ RUTAS = {
   '0-3': { cuter: [['Harina, vino y cabo', 'sbcs']], balandra: [['Víveres, lona y clavos', 'bsfcbs'], ['Cabo, harina y herramienta', 'csbscf'], ['Cal, sebo y vino', 'bcbsbc']] },
   '3-0': { cuter: [['Brea y estopa', 'bbfb']], balandra: [['Brea y duelas', 'bbfbfb'], ['Tablilla, brea y resina', 'fbcfbb'], ['Brea, carbón y corteza', 'bsbsfb']] },
   '2-4': { cuter: [['Sal y barriles vacíos', 'sbsb'], ['Cal para curtir y harina', 'bsbsb'], ['Sal, vino y cuchillos', 'sbcs']] },
-  '4-2': { cuter: [['Carne salada', 'bbbb'], ['Cueros y sebo', 'fcffc'], ['Tasajo, velas y cueros', 'bcfb']] } }, CARGAS = { cuter: MERCANCIAS, balandra: MAYORES, urca: DOBLES, bergantin: DOBLES, fragata: RANCHO };
+  '4-2': { cuter: [['Carne salada', 'bbbb'], ['Cueros y sebo', 'fcffc'], ['Tasajo, velas y cueros', 'bcfb']] },
+  '1-5': { cuter: [['Azúcar, tabaco y miel', 'sfbs']], balandra: [['Azúcar, ron y tabaco', 'sbfsbf'], ['Pescado en salazón y lana', 'bfbfsb'], ['Cacao, miel y cueros', 'sbfbsf']] },
+  '5-1': { cuter: [['Aceite, loza y paño', 'bcfb']], balandra: [['Aceite, loza y papel', 'bcbfcb'], ['Vino, hierro y paño', 'bcfbcf'], ['Correo, herramienta y jabón', 'fccbcf']] } }, CARGAS = { cuter: MERCANCIAS, balandra: MAYORES, urca: DOBLES, bergantin: DOBLES, fragata: RANCHO };
 export const PERTRECHOS = [['Sal, cestos y redes', 'bcf'], ['Sal, boyas y cabos', 'bcc']];
 export const cargasDe = (barco, de, a) => RUTAS[de + '-' + a]?.[barco] || (a === HORNOS ? ABASTO[barco] : de === HORNOS ? CAL[barco] : null) || CARGAS[barco][de] || CARGAS[barco][0];
 // ---- la carga de un viaje. l: dónde está cada bulto, por orden de llegada (el último es el de arriba); lo que no está en ninguna lista va en brazos o suelto
@@ -39,7 +41,7 @@ export function saca(e, d) { if (!e.l[d].length) return null; const i = e.l[d].p
 export const claseDe = (e, i) => LETRAS.indexOf(e.p[i]), encima = (e, d) => claseDe(e, e.l[d].at(-1));
 // lo que no aparece en ninguna lista (iba en brazos cuando se apagó el servidor) vuelve al montón o a la bodega
 export function cuadra(e, d) { const hay = new Set(Object.values(e.l).flat()), fuera = new Set(e.fuera || []); for (let i = 0; i < e.p.length; i++) if (!hay.has(i) && !fuera.has(i)) mete(e, d, i); }
-const BARCOS = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Collalba', 'El Zarapito', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'San Simón', 'La Paloma', 'El Albatros', 'Santa Elvira', 'La Marea', 'San Elmo', 'El Cernícalo', 'La Bonanza', 'Santa Clara', 'El Alción', 'La Concha', 'El Pelícano', 'Santa Rosa', 'San Blas', 'La Estrella', 'El Rabihorcado'];
+const BARCOS = ['La Gaviota', 'El Cormorán', 'Santa Lucía', 'La Golondrina', 'El Alcatraz', 'San Telmo', 'La Collalba', 'El Zarapito', 'Santa Inés', 'La Sirena', 'El Vencejo', 'San Roque', 'La Tramontana', 'El Delfín', 'San Simón', 'La Paloma', 'El Albatros', 'Santa Elvira', 'La Marea', 'San Elmo', 'El Cernícalo', 'La Bonanza', 'Santa Clara', 'El Alción', 'La Concha', 'El Pelícano', 'Santa Rosa', 'San Blas', 'La Estrella', 'El Rabihorcado', 'La Almiranta', 'San Cristóbal', 'El Petrel', 'Santa Catalina', 'La Fortuna', 'El Chorlito'];
 // los trabajos que se cargan desde el almacén
 export const conAlmacen = t => t.tipo === 'carga' || t.tipo === 'balandra' || t.tipo === 'urca' || t.tipo === 'bergantin' || t.tipo === 'fragata' || t.tipo === 'pesca';
 export const total = t => t.base + Object.entries(t.tareas).reduce((s, [k, n]) => s + PAGA[k] * n, 0);
@@ -54,7 +56,9 @@ export class Tablon {
   paso(hora, usados) { const c = []; for (let p = 0; p < this.l.length; p++) { if (this.espera[p] < 0 || hora < this.espera[p]) continue; this.pone(p, usados); this.espera[p] = this.l[p].length < OFERTAS ? hora + REPONE : -1; c.push(p); } return c; }
 }
 // por dónde lleva Mateo el barco de un puerto a otro: por aguas limpias (lo comprueba la prueba del mundo)
-const PASOS = { '0-1': [{ x: -6600, z: -7600 }, { x: -3900, z: -7300 }], '0-2': [{ x: -3500, z: -2000 }, { x: 0, z: 4000 }], '2-0': [{ x: 0, z: 4000 }, { x: -1500, z: -4000 }, { x: -6500, z: -5500 }, { x: -7000, z: -8000 }], '0-3': [{ x: -7000, z: -8800 }, { x: 2200, z: -20900 }], '2-4': [{ x: -1300, z: 4700 }, { x: -8000, z: 9700 }] };
+const PASOS = { '0-1': [{ x: -6600, z: -7600 }, { x: -3900, z: -7300 }], '0-2': [{ x: -3500, z: -2000 }, { x: 0, z: 4000 }], '2-0': [{ x: 0, z: 4000 }, { x: -1500, z: -4000 }, { x: -6500, z: -5500 }, { x: -7000, z: -8000 }], '0-3': [{ x: -7000, z: -8800 }, { x: 2200, z: -20900 }], '2-4': [{ x: -1300, z: 4700 }, { x: -8000, z: 9700 }],
+  // a San Telmo: su bahía se abre al sur de la isla grande
+  '0-5': [{ x: -6600, z: -7600 }, { x: -4200, z: -5700 }, { x: -2400, z: -5350 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '1-5': [{ x: -4300, z: -6620 }, { x: -4050, z: -5750 }, { x: -2400, z: -5350 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '2-5': [{ x: 200, z: 4300 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '3-5': [{ x: 2200, z: -20900 }, { x: 1100, z: -18300 }, { x: 1300, z: -15000 }, { x: 2000, z: -11000 }, { x: 2000, z: -7400 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }], '4-5': [{ x: -8000, z: 9700 }, { x: -3000, z: 0 }, { x: 6000, z: -6700 }, { x: 8650, z: -7500 }] };
 // cada sentido va por su lado, a 45 m del centro y por la derecha: los que se cruzan no se encuentran de frente
 const LADO = 45;
 // cómo se dice a dónde se va
