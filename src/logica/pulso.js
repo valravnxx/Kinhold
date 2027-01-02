@@ -2,14 +2,15 @@
 // en la cubierta de cada barco, también en la mar. Las reglas, en pulso_reglas.js; los sitios, en pulso_sitios.js.
 // Cada navegador manda el instante en que le dio a la rueda; aquí se mira en qué cayó la aguja en ese instante, y se dice a todos lo que ha pasado.
 import { Pulso, Forzudo, P, vueltas } from './pulso_reglas.js'; import { TONEL, EN_TABERNA, EN_BARCO } from './pulso_sitios.js'; import { PUERTOS, YM } from './puertos.js'; import { conCuerpo } from './aspecto.js'; import { Andante } from './ayuda.js';
-export { TONEL }; export const APUESTAS = [0, 5, 10, 25], CUENTA = 3.2, LLEGA = 1.3, TOPE = 100, ESPERA = 600, LETRAS = ['A', 'D', 'G', 'C', 'K', 'S'];
+export { TONEL }; export const APUESTAS = [0, 5, 10, 25], CUENTA = 3.2, LLEGA = 1.3, TOPE = 100, ESPERA = 600, LETRAS = ['A', 'D', 'G', 'C', 'K', 'S', 'T'];
 const TIC = .05, num = Number.isFinite, SUELO = .02, girar = a => Math.atan2(Math.sin(a), Math.cos(a));
 // los de la taberna, uno por puerto, cada uno con su fuerza. Con ellos se juega por la honra: con dinero, quien tiene buen pulso se haría rico en una tarde
 export const FORZUDOS = [
   { nombre: 'El calafate', nivel: 'flojo', as: conCuerpo([5, 3, 0, 1, 0, 2, 2, 1, 0, 0, 0], 0, 3, 3, 2, []) }, { nombre: 'La aguadora', nivel: 'medio', as: conCuerpo([7, 1, 1, 4, 5, 4, 1, 1, 0, 0, 0], 1, 2, 0, 3, []) },
   { nombre: 'El herrero', nivel: 'bruto', as: conCuerpo([3, 5, 0, 2, 3, 1, 2, 0, 0, 0, 0], 0, 3, 5, 4, []) }, { nombre: 'La carpintera', nivel: 'recio', as: conCuerpo([4, 4, 2, 1, 1, 1, 3, 1, 0, 0, 0], 1, 4, 0, 5, []) },
   { nombre: 'El vaquero', nivel: 'duro', as: conCuerpo([8, 6, 0, 5, 0, 1, 2, 1, 0, 0, 0], 0, 2, 4, 3, []) },
-  { nombre: 'La estibadora', nivel: 'recio', as: conCuerpo([2, 2, 1, 3, 2, 4, 4, 1, 0, 0, 0], 1, 3, 0, 1, []) }];
+  { nombre: 'La estibadora', nivel: 'recio', as: conCuerpo([2, 2, 1, 3, 2, 4, 4, 1, 0, 0, 0], 1, 3, 0, 1, []) },
+  { nombre: 'El alfarero', nivel: 'recio', as: conCuerpo([5, 2, 0, 3, 3, 4, 1, 0, 2, 0, 0], 0, 3, 5, 2, []) }];
 export const DICE = { empieza: ['Pon el codo bien asentado y no me mires a mí, mira la mano.', 'Venga, a ver si aprietas tanto como hablas.', 'Te aviso de que este brazo lleva toda la mañana trabajando.'], gano: ['Te ha faltado un poco de paciencia. Vuelve cuando quieras.', 'No ha estado mal. Ahora descansa ese brazo.'], pierdo: ['Me has doblado bien doblado. Esto no lo cuentes por ahí.', 'Vaya mano tienes. A la próxima ronda invito yo.'] };
 // el sitio de un tonel: en medidas del puerto o del barco. y: la altura del suelo; lado(i): dónde se pone cada uno
 function pon(o, g, x, z, y) { return Object.freeze({ ...o, x, z, y, g, lado: [0, 1].map(i => { const a = g + i * Math.PI; return { x: x + Math.sin(a) * TONEL.sep, z: z + Math.cos(a) * TONEL.sep, giro: girar(a + Math.PI) }; }) }); }

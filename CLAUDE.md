@@ -108,3 +108,11 @@ valravnx, 2 ene 2027: «todo en lanchas, que queda más chulo», menos la carga 
 - **Echar el ancla** es la tarea `cabo`, y **levar**, la tarea `amarra`.
 - Los barcos de los jugadores siguen como estaban.
 - Pruebas: `prueba_lanchas.mjs`. Las demás suben a bordo sin esperar la lancha con `pruebas/rada.mjs`. Capturas: `pruebas/lanchas.py`.
+
+## El Tejar (puerto `T`, índice 6) y cómo se mete un puerto pequeño
+Desde la v67. De `03_Arte/Pueblo de El Tejar`, `El Tejar para el juego.zip`. Dos balandras desde San Telmo y un cúter desde Los Hornos (`TEJAR` y `CALYTEJA` en `flota.js`). Las cargas son propuesta de Claude.
+Los pasos, para el siguiente:
+1. **Dónde cae:** x = KM·1000 + PIE - 15200; z = KM·1000 + PIE - 39200 (de su `plan.py`). Va en `arte/puerto/suelo.py`, que saca el terreno.
+2. `arte/pueblo/datos.py`, `empaqueta.sh`, `vecinos.mjs`, `huellas.py`, `vanos.py` (con los generadores del pueblo en `/tmp/gen`) y `arte/sonido/suelos.py`.
+3. **En el código:** `pueblo.js`, `puertos.js` (`PUERTOS`, `SITIOS`, `MUELLE2` si tiene, `RADA` con `node herramientas/rada.mjs T`), `pulso_sitios.js`, `pulso.js`, `tienda.js`, `trabajos.js` (`RUTAS` y `PASOS`), `comercio.js`, `flota.js`, los estibadores de `lanchas.js`, `construir.mjs` y el inglés.
+4. **Pruebas:** pueblo, idioma, tienda, comercio, propio (mide las rutas), flota y servidor. Capturas: `pruebas/pueblo_ck.py T [movil] [toma]`.

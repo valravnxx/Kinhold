@@ -45,7 +45,7 @@ export const DeTripulante = {
   *levaAncla() { const n = this.n, q = yield* this.faena('leva', null, n.F.MOLINETE, 0); if (!q) return; q.da = true; while (this.sigue(q)) { q.da = true; q.tiro = Math.min(1.2, q.tiro + TIC * 1.5); yield; } },
   *fondea() { const n = this.n; yield* this.a(n.F.MOLINETE, 'cubierta', 2); yield* this.para(1.6); if (n.fase === 'arrima' && !n.fa.has('molinete')) n.anclado(); } };
 // ---- los estibadores de cada puerto: del montón a la lancha y de la lancha al montón
-const NOMBRES = [['Ciriaco', 'Melchora', 'Baltasar', 'Eusebia'], ['Froilán', 'Ventura', 'Saturnina'], ['Telmo', 'Gervasia'], ['Abundio', 'Críspula'], ['Ireneo', 'Casimira'], ['Hermógenes', 'Leocadia', 'Policarpo']];
+const NOMBRES = [['Ciriaco', 'Melchora', 'Baltasar', 'Eusebia'], ['Froilán', 'Ventura', 'Saturnina'], ['Telmo', 'Gervasia'], ['Abundio', 'Críspula'], ['Ireneo', 'Casimira'], ['Hermógenes', 'Leocadia', 'Policarpo'], ['Gumersindo', 'Dorotea']];
 const mujer = n => /a$/.test(n) && n !== 'Ventura', ASPECTO = (n, i) => conCuerpo([(i * 5 + 2) % 9, (i * 3 + 1) % 7, mujer(n) ? 1 + i % 3 : 0, 3 + i % 3, i % 6, mujer(n) ? 3 + i % 2 : 1 + i % 3, i % 4, i % 2, (i * 2) % 4, 0, 0], mujer(n) ? 1 : 0, 1 + i % 4, mujer(n) ? 0 : 1 + i % 7, (i * 7 + 1) % 10, [0, 0, 0, 0, i % 2, (i * 3) % 5, 3 + i % 2, i % 5]);
 export class Estibador extends Andante {
   constructor(m, p, i, nombre, sem) { super(); Object.assign(this, { m, p, i, id: 'ay' + p + '_' + i, nombre, as: ASPECTO(nombre, sem), envia: () => {}, gorro: 0, carga: null, pz: null, n: null, cual: null, hace: null, marco: 'p' + p, nivel: 'cubierta', anim: 'quieto', alto: null, toca: true, t: 0 }); const s = this.rincon; this.x = s[0]; this.z = s[1]; this.giro = this.i % 2 ? 1.5 : -1.2; }
