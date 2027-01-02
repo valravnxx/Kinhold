@@ -37,6 +37,19 @@ export function ata(T, geo, F, pelo, m) {
   const o = []; for (let t = 0; t < I.length; t += 3) { if (t >= t0 && sinNudo) break; if (t < t0 && tapa[I[t]] && tapa[I[t + 1]] && tapa[I[t + 2]]) continue; o.push(I[t], I[t + 1], I[t + 2]); }
   return copia(T, geo, P, null, new T.BufferAttribute(new I.constructor(o), 1)); }
 
+// El parche está cortado para la cabeza de siempre. Con una cara propia (cara.js), la cinta y el cuero se apartan hasta quedar por fuera de la frente y del pómulo de esa cara.
+// gafas: los aros no se tocan, solo se abren las patillas
+export function despega(T, geo, piel, gafas = false) {
+  const A = lee(geo.attributes.position), n = A.length / 3, S = lee(piel.attributes.position), G = .04, M = new Map(), ll = (x, y, z) => ((Math.round(x) + 99) * 256 + Math.round(y) + 99) * 256 + Math.round(z) + 99, polar = (P, i) => { const x = P[i * 3] - CX, y = P[i * 3 + 1] - CY, z = P[i * 3 + 2] - CZ, r = Math.hypot(x, y, z) || 1e-6; return [x / r, y / r, z / r, r]; };
+  for (let i = 0; i < S.length / 3; i++) { if (S[i * 3 + 1] < .74 || S[i * 3 + 2] < -.07) continue; const u = polar(S, i), k = ll(u[0] / G, u[1] / G, u[2] / G); (M.get(k) || M.set(k, []).get(k)).push(u); }
+  const U = [], pide = new Float32Array(n); let d = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const u = U[i] = polar(A, i), z = gafas ? Math.min((A[i * 3 + 2] + .05) / .02, (Math.abs(A[i * 3]) - .050) / .012) : (A[i * 3 + 2] + .03) / .03; if (z <= 0) continue; let R = 0; const a = Math.round(u[0] / G), b = Math.round(u[1] / G), c = Math.round(u[2] / G); for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let w = -1; w < 2; w++) for (const q of M.get(ll(a + x, b + y, c + w)) || []) if (q[3] > R && (q[0] - u[0]) ** 2 + (q[1] - u[1]) ** 2 + (q[2] - u[2]) ** 2 < .0014) R = q[3]; d[i] = pide[i] = R ? Math.max(0, R + .0018 - u[3]) * Math.min(1, z) : 0; }
+  // lo que pide un punto lo hacen también sus vecinos, para que la tira no se quiebre
+  const cerca = U.map((u, i) => { const l = []; for (let j = 0; j < n; j++) if ((A[i * 3] - A[j * 3]) ** 2 + (A[i * 3 + 1] - A[j * 3 + 1]) ** 2 + (A[i * 3 + 2] - A[j * 3 + 2]) ** 2 < .0001) l.push(j); return l; });
+  d = d.map((_, i) => Math.max(...cerca[i].map(j => pide[j]))); const tope = d; for (let k = 0; k < 2; k++) { const o = d; d = o.map((_, i) => cerca[i].reduce((t, j) => t + o[j], 0) / cerca[i].length); } d = d.map((x, i) => Math.max(x, pide[i], tope[i] * .8));
+  const P = A.slice(); for (let i = 0; i < n; i++) for (let k = 0; k < 3; k++) P[i * 3 + k] += (gafas ? k ? 0 : Math.sign(U[i][0]) : U[i][k]) * d[i];
+  return copia(T, geo, P, null, geo.index); }
+
 // La barba bajo el embozo: lo que queda entre el borde de arriba y el de abajo del pañuelo no se dibuja; la larga y las trenzas asoman por debajo.
 // hasta = índices del pañuelo sin el lazo de la nuca
 export function embozada(T, barba, panuelo, hasta) {
