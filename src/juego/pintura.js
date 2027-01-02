@@ -219,7 +219,7 @@ void main(){vec3 n=normalize(d);float e=n.y,az=atan(n.x,-n.z);vec3 c=cieloLiso(n
  vec3 sA=mix(cPanza,cNube,smoothstep(.12,.92,a.y)),sB=mix(cPanza,cNube,smoothstep(.15,.85,b.y));float br=(.80+.40*texture(uTex,vec3(az*2.5465-e,e*4.6,10.)).a);sA=mix(sA,cBajo,.34);sB*=mix(1.,br,.7*uTrazo);sB+=cSol*.05*pow(b.y,3.);
  c=mix(c,sA,a.x*.9);c=mix(c,sB,b.x*.97);
  float ds=dot(n,uSol);c+=cSol*smoothstep(.99955,.99985,ds)*3.*(1.-b.x)*(1.-uGris);
- if(uNoche>.4){vec2 g=vec2(az*70.0282,e*70.),i=floor(g);i.x=mod(i.x,440.);c+=step(.972,h21(i))*smoothstep(.13,.04,length(fract(g)-.5))*.9*smoothstep(.03,.25,e)*(1.-b.x)*(1.-a.x);}
+ if(uNoche>.4){vec2 g=vec2(az*70.0282,e*70.),i=floor(g);i.x=mod(i.x,440.);c+=smoothstep(.4,1.,uNoche)*step(.972,h21(i))*smoothstep(.13,.04,length(fract(g)-.5))*.9*smoothstep(.03,.25,e)*(1.-b.x)*(1.-a.x);}
  c=mix(c,cAire*mix(.8,1.,smoothstep(.0,.5,e)),uLluvia*mix(.92,.45,smoothstep(.0,.55,e)));if(e<0.)c=mix(mix(cBajo,cAire,.7),vec3(.004,.022,.036)*mix(1.,.25,uNoche),1.-smoothstep(-.30,-.12,e));gl_FragColor=vec4(c,1.);}` });
   const o = new THREE.Mesh(new THREE.SphereGeometry(100, 48, 32), m); o.frustumCulled = false; o.renderOrder = 5; return o;
 }
@@ -229,6 +229,7 @@ export const HORAS = {
   dia: { sol: [.56, .60, -.50], f: 3.0, c: ['#ffebc8', '#8fb4e0', '#a6957a', '#1f64ae', '#a9d0e2', '#fff4df', '#9db4d2', '#a6c6d6', '#063a4a', '#0b6c78', '#3fae9e'], a: 1.02 },
   tarde: { sol: [.80, .28, -.52], f: 3.1, c: ['#ffb266', '#8f8fc4', '#a07258', '#3f5f9e', '#f3b98a', '#ffd9a8', '#a3819f', '#dfae92', '#0c2c42', '#256873', '#7fb39a'], a: .85 },
   noche: { sol: [.45, .55, -.6], f: .62, c: ['#a9c8ff', '#41618f', '#263549', '#0a1a38', '#34557a', '#7e95b4', '#1d2f4c', '#26405e', '#021420', '#0a3244', '#1f5f6c'], a: .62, noche: 1 } };
+const MH = { c: HORAS.dia.c.map(() => new THREE.Color()), f: 1, a: 1, noche: 0 };
 const GRIS = { c: ['#cfd3cd', '#8c9aa6', '#6e6d68', '#56707f', '#9fb0b4', '#b9c2c2', '#59697a', '#93a3a8', '#062a33', '#1c5458', '#5f988c'], f: 1.25, a: .74 };
 // ---- la maqueta: solo se ve nítido lo que está a la distancia de tu personaje; lo de delante y lo del fondo se desenfocan, como en la
 // foto de una miniatura. uF: distancia nítida, desenfoque del fondo y de lo de delante (en alturas de pantalla) y ancho de la franja nítida
@@ -258,7 +259,9 @@ void main(){vec3 c=texture2D(A,u).rgb;vec2 gd=u-uIm.xy;float gr=length(gd*vec2(p
   const C = ['cSol', 'cCielo', 'cRebote', 'cAlto', 'cBajo', 'cNube', 'cPanza', 'cAire', 'cHondo', 'cMedio', 'cClaro'], a = new THREE.Color(), b = new THREE.Color(); let H = HORAS.dia;
   U.D.value = rb[1].texture; return { U, rt, tri: 0, aire: null, caldeo: null, conAire: true, grado: false, menudo() { mC.defines.N = 14; mC.needsUpdate = true; }, muestras(n) { rt.samples = n; rt.dispose(); },
     poner(h) { H = HORAS[h]; PU.uSol.value.set(...H.sol).normalize(); PU.uNoche.value = H.noche || 0; this.nublar(PU.uGris.value); this.aire?.poner(h); },
-    nublar(k) { PU.uGris.value = k; const n = H.noche ? .3 : 1; C.forEach((q, i) => { a.set(H.c[i]); b.set(GRIS.c[i]); const v = PU[q].value.copy(a).lerp(b, k * n * .92); const f = i === 0 ? H.f + (GRIS.f * (H.noche ? .3 : 1) - H.f) * k : i === 1 ? H.a + (GRIS.a - H.a) * k * n : i === 2 ? (H.a + (GRIS.a - H.a) * k * n) * .62 : 1; v.multiplyScalar(f); }); },
+    // de una luz a otra (luzDe, en dia.js): el día que avanza igual para todos
+    mezcla(l) { const A = HORAS[l.de], B = HORAS[l.a], k = l.k, m = (x, y) => x + (y - x) * k; MH.f = m(A.f, B.f) * l.baja; MH.a = m(A.a, B.a); MH.noche = m(A.noche || 0, B.noche || 0); MH.c.forEach((q, i) => { q.set(A.c[i]); b.set(B.c[i]); q.lerp(b, k); }); H = MH; PU.uSol.value.set(...l.sol).normalize(); PU.uNoche.value = MH.noche; this.nublar(PU.uGris.value); this.aire?.mezcla(l); },
+    nublar(k) { PU.uGris.value = k; const n = 1 - .7 * (H.noche || 0); C.forEach((q, i) => { a.set(H.c[i]); b.set(GRIS.c[i]); const v = PU[q].value.copy(a).lerp(b, k * n * .92); const f = i === 0 ? H.f + (GRIS.f * n - H.f) * k : i === 1 ? H.a + (GRIS.a - H.a) * k * n : i === 2 ? (H.a + (GRIS.a - H.a) * k * n) * .62 : 1; v.multiplyScalar(f); }); },
     tam(w, h, p) { rt.setSize(Math.round(w * p), Math.round(h * p)); for (const b of rb) b.setSize(Math.ceil(w * p / 2), Math.ceil(h * p / 2)); if (this.conAire) this.aire?.tam(rt.width, rt.height); U.px.value.set(1 / rt.width, 1 / rt.height); U.esc.value = Math.max(1, p * Math.min(1.3, Math.max(.7, Math.min(w, h) / 800))); },
     dibuja(t) { PU.uT.value = t % 3600; cam.updateMatrixWorld(); PU.uCam.value.setFromMatrixPosition(cam.matrixWorld); U.nf.value.set(cam.near, cam.far); r.setRenderTarget(rt); r.setClearColor(0, 1); r.clear(); this.caldeo?.mira(); r.render(escena, cam); this.tri = r.info.render.triangles; this.lla = r.info.render.calls; U.A.value = rt.texture; U.uBr.value = U.uG2.value.w = 0; if (this.aire && !this.conAire && this.grado) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } if (this.aire && this.conAire && this.aire.listo()) { this.aire.dibuja(); U.A.value = this.aire.salida; U.Br.value = this.aire.brillo; U.uBr.value = this.aire.b; if (this.aire.color > 0) { const g = this.aire.g; U.uG1.value.set(g[0], g[1], g[2], g[3]); U.uG2.value.set(g[4], g[5], g[6], g[7]); } } if (U.uM.value > .01) { q.material = mB; r.setRenderTarget(rb[0]); r.render(s2, c2); q.material = mC; r.setRenderTarget(rb[1]); r.render(s2, c2); q.material = m; } r.setRenderTarget(null); r.render(s2, c2); } };
 }

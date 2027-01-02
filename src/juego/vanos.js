@@ -3,6 +3,7 @@
 import * as THREE from 'three'; import { PU } from './pintura.js'; import { AJ } from './aire.js'; import { cubiertaY } from '../logica/barco.js'; import { YM } from '../logica/puertos.js';
 // por hora: color de lo que entra, cuánto, y cuánto sale a la calle
 const HV = { alba: ['#ffd6aa', .85, .8], dia: ['#fff0d2', 1.35, 0], tarde: ['#ffc694', .95, .5], noche: ['#8fb2ea', .34, 1.05] }, CALIDO = new THREE.Color('#ff9a45');
+const mh = [new THREE.Color(), 0, 0], cB = new THREE.Color(), mezH = l => { const A = HV[l.de], B = HV[l.a]; mh[0].set(A[0]).lerp(cB.set(B[0]), l.k); mh[1] = A[1] + (B[1] - A[1]) * l.k; mh[2] = A[2] + (B[2] - A[2]) * l.k; return mh; };
 // escotillas del cúter: x0, x1, z0, z1 y si llevan enjaretado o cristal
 const ESC = [[-.52, .52, -2.15, -.15, 0], [-.45, .45, 3.2, 4.5, 2], [-.42, .42, -5.1, -4.2, 2]];
 export function crearVanos({ datos }) {
@@ -12,8 +13,8 @@ export function crearVanos({ datos }) {
   const entra = (m, nx, nz) => { a.set(-nx, 0, -nz).transformDirection(m); const s = U.uSol.value, k = -(a.x * s.x + a.z * s.z), q = Math.min(1, Math.max(0, k * 2)); d.copy(a).multiplyScalar(1 - .45 * q); d.x -= s.x * q * .9; d.z -= s.z * q * .9; d.y = -(.46 + .30 * q * Math.max(.3, s.y)); if (d.x * a.x + d.z * a.z < .35) d.addScaledVector(a, .35); d.normalize(); return .72 + .55 * q; };
   return { caja: null, calido: 0,
     // tu: en medidas del puerto, o null. baj: bajo cubierta. gente: los que hay cerca, en medidas del pueblo
-    paso({ hora, tu, baj, barco, puerto, pueblo, gente, giro, escotillas }) {
-      const H = HV[hora] || HV.dia, on = AJ.vanos, gr = 1 - .45 * U.uGris.value, E = tu && pueblo.dentro; let n = 0; this.caja = null; this.calido = 0; U.uInt.value = 0; U.cVano.value.set(H[0]);
+    paso({ hora, luz, tu, baj, barco, puerto, pueblo, gente, giro, escotillas }) {
+      const H = luz && luz.de !== luz.a ? mezH(luz) : HV[hora] || HV.dia, on = AJ.vanos, gr = 1 - .45 * U.uGris.value, E = tu && pueblo.dentro; let n = 0; this.caja = null; this.calido = 0; U.uInt.value = 0; U.cVano.value.set(H[0]);
       if (baj) { const m = barco.matrixWorld, s = U.uSol.value; const T_ = barco.tu, L = escotillas || ESC; let zA = 1e6, zB = -1e6; for (const [x0, x1, z0, z1, t, y] of L) { if (y !== undefined && (y < T_.y + .6 || y > T_.y + 3.4)) continue; if (n > 5) break; zA = Math.min(zA, z0); zB = Math.max(zB, z1); d.set(-s.x * .55, -1, -s.z * .55).normalize(); const z = (z0 + z1) / 2; pon(n++, m, [0, y ?? cubiertaY(0, z) - .05, z], [1, 0, 0], (x1 - x0) / 2, [0, 0, 1], (z1 - z0) / 2, d, on * H[1] * gr * (t ? 1.5 : 1.9) * (escotillas ? 1.6 : 1), t); } U.uInt.value = escotillas ? -.55 : on; this.caja = [I.copy(m).invert(), escotillas ? [-2.9, Math.min(zA, T_.z) - 6, 2.9, Math.max(zB, T_.z) + 6] : [-1.95, -5.6, 1.95, 5.2]]; }
       else if (E && E.sala) { const s = E.sala, r = s.r, m = E.o.matrixWorld, L = [], J = E.loc(tu.x, tu.z), k = E.den, Cx = Math.sin(giro - E.c.ry), Cz = Math.cos(giro - E.c.ry), den = (x, z) => x > r[0] - .7 && x < r[2] + .7 && z > r[1] - .7 && z < r[3] + .7;
         const mete = (x, y, z, ry, w, h, f, t) => { const nx = Math.sin(ry), nz = Math.cos(ry); L.push([Math.hypot(x - J[0], z - J[1]), x, y, z, nx, nz, w, h, f, t]); };
