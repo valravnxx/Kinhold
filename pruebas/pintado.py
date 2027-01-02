@@ -26,9 +26,9 @@ with sync_playwright() as p:
     pinta(LIB['negra'])
     for i,z in enumerate(Z):
         if not solo or z=='dentro':li(i);pasa(30);foto('2_'+z)
-    e("()=>{document.querySelector('#pintado .pregunta').click();return 0}");pasa(1);foto('3_ayuda');e("()=>{document.querySelector('#pintado .pregunta').click();document.querySelector('#pintado .pag').click();return 0}");pasa(4);foto('4_pagado');e("()=>{document.querySelector('#pintado .q').click();return 0}");pasa(3);boton('tablón|board');pasa(3);boton('Pintarlo|Paint it');pasa(30);foto('4_otro_dia');print(e("JSON.stringify([J_().reales,V_().pinta])"))
+    e("()=>{document.querySelector('#pintado .pregunta').click();return 0}");pasa(1);foto('3_ayuda');e("()=>{document.querySelector('#pintado .pregunta').click();document.querySelector('#pintado .pag').click();return 0}");pasa(4);foto('4_pagado');e("()=>{document.querySelector('#pintado .q').click();return 0}");pasa(12);print(e("[...document.querySelectorAll('button')].filter(b=>b.getClientRects().length).map(b=>b.textContent).join('|')"));boton('tablón|board');pasa(4);boton('Pintarlo|Paint it');pasa(30);foto('4_otro_dia');print(e("JSON.stringify([J_().reales,V_().pinta])"))
     for k in (() if solo else ('azul','verde')):
-        e("()=>{J_().reales=K.co.reales=3000;return 0}");pinta(LIB[k]);li(0);pasa(30);foto('5_'+k);li(5);pasa(30);foto('5_'+k+'_popa')
+        e("()=>{J_().reales=K.co.reales=30000;return 0}");pinta(LIB[k]);li(0);pasa(30);foto('5_'+k);li(5);pasa(30);foto('5_'+k+'_popa')
     e("()=>{document.querySelector('#pintado .des').click();document.querySelector('#pintado .q').click();return 0}");pasa(5);foto('6_fuera')
     if not mo and not en:   # el de otro, en Cala Garza, en sus tres niveles
         e("q=>{MUN.guardados.set('clave-Bea',{nombre:'Bea',reales:9,puerto:1,barcos:[{id:'o2',tipo:'cuter',nombre:'El Loro',puerto:1,pinta:q}]});MUN.entra({nombre:'Bea',clave:'clave-Bea',envia(){}});const T=K.PUERTOS[1].tablon,q2={tipo:'sitio',marco:'p1',x:T.x,z:T.z+1.5,nivel:'cubierta'};q2.y=K.PUERTOS[1].pueblo.alt(q2.x,q2.z)+1.68;K.al({...q2,x:q2.x+.3});K.al(q2);Object.assign(J_(),{marco:'p1',x:q2.x,z:q2.z,nivel:'cubierta',alto:null,pasa:0});return 0}",LIB['azul']);pasa(20);g.wait_for_function('K.pueblos[1].todo',timeout=300000);pasa(4)
