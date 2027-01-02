@@ -25,4 +25,6 @@ with sync_playwright() as p:
     alto="(cP,cO,up,o)=>{const a=MUN.naves.get('f0').b,b=MUN.naves.get('f1').b;const x=(a.x+b.x)/2,z=(a.z+b.z)/2;cP.set(x+22,26,z+34);cO.set(x,2,z);up.set(0,1,0)}"
     camara(alto);foto('1_antes')
     for k in range(2,9):pasa(18 if k<7 else 50);foto(f'{k}_choque')
+    # quien embiste con la caña en la mano: el aviso y, en el papel de la paga, su línea
+    e("()=>{const n=MUN.naves.get('f0'),j=J_();n.timon=j.id;n.cana_={id:j.id,t:MUN.hora};j.tEmb=-99;MUN.culpaDe(n,null);return 0}");pasa(2);print('incidentes',e("JSON.stringify(MUN.naves.get('f0').inc)"))
     camara(None);pasa(1);foto('9_cubierta');print('errores',g.errores[:5]);b.close()
