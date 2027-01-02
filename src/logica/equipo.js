@@ -1,9 +1,17 @@
-// Kinhold 2 — equipar tu barco (lógica pura): qué lleva puesto y cuánta bodega le quita. valravnx, 2 ene 2027, 09:15 y 09:23: «equipos de pesca que ocupen almacenaje», y la bodega es el límite: seis sitios en el cúter.
-// Lo que se quita se queda en tierra, guardado: no se pierde ni se vuelve a pagar. Se cambia solo en puerto. PRECIOS DE CLAUDE Y PROVISIONALES.
-export const HUECOS = 6, EQUIPO = { pesca: { nombre: 'Aparejo de pesca', ocupa: 2, precio: 1200 } };
+// Kinhold 2 — equipar tu barco (lógica pura): qué lleva puesto y cuánta bodega le quita. valravnx, 2 ene 2027, 09:15 y 09:23: «equipos de pesca que ocupen almacenaje, cañones que poner y customizar cuáles y dónde», y la bodega es el límite: seis sitios en el cúter.
+// Lo que se quita se queda en tierra, guardado: no se pierde ni se vuelve a pagar. Se cambia solo en puerto. PRECIOS Y TIPOS DE CAÑÓN, DE CLAUDE Y PROVISIONALES.
+import { PIGMENTOS, DECAPA } from './pintado.js';
+// solo: no se compra ni se quita; va con los cañones
+export const HUECOS = 6, EQUIPO = { pesca: { nombre: 'Aparejo de pesca', ocupa: 2, precio: 1200 }, arcon: { nombre: 'Arcón de pólvora', ocupa: 1, solo: true } };
 const lista = l => Array.isArray(l) ? [...new Set(l.filter(k => typeof k === 'string' && Object.hasOwn(EQUIPO, k)))] : [];
-// tiene: lo comprado; puesto: lo que va a bordo, que siempre cabe
-export const limpiaEquipo = q => { const tiene = lista(q?.tiene); let s = 0; return { tiene, puesto: lista(q?.puesto).filter(k => tiene.includes(k) && (s += EQUIPO[k].ocupa) <= HUECOS) }; };
+// ---- los cañones. Dos sitios en el cúter, uno por banda, donde los de la Marina. lb: lo que pesa la bala, que es lo que abre el agujero; vel: con cuánta más fuerza sale; carga: lo que tarda en cargarlo quien juega; tino: lo que yerra el artillero; fino: el tubo, frente al de a 6
+export const CANONES = { seis: { nombre: 'De a 6, corto', lb: 6, vel: 1, carga: 1, tino: 1, fino: 1, precio: 1800 }, tres: { nombre: 'De a 3, largo', lb: 3, vel: 1.2, carga: .62, tino: .85, fino: .82, precio: 1200 } }, METALES = { hierro: ['Hierro', 1], bronce: ['Bronce', 2.5] }, SITIOS_CANON = 2, GUARDA = 8;
+export const precioCanon = (t, m) => Math.round(CANONES[t].precio * METALES[m][1]), COLORES_CANON = Object.keys(PIGMENTOS).filter(p => p !== 'oro'), precioCurena = c => c === null ? DECAPA : PIGMENTOS[c][1];
+export const valeCanon = q => !!q && typeof q.t === 'string' && typeof q.m === 'string' && Object.hasOwn(CANONES, q.t) && Object.hasOwn(METALES, q.m) && (q.c === null || q.c === undefined || COLORES_CANON.includes(q.c));
+// tiene: lo comprado; puesto: lo que va a bordo, que siempre cabe. canones: los comprados, { t, m, c }; sitio: cuál va en cada banda, babor y estribor. El arcón va a bordo si hay algún cañón
+export const limpiaEquipo = q => { const tiene = lista(q?.tiene).filter(k => !EQUIPO[k].solo), canones = (Array.isArray(q?.canones) ? q.canones : []).filter(valeCanon).slice(0, GUARDA).map(({ t, m, c }) => ({ t, m, c: c || null })), ya = new Set(), sitio = Array.from({ length: SITIOS_CANON }, (_, i) => { const k = q?.sitio?.[i]; return Number.isInteger(k) && canones[k] && !ya.has(k) && ya.add(k) ? k : null; }), arma = sitio.some(k => k !== null); let s = arma ? EQUIPO.arcon.ocupa : 0; return { tiene, puesto: [...lista(q?.puesto).filter(k => tiene.includes(k) && (s += EQUIPO[k].ocupa) <= HUECOS), ...(arma ? ['arcon'] : [])], canones, sitio }; };
 export const ocupado = puesto => (puesto || []).reduce((s, k) => s + (EQUIPO[k]?.ocupa || 0), 0), huecos = puesto => HUECOS - ocupado(puesto);
+// los que se ven, por bandas: [{ t, m, c } o null, …]; null si no lleva ninguno
+export const montados = e => e?.sitio?.some(k => k !== null) ? e.sitio.map(k => k === null ? null : e.canones[k]) : null, armadoDel = l => !!l && l.every(Boolean);
 // dónde va cada bulto según lo que haya puesto: el equipo se queda con los sitios del suelo de popa, y la carga con los demás
-export const SITIO_EQUIPO = { pesca: [1, 3] }, sitiosCarga = puesto => { const no = new Set((puesto || []).flatMap(k => SITIO_EQUIPO[k] || [])); return [0, 1, 2, 3, 4, 5].filter(i => !no.has(i)); };
+export const SITIO_EQUIPO = { pesca: [1, 3], arcon: [5] }, sitiosCarga = puesto => { const no = new Set((puesto || []).flatMap(k => SITIO_EQUIPO[k] || [])); return [0, 1, 2, 3, 4, 5].filter(i => !no.has(i)); };
