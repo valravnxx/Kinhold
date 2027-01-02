@@ -26,7 +26,7 @@ with sync_playwright() as p:
     pinta(LIB['negra'])
     for i,z in enumerate(Z):
         if not solo or z=='dentro':li(i);pasa(30);foto('2_'+z)
-    e("()=>{document.querySelector('#pintado .pregunta').click();return 0}");pasa(1);foto('3_ayuda');e("()=>{document.querySelector('#pintado .pregunta').click();document.querySelector('#pintado .pag').click();return 0}");pasa(4);foto('4_pagado');print(e("JSON.stringify([J_().reales,V_().pinta])"))
+    e("()=>{document.querySelector('#pintado .pregunta').click();return 0}");pasa(1);foto('3_ayuda');e("()=>{document.querySelector('#pintado .pregunta').click();document.querySelector('#pintado .pag').click();return 0}");pasa(4);foto('4_pagado');e("()=>{document.querySelector('#pintado .q').click();return 0}");pasa(3);boton('tablón|board');pasa(3);boton('Pintarlo|Paint it');pasa(30);foto('4_otro_dia');print(e("JSON.stringify([J_().reales,V_().pinta])"))
     for k in (() if solo else ('azul','verde')):
         e("()=>{J_().reales=K.co.reales=3000;return 0}");pinta(LIB[k]);li(0);pasa(30);foto('5_'+k);li(5);pasa(30);foto('5_'+k+'_popa')
     e("()=>{document.querySelector('#pintado .des').click();document.querySelector('#pintado .q').click();return 0}");pasa(5);foto('6_fuera')

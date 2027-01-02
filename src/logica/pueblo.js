@@ -1,6 +1,6 @@
 // Kinhold 2 — por dónde se anda en el pueblo (lógica pura): calles, casas con sus pisos y escaleras, y el campo de alrededor.
 // Lo usan el servidor y el navegador. Medidas del puerto; aquí la altura 0 es la plaza. Un pueblo por puerto: `PUEBLOS[id]`; las funciones sueltas son las de Puerto Aldaba.
-import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' }; import DG from './pueblo_G.json' with { type: 'json' }; import DC from './pueblo_C.json' with { type: 'json' }; import DK from './pueblo_K.json' with { type: 'json' };
+import DA from './pueblo_A.json' with { type: 'json' }; import DD from './pueblo_D.json' with { type: 'json' }; import DG from './pueblo_G.json' with { type: 'json' }; import DC from './pueblo_C.json' with { type: 'json' }; import DK from './pueblo_K.json' with { type: 'json' }; import { enPueblo } from './pulso_sitios.js';
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), AGUA = -1.655, CEL = 4, RADIO = .20;
 // D: los datos del pueblo; borde: hasta dónde se puede andar [x0, z0, x1, z1]; sitio: cómo se llama cada parte
 function crea(D, borde, sitio) {
@@ -8,7 +8,7 @@ const [RX, RZ, RQ, RW, RH] = D.red, [BX0, BZ0, BX1, BZ1] = borde;
 const B = Uint8Array.from(atob(D.alturas), c => c.charCodeAt(0)), ALT = new Int16Array(B.buffer);
 const CASAS = D.casas.map(c => ({ ...c, co: Math.cos(c.ry), si: Math.sin(c.ry) }));
 function alt(x, z) { const u = lim((x - RX) / RQ, 0, RW - 1.001), v = lim((z - RZ) / RQ, 0, RH - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * RW + i; return ((ALT[k] * (1 - a) + ALT[k + 1] * a) * (1 - b) + (ALT[k + RW] * (1 - a) + ALT[k + RW + 1] * a) * b) / 500; }
-const REJ = new Map(); for (const c of D.choques) { const h = [...c, Math.cos(c[4]), Math.sin(c[4])], R = Math.hypot(c[2], c[3]) + .4; for (let i = Math.floor((c[0] - R) / CEL); i <= Math.floor((c[0] + R) / CEL); i++) for (let j = Math.floor((c[1] - R) / CEL); j <= Math.floor((c[1] + R) / CEL); j++) { const k = i * 1000 + j; (REJ.get(k) || REJ.set(k, []).get(k)).push(h); } }
+const REJ = new Map(); for (const c of [...D.choques, ...enPueblo(CASAS)]) { const h = [...c, Math.cos(c[4]), Math.sin(c[4])], R = Math.hypot(c[2], c[3]) + .4; for (let i = Math.floor((c[0] - R) / CEL); i <= Math.floor((c[0] + R) / CEL); i++) for (let j = Math.floor((c[1] - R) / CEL); j <= Math.floor((c[1] + R) / CEL); j++) { const k = i * 1000 + j; (REJ.get(k) || REJ.set(k, []).get(k)).push(h); } }
 function empuja(p, R = RADIO) { for (let n = 0; n < 3; n++) for (const c of REJ.get(Math.floor(p.x / CEL) * 1000 + Math.floor(p.z / CEL)) || []) { if (c[6] < p.y + .28 || c[5] > p.y + 1.5) continue; const dx = p.x - c[0], dz = p.z - c[1], co = c[7], si = c[8], u = dx * co - dz * si, w = dx * si + dz * co, cu = lim(u, -c[2], c[2]), cw = lim(w, -c[3], c[3]); let a = u - cu, b = w - cw, d = Math.hypot(a, b); if (d >= R) continue; if (d < 1e-5) { const pu = c[2] - Math.abs(u), pw = c[3] - Math.abs(w); if (pu < pw) { a = Math.sign(u) || 1; b = 0; d = -pu; } else { a = 0; b = Math.sign(w) || 1; d = -pw; } } else { a /= d; b /= d; } const f = R - d, mu = a * f, mw = b * f; p.x += mu * co + mw * si; p.z += -mu * si + mw * co; } }
 const enCasa = (c, x, z) => { x -= c.x; z -= c.z; return [x * c.co - z * c.si, x * c.si + z * c.co]; };
 const dentro = (q, x, z) => x > q[0] && z > q[1] && x < q[2] && z < q[3];
@@ -37,7 +37,7 @@ function andaPueblo(p, dx, dz, extra = []) {
 const casaEn = (x, z) => { for (const c of CASAS) { if (Math.hypot(x - c.cx, z - c.cz) > c.r + 1) continue; const [a, b] = enCasa(c, x, z); if (c.salas.some(q => dentro(q, a, b))) return c; } return null; };
 const lugar = (x, z) => casaEn(x, z)?.n || sitio(x, z);
 // si se ve un punto desde otro sin nada de por medio (para la cámara del vestidor)
-function hueco(x, z, y, dx, dz, l) { for (let d = .5; d <= l; d += .25) { const p = { x: x + dx * d, z: z + dz * d, y }; const a = p.x, b = p.z; empuja(p, .12); if (Math.hypot(p.x - a, p.z - b) > 1e-4) return d; } return 9; }
+function hueco(x, z, y, dx, dz, l, sube = 0) { for (let d = .5; d <= l; d += .25) { const p = { x: x + dx * d, z: z + dz * d, y: y + sube * d }; const a = p.x, b = p.z; empuja(p, .12); if (Math.hypot(p.x - a, p.z - b) > 1e-4) return d; } return 9; }
 return { D, CASAS, alt, empuja, piso, enCasa, andaPueblo, casaEn, lugar, hueco };
 }
 const enLugar = (D, x, z) => D.lugares.find(l => (l[0] !== 'Playa' || z > -4) && x > l[1] && z > l[2] && x < l[3] && z < l[4])?.[0];

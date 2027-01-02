@@ -2,9 +2,10 @@
 // Se anda como si el barco estuviera quieto; el balanceo y el avance se ponen al dibujar. El servidor usa lo mismo para
 // comprobar por dónde va cada uno. Las medidas y los estorbos salen de balandra.json, que los saca el mismo modelo.
 // Tres alturas arriba (cubierta, subidas y alcázar) y tres abajo (bodega, peldaños y cámara), unidas por tres escalas.
-import NAVE from './balandra.json' with { type: 'json' };
+import NAVE from './balandra.json' with { type: 'json' }; import { enCaja } from './pulso_sitios.js';
 export { NAVE };
 export const YP = NAVE.piso, YC = NAVE.pisoCamara, ZA = NAVE.za, ALTO = 1.8, RADIO = .24, K = NAVE.choques, ESC = NAVE.escalas, SUB = NAVE.subidas, PEL = NAVE.peldanos;
+K.alc.push(enCaja('balandra'));   // el tonel de los pulsos
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 const lee = (t, z, q) => { const u = (z - NAVE.z0) / (NAVE.z1 - NAVE.z0) * (NAVE.nz - 1), i = lim(Math.floor(u), 0, NAVE.nz - 2), k = lim(u - i, 0, 1), a = q === undefined ? t[i] : t[i][q], b = q === undefined ? t[i + 1] : t[i + 1][q]; return a + (b - a) * k; };
 const llana = (x, z) => lee(NAVE.cubierta, z, 0) + .09 * (1 - (x / 3.4) ** 2), enSub = (x, z) => z > ZA && z < SUB.a && Math.abs(Math.abs(x) - SUB.x) < .41;

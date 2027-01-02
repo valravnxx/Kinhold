@@ -16,6 +16,6 @@ pano([w(x) for x in(bo0,bo1,pk1,pk0)],.6);pano(((0,2.9,8.5),(.4,3.05,3.0),(0,9.5
 P(caja((0,10.4,ZM+.28),(1.7,.09,1.25),b=.01),'roble','oscura')
 for sg in(1,-1):
     for z in(1.4,-.2):T([[sg*2.75,2.2,z],[0,10.2,ZM]],.03,3,'alq','cabo')
-    for z,_ in PORT if not LISO else ():P(caja((sg*(media_d(z,.4)+.1),float(yd(z))+.45,z),(.5,.2,.2),b=.03),'hierro','negro')
+    for z,_ in (PORT[:1] if not LISO else ()):P(caja((sg*(media_d(z,.4)+.1),float(yd(z))+.45,z),(.5,.2,.2),b=.03),'hierro','negro')
 saca_barco(P,'cuter_lejos.glb',{},1.6,(),8)
 import subprocess;subprocess.run(['gltfpack','-i','cuter_lejos.glb','-o','../../rec/cuter%s_lejos.glb'%('_liso' if LISO else ''),'-kn','-km','-kv','-vpf','-vtf','-cc'],check=True)

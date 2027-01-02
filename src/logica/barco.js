@@ -1,7 +1,7 @@
 // Kinhold 2 — el barco como suelo propio (lógica pura). Todo va en coordenadas del barco: x babor, y arriba, z proa.
 // Se anda como si el barco estuviera quieto; el balanceo y el avance se ponen al dibujar. El servidor usa lo mismo para
 // comprobar por dónde va cada uno.
-import CUTER from './cuter.json' with { type: 'json' };
+import CUTER from './cuter.json' with { type: 'json' }; import { enBarco } from './pulso_sitios.js';
 export { CUTER };
 export const YP = CUTER.piso, ALTO = 1.8, RADIO = .24;
 export const ESCALA = { x: .30, z0: -2.15, z1: -.22 };    // de la cubierta (popa) al sollado (proa)
@@ -11,13 +11,14 @@ const lee = (t, z) => { const [a, b, k] = tabla(t, z); return a + (b - a) * k; }
 export const cubiertaY = (x, z) => { const [a, b, k] = tabla(CUTER.cubierta, z); return a[0] + (b[0] - a[0]) * k + .07 * (1 - (x / 2.7) ** 2); };
 export const cubiertaAncho = z => { const [a, b, k] = tabla(CUTER.cubierta, z); return a[1] + (b[1] - a[1]) * k; };
 // obstáculos de cubierta: cajas [x0, z0, x1, z1] y círculos [x, z, r]
-const CAJAS = [[-.54, 3.1, .54, 4.6], [-.55, -5.2, .55, -4.1], [-.62, 1.35, .62, 2.0], [-.78, 4.98, .78, 6.2], [-.28, 6.2, .28, 9], [-.36, -5.80, .42, -5.44]], CIRC = [[0, 1.9, .3], [-1.55, 2.45, .3], [1.4, 2.45, .3]];
-for (const z of [-3.7, 4.1]) for (const s of [1, -1]) { const w = cubiertaAncho(z); CAJAS.push(s > 0 ? [w - .82, z - .42, 9, z + .42] : [-9, z - .42, -w + .82, z + .42]); }
+const CAJAS = [[-.54, 3.1, .54, 4.6], [-.55, -5.2, .55, -4.45], [-.62, 1.35, .62, 2.0], [-.78, 4.98, .78, 6.2], [-.28, 6.2, .28, 9], [-.36, -5.80, .42, -5.44]], CIRC = [[0, 1.9, .3], [-1.55, 2.45, .3], [1.4, 2.45, .3]];
+CIRC.push(enBarco('cuter'));   // el tonel de los pulsos
+for (const z of [-3.7]) for (const s of [1, -1]) { const w = cubiertaAncho(z); CAJAS.push(s > 0 ? [w - .82, z - .42, 9, z + .42] : [-9, z - .42, -w + .82, z + .42]); }
 // bajo cubierta
 export const BODEGA = { x: .74, z: .46 }, ESTIBA = [[1.26, .22], [1.26, .70], [1.72, .24], [1.72, .72], [1.30, .47], [1.70, .47]];   // los dos últimos, encima
 const BAJO = [[1.04, .0, 9, .94], [.4, -3.38, .5, -3.12], [1.32, -3.38, 9, -3.12], [-9, -3.38, .5, -3.12], [-.55, -5.28, .55, -4.42], [-9, -5.75, -1.05, -3.75], [1.12, -5.05, 9, -4.1], [-9, -6.9, 9, -6.2], [-9, .0, -.95, 1.35], [.9, 2.4, 9, 3.15], [-9, 2.75, -.82, 4.3], [.25, 4.4, 9, 9], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 4.9, -.1, 9], [-9, 5.6, 9, 9], [-.23, -4.27, .13, -3.83], [1.24, 1.30, 9, 4.28], [-9, -2.95, -2.12, -.4], [1.48, -3.3, 9, -2.6], [-9, 4.62, -1.1, 9]], BCIRC = [[0, 1.9, .24]];
 // el cúter que compra un jugador, sin nada dentro: quedan las escotillas, el palo, el molinete, la bomba, los mamparos, la mesa del rumbo y el sitio de la carga
-const LISO = { CAJAS: CAJAS.slice(0, 4), CIRC: CIRC.slice(0, 1), BAJO: [BAJO[0], BAJO[1], BAJO[2], BAJO[3], BAJO[4], [-9, -9, 9, -6.88], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 5.75, 9, 9]], BCIRC, popa: -6.62, ancho: z => lee(CUTER.estrecho, z) - .08 }, LLENO = { CAJAS, CIRC, BAJO, BCIRC, popa: -6.2, ancho: z => lee(CUTER.sollado, z) };
+const LISO = { CAJAS: CAJAS.slice(0, 4), CIRC: [CIRC[0], enBarco('cuter')], BAJO: [BAJO[0], BAJO[1], BAJO[2], BAJO[3], BAJO[4], [-9, -9, 9, -6.88], [.62 - .17, 1.95 - .17, .62 + .17, 1.95 + .17], [-9, 5.75, 9, 9]], BCIRC, popa: -6.62, ancho: z => lee(CUTER.estrecho, z) - .08 }, LLENO = { CAJAS, CIRC, BAJO, BCIRC, popa: -6.2, ancho: z => lee(CUTER.sollado, z) };
 // las zancas de la escala, vistas desde el sollado: se pasa por los lados, no por en medio
 const ESC_BAJO = [-.55, -2.2, .55, -.55];
 function empuja(p, cajas, circ) {
