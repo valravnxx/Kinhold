@@ -1,0 +1,3 @@
+// La altura del terreno del puerto alrededor de un pescadero, en las medidas de sus rocas, para que roca.py las case con la orilla. node arte/cana/terreno.mjs -> arte/cana/terreno.json
+import { writeFileSync } from 'fs'; import { PUERTOS, YM } from '../../src/logica/puertos.js'; import { SITIOS } from '../../src/logica/cana.js';
+const S = SITIOS[0], P = PUERTOS[S.puerto].pueblo, c = Math.cos(S.giro), s = Math.sin(S.giro), o = []; for (let z = -36; z <= 16; z += .5) for (let x = -26; x <= 26; x += .5) o.push(Math.round((P.alt(S.x + x * c + z * s, S.z - x * s + z * c) + YM) * 1000) / 1000); writeFileSync('arte/cana/terreno.json', JSON.stringify({ x0: -26, z0: -36, paso: .5, nx: 105, nz: 105, h: o }));
