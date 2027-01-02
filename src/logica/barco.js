@@ -31,6 +31,8 @@ const enEscala = (x, z) => Math.abs(x) < ESCALA.x + .12 && z > ESCALA.z0 && z < 
 export const sueloY = p => p.nivel === 'cubierta' ? cubiertaY(p.x, p.z) : p.nivel === 'sollado' ? YP : (() => { const k = Math.min(1, Math.max(0, (p.z - ESCALA.z0) / (ESCALA.z1 - ESCALA.z0))); return cubiertaY(0, ESCALA.z0) * (1 - k) + YP * k; })();
 // Da un paso (dx, dz) desde p = { x, z, nivel } y devuelve dónde se queda. nivel: 'cubierta' | 'escala' | 'sollado'
 export const anda = (p, dx, dz) => andaCon(p, dx, dz, LLENO), andaLiso = (p, dx, dz) => andaCon(p, dx, dz, LISO);
+// el mismo, con cañones: a babor (1), a estribor (2) o a las dos bandas (3), y el arcón en la bodega
+export const suelosConCanon = k => { const S = { ...LISO, CAJAS: [...LISO.CAJAS, ...(k & 1 ? [CAJAS[6]] : []), ...(k & 2 ? [CAJAS[7]] : [])], BAJO: [...LISO.BAJO, [1.42, -1.74, 9, -.96]] }, anda = (p, dx, dz) => andaCon(p, dx, dz, S); return { anda, valido: b => validoCon(b, anda) }; };
 function andaCon(p, dx, dz, L) {
   const n = Math.max(1, Math.ceil(Math.hypot(dx, dz) / .12)); let q = { x: p.x, z: p.z, nivel: p.nivel };
   for (let k = 0; k < n; k++) q = paso(q, dx / n, dz / n, L);
