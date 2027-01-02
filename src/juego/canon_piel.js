@@ -1,5 +1,5 @@
-// Kinhold 2 — los cañones de un barco particular: la misma pieza de rec/canones.glb, con su calibre, su metal y el color de su cureña. q: { t, m, c } (logica/equipo.js)
-import * as THREE from 'three'; import { CANONES } from '../logica/equipo.js'; import { colorDe } from '../logica/pintado.js'; import { MUNON } from '../logica/canon_sitios.js';
+// Kinhold 2 — los cañones de un barco particular: la misma pieza de rec/canones.glb, con su calibre, su metal y el color de su cureña. q: { t, m, c } (logica/aparejos.js)
+import * as THREE from 'three'; import { CANONES } from '../logica/aparejos.js'; import { colorDe } from '../logica/pintado.js'; import { MUNON } from '../logica/canon_sitios.js';
 const BRONCE = [.50, .245, .070], ROBLE = [.46, .28, .145], EJE_Y = MUNON.y + .02, hechas = new Map();
 // saca: la que da cada geometría de canones.glb. Devuelve otra igual, pero con las del cañón cambiadas. Las hechas se guardan: hay pocas distintas
 export const pielDe = (saca, q) => n => {

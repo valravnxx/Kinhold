@@ -6,7 +6,7 @@ export const AJUSTE = { gana: { cuter: 4, balandra: 6, urca: 9, bergantin: 10, f
 // los puestos: desde qué prestigio
 export const PUESTOS = [['grumete', 0], ['marinero', 30], ['timonel', 90], ['contramaestre', 220], ['patron', 450]];
 // los incidentes. cuesta: reales, si es fijo; los de carga cuestan parte de lo que valía la pieza. p: prestigio
-export const INCIDENTES = { golpe: { cuesta: 6, p: 1 }, tumba: { cuesta: 4, p: 1 }, suelta: { grave: true, p: 6 }, rota: { grave: true, p: 6 }, borda: { grave: true, p: 8 } };
+export const INCIDENTES = { golpe: { cuesta: 6, p: 1 }, tumba: { cuesta: 4, p: 1 }, suelta: { grave: true, p: 6 }, rota: { grave: true, p: 6 }, borda: { grave: true, p: 8 }, /* embestir a otro barco llevando tú la caña (valravnx, 2 ene 2027). Las cifras, PROVISIONALES, de Claude */ embiste: { cuesta: 10, p: 2 } };
 export const TIPO_DE = { cuter: 'carga', balandra: 'balandra', urca: 'urca', bergantin: 'bergantin', fragata: 'fragata' }, faenasDe = b => TIPOS[TIPO_DE[b]].tareas;
 export const nueva = () => ({ p: { es: 0 }, viajes: 0, ganado: 0, barcos: {}, patrones: {}, faenas: {}, menores: 0, graves: 0, limpios: 0, sinGrave: 0, flojos: 0, cortes: 0, dejados: 0, rescates: 0, de: [0, 0], hazanas: {} });
 export const puestoDe = p => { let i = 0; while (i < PUESTOS.length - 1 && p >= PUESTOS[i + 1][1]) i++; return i; };
@@ -30,7 +30,7 @@ export function cierra(c0, v) {
   // el hombro: de lo que quedaba por hacer, qué parte. Si los compañeros lo hicieron todo antes, nadie es un vago
   const hombro = libres ? Math.min(1, mias / libres) : null, media = aMedias(c0), antes = c.p.es, pAntes = puestoDe(antes);
   // lo que salió mal cuenta igual si luego deja el barco
-  let quita = 0, pMe = 0, pGr = 0, me = 0, gr = 0; const malas = []; for (const i of v.inc || []) { const I = INCIDENTES[i.k], salvado = I.grave && i.salvado, valor = Math.round((i.vale || 0) * A.parte), n = salvado ? Math.max(INCIDENTES.golpe.cuesta, Math.round(valor * A.salvado)) : I.grave ? valor : I.cuesta; malas.push([i.k, 1, -n, !!salvado]); quita += n; if (I.grave && !salvado) { gr++; pGr += I.p; } else { me++; pMe += 1; } if (salvado) c.rescates++; }
+  let quita = 0, pMe = 0, pGr = 0, me = 0, gr = 0; const malas = []; for (const i of v.inc || []) { const I = INCIDENTES[i.k], salvado = I.grave && i.salvado, valor = Math.round((i.vale || 0) * A.parte), n = salvado ? Math.max(INCIDENTES.golpe.cuesta, Math.round(valor * A.salvado)) : I.grave ? valor : I.cuesta; malas.push([i.k, 1, -n, !!salvado]); quita += n; if (I.grave && !salvado) { gr++; pGr += I.p; } else { me++; pMe += salvado ? 1 : I.p; } if (salvado) c.rescates++; }
   c.menores += me; c.graves += gr; if (gr) c.sinGrave = 0;
   // se va sin salir: no es un viaje, pero lo que ha roto, roto está
   if (v.antes) { c.p.es = Math.max(0, antes - pMe - pGr); c.limpios = 0; return { c, r: { l: [], c: 0, antes, ahora: c.p.es, pAntes, pAhora: puestoDe(c.p.es), hombro, nuevas: [], tono: 'antes' } }; }
@@ -45,7 +45,7 @@ export function cierra(c0, v) {
   c.viajes++; c.ganado += paga; c.barcos[v.barco] = (c.barcos[v.barco] || 0) + 1; if (v.patron) c.patrones[v.patron] = (c.patrones[v.patron] || 0) + 1; for (const k in hechas) c.faenas[k] = (c.faenas[k] || 0) + hechas[k];
   c.limpios = me + gr ? 0 : c.limpios + (poco ? 0 : 1); if (!gr) c.sinGrave++; if (!corte) c.de = [c.de[0] + Math.min(mias, Math.max(libres, suma(hechas))), c.de[1] + libres];
   const pAhora = puestoDe(c.p.es), nuevas = []; for (const [k, si] of HAZANAS) if (!c.hazanas[k] && si(c, { todas: suma(hechas) === total, me, gr, salvados: (v.inc || []).some(i => i.salvado) })) { c.hazanas[k] = c.viajes; nuevas.push(k); }
-  return { c, r: { l, c: paga, quita, antes, ahora: c.p.es, pAntes, pAhora, hombro, nuevas, media, me, gr, ...(prima ? { prima } : {}), tono: gr ? 'grave' : vago ? c.flojos >= 2 ? 'vago2' : 'vago' : corte ? 'corte' : me ? (v.inc || []).some(i => i.salvado) ? 'rescate' : (v.inc || []).every(i => i.k === 'tumba') ? 'tumba' : 'golpes' : hombro === null ? 'nada' : hombro !== null && hombro < A.mitad ? 'justo' : 'bien' } };
+  return { c, r: { l, c: paga, quita, antes, ahora: c.p.es, pAntes, pAhora, hombro, nuevas, media, me, gr, ...(prima ? { prima } : {}), tono: gr ? 'grave' : vago ? c.flojos >= 2 ? 'vago2' : 'vago' : corte ? 'corte' : (v.inc || []).some(i => i.k === 'embiste') ? 'embiste' : me ? (v.inc || []).some(i => i.salvado) ? 'rescate' : (v.inc || []).every(i => i.k === 'tumba') ? 'tumba' : 'golpes' : hombro === null ? 'nada' : hombro !== null && hombro < A.mitad ? 'justo' : 'bien' } };
 }
 // lo que se queda para siempre, aunque baje el prestigio
 export const HAZANAS = [['primero', c => c.viajes >= 1], ['limpios10', c => c.limpios >= 10], ['todas', (c, r) => r.todas], ['rescate', (c, r) => r.salvados], ['tres', c => ['balandra', 'urca', 'bergantin'].every(b => c.barcos[b])], ['cincuenta', c => c.viajes >= 50]];

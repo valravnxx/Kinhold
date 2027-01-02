@@ -1,0 +1,479 @@
+{
+ "bomba": {
+  "fuera": [
+   1
+  ]
+ },
+ "bala_casco": {
+  "fuera": [
+   2
+  ]
+ },
+ "buey": {
+  "fuera": [
+   1
+  ]
+ },
+ "cabo_corre": {
+  "fuera": [
+   1
+  ]
+ },
+ "campana": {
+  "fuera": [
+   2
+  ]
+ },
+ "lluvia": {
+  "fuera": [
+   1
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "mar_temporal": {
+  "fuera": [
+   2
+  ]
+ },
+ "orilla": {
+  "fuera": [
+   2
+  ]
+ },
+ "paso_piedra": {
+  "fuera": [
+   2
+  ]
+ },
+ "paso_tierra": {
+  "fuera": [
+   2
+  ]
+ },
+ "trueno": {
+  "fuera": [
+   1
+  ]
+ },
+ "red_agua": {
+  "fuera": [
+   1
+  ]
+ },
+ "navaja": {
+  "fuera": [
+   2
+  ]
+ },
+ "pluma": {
+  "fuera": [
+   1
+  ]
+ },
+ "sable_aire": {
+  "fuera": [
+   1
+  ]
+ },
+ "sable_para": {
+  "fuera": [
+   2
+  ]
+ },
+ "escala": {
+  "fuera": [
+   1
+  ]
+ },
+ "puerta_abre": {
+  "fuera": [
+   2
+  ]
+ },
+ "puerta_cierra": {
+  "fuera": [
+   2
+  ]
+ },
+ "pez_cesto": {
+  "fuera": [
+   2
+  ]
+ },
+ "jarra": {
+  "fuera": [
+   1
+  ]
+ },
+ "barril_pon": {
+  "fuera": [
+   1
+  ]
+ },
+ "arrima": {
+  "fuera": [
+   1
+  ]
+ },
+ "proa_ola": {
+  "fuera": [
+   1,
+   2
+  ],
+  "largo": 2.4
+ },
+ "canonazo_lejos": {
+  "fuera": [
+   2
+  ]
+ },
+ "taberna": {
+  "fuera": [
+   2
+  ]
+ },
+ "plaza": {
+  "fuera": [
+   1
+  ]
+ },
+ "cabo_aire": {
+  "fuera": [
+   2
+  ]
+ },
+ "timon": {
+  "fuera": [
+   2
+  ]
+ },
+ "mar_brisa": {
+  "fuera": [
+   2
+  ]
+ },
+ "agua_caliente": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "ancla_agua": {
+  "fuera": [
+   1,
+   2,
+   13
+  ],
+  "floja": true
+ },
+ "aparejo": {
+  "fuera": [
+   1,
+   11,
+   12
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "bala_agua": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true
+ },
+ "barril_rueda": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "bodega": {
+  "fuera": [
+   2,
+   11,
+   12,
+   13
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "brea": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "cabo_firme": {
+  "fuera": [
+   1,
+   11,
+   21,
+   22
+  ],
+  "floja": true
+ },
+ "campo_dia": {
+  "fuera": [
+   1,
+   2,
+   11
+  ],
+  "floja": true,
+  "ancho": true,
+  "tono": 0.7
+ },
+ "canon_rueda": {
+  "fuera": [
+   1,
+   12
+  ],
+  "floja": true
+ },
+ "carreta": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "carta_baraja": {
+  "fuera": [],
+  "floja": true
+ },
+ "carta_reparte": {
+  "fuera": [
+   11,
+   12
+  ],
+  "floja": true
+ },
+ "chorro": {
+  "fuera": [
+   1,
+   2,
+   11
+  ],
+  "floja": true,
+  "corta": true,
+  "agudos": 0.8
+ },
+ "cubo_agua": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "escurre": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "esfuerzo": {
+  "fuera": [
+   12
+  ],
+  "floja": true
+ },
+ "fuego": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "gaviotas": {
+  "fuera": [
+   1,
+   2,
+   11,
+   21
+  ],
+  "floja": true,
+  "agudos": 1.1,
+  "corta": true,
+  "max": 5
+ },
+ "lija": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "mar_calma": {
+  "fuera": [
+   1,
+   2,
+   11,
+   13
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "mecha": {
+  "fuera": [
+   1,
+   2,
+   11,
+   21,
+   13
+  ],
+  "floja": true,
+  "ancho": true,
+  "corta": true,
+  "largo": 1.8,
+  "agudos": 0.8
+ },
+ "mirones": {
+  "fuera": [
+   11
+  ],
+  "floja": true,
+  "ancho": true,
+  "corta": true,
+  "largo": 3.2
+ },
+ "paso_hierba": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true,
+  "agudos": 0.8
+ },
+ "peces": {
+  "fuera": [
+   1,
+   2,
+   11,
+   12,
+   21
+  ],
+  "floja": true,
+  "ancho": true
+ },
+ "pezunas": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true
+ },
+ "potala": {
+  "fuera": [
+   1,
+   2,
+   12
+  ],
+  "floja": true
+ },
+ "red_cobra": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "remo": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "sable_saca": {
+  "fuera": [
+   1,
+   2,
+   11,
+   13,
+   21,
+   22
+  ],
+  "floja": true,
+  "agudos": 0.9
+ },
+ "sable_toca": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true
+ },
+ "tabla_dobla": {
+  "fuera": [
+   1,
+   2,
+   11,
+   12
+  ],
+  "floja": true,
+  "tono": 0.8
+ },
+ "tela": {
+  "fuera": [
+   1,
+   2,
+   11,
+   12
+  ],
+  "floja": true,
+  "agudos": 0.8
+ },
+ "tira_cabo": {
+  "fuera": [
+   1,
+   2,
+   13
+  ],
+  "floja": true
+ },
+ "vela_flamea": {
+  "fuera": [
+   1,
+   2,
+   11,
+   21,
+   22
+  ],
+  "floja": true
+ },
+ "viento_suave": {
+  "fuera": [
+   1,
+   2,
+   11,
+   12
+  ],
+  "floja": true,
+  "ancho": true,
+  "agudos": 0.8
+ },
+ "campo_noche": {
+  "tono": 0.62
+ },
+ "palmeras": {
+  "fuera": [
+   1,
+   2
+  ],
+  "floja": true,
+  "agudos": 0.8
+ }
+}

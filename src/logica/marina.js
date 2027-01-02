@@ -2,7 +2,7 @@
 // patrón, un artillero y un carpintero. Aprobado por valravnx el combate y meterlo en el juego (1 ene 2027, 12:47); los viajes militares dentro de una tripulación son
 // idea suya (31 dic, 17:24, y 1 ene, 8:59). PROPUESTA DE CLAUDE, a confirmar: que se pida en el patio de la Marina, los nombres de los barcos, la paga y el prestigio.
 // Se aparece ya en la mar y se vuelve al patio al acabar: la travesía entera, con su muelle y su hora, queda para cuando haya sitio en el puerto.
-import { Nave } from './nave.js'; import { fichaDe } from './barcos.js'; import { deCasa } from './aspecto.js'; import { SITIOS, aPuerto } from './duelo.js'; import { fuera } from './bote.js'; import { deAntes, puestoDe, PUESTOS } from './carrera.js'; import { TINO } from './combate.js'; import { armadoDel } from './equipo.js';
+import { Nave } from './nave.js'; import { fichaDe } from './barcos.js'; import { deCasa } from './aspecto.js'; import { SITIOS, aPuerto } from './duelo.js'; import { fuera } from './bote.js'; import { deAntes, puestoDe, PUESTOS } from './carrera.js'; import { TINO } from './combate.js'; import { armadoDel } from './aparejos.js';
 // lo que se espera a que se apunte más gente; lo que se ve hundirse al otro antes de volver; cuántas puede haber a la vez; cuántos van en cada una
 export const ESPERA = 45, CELEBRA = 14, SALIDAS = 3, VAN = 4, ARRIMA = 3;   // ARRIMA: lo que hay que haber hecho: tres pasos de la carga que salgan bien, un tiro, una docena de bombazos, o unos segundos con un agujero o levantando a alguien
 // lo que se cobra y el prestigio, según acabe. Quien no arrima el hombro no cobra ni gana prestigio

@@ -1,0 +1,446 @@
+{
+ "proyecto": "kinhold2b",
+ "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality",
+ "sonidos": [
+  {
+   "nombre": "mar_calma",
+   "segundos": 30.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Mar en calma",
+   "seccion": "Ambiente",
+   "prompt": "Gentle sea water lapping against the hull of an anchored wooden sailing boat on a calm day.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "viento_suave",
+   "segundos": 30.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Viento suave",
+   "seccion": "Ambiente",
+   "prompt": "A light steady breeze blowing outdoors on an open hillside.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "campo_dia",
+   "segundos": 30.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Campo de día",
+   "seccion": "Ambiente",
+   "prompt": "Distant birds singing in a tropical forest in the morning, with wind in the leaves.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "bodega",
+   "segundos": 30.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Bajo cubierta",
+   "seccion": "Ambiente",
+   "prompt": "Inside the hold of an old wooden sailing ship at sea, timbers creaking and water washing against the hull.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "fuego",
+   "segundos": 20.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Fuego",
+   "seccion": "Ambiente",
+   "prompt": "A log fire burning and crackling in a fireplace.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "gaviotas",
+   "segundos": 25.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Gaviotas",
+   "seccion": "Ambiente",
+   "prompt": "Seagulls calling at a harbour.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "paso_hierba",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Pasos por hierba",
+   "seccion": "Pasos",
+   "prompt": "A person walking through tall grass, footsteps rustling.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "vela_flamea",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Vela que flamea",
+   "seccion": "Barco",
+   "prompt": "A large canvas sail flapping loudly in the wind.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "tira_cabo",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Halar un cabo",
+   "seccion": "Faenas",
+   "prompt": "A thick rope being pulled hand over hand, creaking and sliding on wood.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "cabo_firme",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Cabo firme",
+   "seccion": "Faenas",
+   "prompt": "A thick rope pulled tight around a wooden post, creaking under tension.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "ancla_agua",
+   "segundos": 18.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "El ancla al agua",
+   "seccion": "Faenas",
+   "prompt": "A very heavy object falling into deep water with a big splash and bubbles.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "chorro",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Chorro de agua",
+   "seccion": "Faenas",
+   "prompt": "Water gushing out of a pipe onto a wooden floor.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "escurre",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Escurrir el trapo",
+   "seccion": "Faenas",
+   "prompt": "Wringing a wet cloth, water dripping into a wooden bucket.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "cubo_agua",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Cubo de agua",
+   "seccion": "Astillero",
+   "prompt": "A bucket of water poured and splashed onto a wooden floor.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "agua_caliente",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Agua hirviendo",
+   "seccion": "Astillero",
+   "prompt": "Water boiling and bubbling in a big pot.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "brea",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Brea",
+   "seccion": "Astillero",
+   "prompt": "Thick hot liquid bubbling slowly in a cauldron.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "remo",
+   "segundos": 18.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Remar",
+   "seccion": "Faenas",
+   "prompt": "Rowing a wooden boat on a lake, oars splashing in the water and creaking in the rowlocks.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "barril_rueda",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Barril que rueda",
+   "seccion": "Carga",
+   "prompt": "A heavy wooden barrel rolling across a wooden floor.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "carreta",
+   "segundos": 20.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Carreta",
+   "seccion": "Carga",
+   "prompt": "An old horse-drawn wooden cart rolling on a cobblestone street, wheels rumbling and creaking.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "pezunas",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Pezuñas",
+   "seccion": "Carga",
+   "prompt": "A horse walking slowly on a dirt and stone road, hoofbeats.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "aparejo",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Aparejo",
+   "seccion": "Carga",
+   "prompt": "A wooden pulley squeaking as a rope runs through it, lifting a heavy load.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "canon_rueda",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Cañón que rueda",
+   "seccion": "Cañones",
+   "prompt": "A heavy cart with wooden wheels pushed a short distance over wooden planks, rumbling.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "mecha",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Mecha",
+   "seccion": "Cañones",
+   "prompt": "A fuse burning and hissing with sparks.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "bala_agua",
+   "segundos": 20.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Bala al agua",
+   "seccion": "Cañones",
+   "prompt": "A huge splash as a big rock hits the sea, water spraying and falling back.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "sable_saca",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Sacar el sable",
+   "seccion": "Sable",
+   "prompt": "A sword being drawn from its scabbard, metal scraping.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "sable_toca",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Golpe en el cuerpo",
+   "seccion": "Sable",
+   "prompt": "A punch hitting a body through thick clothes, dull thud.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "tela",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Tela",
+   "seccion": "Menús",
+   "prompt": "Rustling of cotton clothes, putting on a shirt.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "potala",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "La potala al agua",
+   "seccion": "Pesca",
+   "prompt": "A stone dropped into water, plop and splash.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "peces",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Peces",
+   "seccion": "Pesca",
+   "prompt": "Fresh fish flopping and slapping on a wet wooden boat deck.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "red_cobra",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Cobrar la red",
+   "seccion": "Pesca",
+   "prompt": "Pulling a wet fishing net out of the water, water dripping and splashing.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "lija",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Lijar",
+   "seccion": "Astillero",
+   "prompt": "Sanding a piece of wood by hand with sandpaper, back and forth.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "tabla_dobla",
+   "segundos": 16.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Tabla que se dobla",
+   "seccion": "Astillero",
+   "prompt": "A wooden plank slowly bending, creaking and groaning.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "esfuerzo",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Esfuerzo",
+   "seccion": "Pulso",
+   "prompt": "A strong man grunting with effort while lifting something heavy.",
+   "negativo": "music, drum, percussion, melody, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "mirones",
+   "segundos": 20.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Los mirones",
+   "seccion": "Pulso",
+   "prompt": "A small group of men cheering and shouting in a tavern.",
+   "negativo": "music, drum, percussion, melody, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "carta_reparte",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Repartir",
+   "seccion": "Cartas",
+   "prompt": "Playing cards being dealt one by one onto a wooden table.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "carta_baraja",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "Barajar",
+   "seccion": "Cartas",
+   "prompt": "Shuffling a deck of playing cards.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "gaviotas_b",
+   "segundos": 25.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "gaviotas_b",
+   "seccion": "Variantes",
+   "prompt": "A flock of seagulls crying over the sea, ocean waves in the background.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "vela_flamea_b",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "vela_flamea_b",
+   "seccion": "Variantes",
+   "prompt": "A flag flapping in strong wind.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "sable_saca_b",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "sable_saca_b",
+   "seccion": "Variantes",
+   "prompt": "Unsheathing a sword, sharp metallic scrape and ring.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "mecha_b",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "mecha_b",
+   "seccion": "Variantes",
+   "prompt": "Sparkler fizzing and hissing.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "tela_b",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "tela_b",
+   "seccion": "Variantes",
+   "prompt": "Cloth rustling, a person putting on a jacket.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "peces_b",
+   "segundos": 14.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "peces_b",
+   "seccion": "Variantes",
+   "prompt": "Wet slapping sounds, a live fish flopping on the ground.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "cabo_firme_b",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "cabo_firme_b",
+   "seccion": "Variantes",
+   "prompt": "A rope creaking and stretching under heavy load.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  },
+  {
+   "nombre": "carta_reparte_b",
+   "segundos": 12.0,
+   "tomas": 3,
+   "bucle": false,
+   "para": "carta_reparte_b",
+   "seccion": "Variantes",
+   "prompt": "Dealing cards on a table, quick card flicks.",
+   "negativo": "music, drum, percussion, melody, speech, electronic, synthetic, hum, drone, distorted, low quality"
+  }
+ ]
+}

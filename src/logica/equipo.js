@@ -1,17 +1,24 @@
-// Kinhold 2 — equipar tu barco (lógica pura): qué lleva puesto y cuánta bodega le quita. valravnx, 2 ene 2027, 09:15 y 09:23: «equipos de pesca que ocupen almacenaje, cañones que poner y customizar cuáles y dónde», y la bodega es el límite: seis sitios en el cúter.
-// Lo que se quita se queda en tierra, guardado: no se pierde ni se vuelve a pagar. Se cambia solo en puerto. PRECIOS Y TIPOS DE CAÑÓN, DE CLAUDE Y PROVISIONALES.
-import { PIGMENTOS, DECAPA } from './pintado.js';
-// solo: no se compra ni se quita; va con los cañones
-export const HUECOS = 6, EQUIPO = { pesca: { nombre: 'Aparejo de pesca', ocupa: 2, precio: 1200 }, arcon: { nombre: 'Arcón de pólvora', ocupa: 1, solo: true } };
-const lista = l => Array.isArray(l) ? [...new Set(l.filter(k => typeof k === 'string' && Object.hasOwn(EQUIPO, k)))] : [];
-// ---- los cañones. Dos sitios en el cúter, uno por banda, donde los de la Marina. lb: lo que pesa la bala, que es lo que abre el agujero; vel: con cuánta más fuerza sale; carga: lo que tarda en cargarlo quien juega; tino: lo que yerra el artillero; fino: el tubo, frente al de a 6
-export const CANONES = { seis: { nombre: 'De a 6, corto', lb: 6, vel: 1, carga: 1, tino: 1, fino: 1, precio: 1800 }, tres: { nombre: 'De a 3, largo', lb: 3, vel: 1.2, carga: .62, tino: .85, fino: .82, precio: 1200 } }, METALES = { hierro: ['Hierro', 1], bronce: ['Bronce', 2.5] }, SITIOS_CANON = 2, GUARDA = 8;
-export const precioCanon = (t, m) => Math.round(CANONES[t].precio * METALES[m][1]), COLORES_CANON = Object.keys(PIGMENTOS).filter(p => p !== 'oro'), precioCurena = c => c === null ? DECAPA : PIGMENTOS[c][1];
-export const valeCanon = q => !!q && typeof q.t === 'string' && typeof q.m === 'string' && Object.hasOwn(CANONES, q.t) && Object.hasOwn(METALES, q.m) && (q.c === null || q.c === undefined || COLORES_CANON.includes(q.c));
-// tiene: lo comprado; puesto: lo que va a bordo, que siempre cabe. canones: los comprados, { t, m, c }; sitio: cuál va en cada banda, babor y estribor. El arcón va a bordo si hay algún cañón
-export const limpiaEquipo = q => { const tiene = lista(q?.tiene).filter(k => !EQUIPO[k].solo), canones = (Array.isArray(q?.canones) ? q.canones : []).filter(valeCanon).slice(0, GUARDA).map(({ t, m, c }) => ({ t, m, c: c || null })), ya = new Set(), sitio = Array.from({ length: SITIOS_CANON }, (_, i) => { const k = q?.sitio?.[i]; return Number.isInteger(k) && canones[k] && !ya.has(k) && ya.add(k) ? k : null; }), arma = sitio.some(k => k !== null); let s = arma ? EQUIPO.arcon.ocupa : 0; return { tiene, puesto: [...lista(q?.puesto).filter(k => tiene.includes(k) && (s += EQUIPO[k].ocupa) <= HUECOS), ...(arma ? ['arcon'] : [])], canones, sitio }; };
-export const ocupado = puesto => (puesto || []).reduce((s, k) => s + (EQUIPO[k]?.ocupa || 0), 0), huecos = puesto => HUECOS - ocupado(puesto);
-// los que se ven, por bandas: [{ t, m, c } o null, …]; null si no lleva ninguno
-export const montados = e => e?.sitio?.some(k => k !== null) ? e.sitio.map(k => k === null ? null : e.canones[k]) : null, armadoDel = l => !!l && l.every(Boolean);
-// dónde va cada bulto según lo que haya puesto: el equipo se queda con los sitios del suelo de popa, y la carga con los demás
-export const SITIO_EQUIPO = { pesca: [1, 3], arcon: [5] }, sitiosCarga = puesto => { const no = new Set((puesto || []).flatMap(k => SITIO_EQUIPO[k] || [])); return [0, 1, 2, 3, 4, 5].filter(i => !no.has(i)); };
+// Kinhold 2 — el equipo (lógica pura): lo que se compra una vez y se usa con las manos. Hoy, la caña y el catalejo (valravnx, 2 ene 2027: «como equipación, más que objetos»).
+// Se compra en las tiendas de objetos, no sale solo por acercarse a un sitio, y se coge, se guarda y se enseña o no desde el menú de equipo. La ropa y el sable van aparte (tienda.js, aspecto.js).
+// Lo que se guarda de cada uno: j.eq = { cana: 1, catalejo: 0 }; 1, a la vista cuando no se usa; 0, escondido. En la mano, una sola cosa: j.mn. PRECIOS Y TIENDAS: PROPUESTA DE CLAUDE, sin aprobar.
+import { PUERTOS, YM } from './puertos.js'; import { enAgua } from './nado.js'; import { esBote } from './bote.js';
+export const COSAS = { cana: { nombre: 'Caña de pescar', precio: 240 }, catalejo: { nombre: 'Catalejo', precio: 1200 } };
+// quien vende objetos: la casa, lo que tiene y dónde se pone uno para comprar (medidas de la casa). Quien atiende sale de arte/pueblo/vecinos.mjs
+export const TIENDAS_OBJ = [{ id: 'A', casa: 'abaceria', nombre: 'Abacería', vende: ['cana', 'catalejo'], ante: [-1.0, -2.25] }].map(t => { const puerto = PUERTOS.findIndex(p => p.id === t.id), c = PUERTOS[puerto].pueblo.CASAS.find(c => c.c === t.casa), [a, b] = t.ante; return { ...t, puerto, x: c.x + a * c.co + b * c.si, z: c.z - a * c.si + b * c.co, y: c.y, giro: c.ry }; });
+export const tiendaObjDe = p => TIENDAS_OBJ.find(t => t.puerto === p) || null, LEJOS_OBJ = 2.1;
+const hay = q => typeof q === 'string' && Object.hasOwn(COSAS, q);
+/** de lo guardado, solo lo que vale */
+export const limpiaEquipo = e => { const o = {}; if (e && typeof e === 'object') for (const q in COSAS) if (Object.hasOwn(e, q)) o[q] = e[q] ? 1 : 0; return o; };
+export const DeEquipo = {
+  // lo que ven los demás: qué lleva en la mano y qué lleva a la vista
+  vistaEq(j) { const ev = Object.keys(j.eq || {}).filter(q => j.eq[q] && q !== j.mn); return { ...(j.mn ? { mn: j.mn } : {}), ...(j.mn === 'catalejo' && j.mi ? { mi: 1 } : {}), ...(ev.length ? { ev } : {}) }; },
+  diceEq(j, mas) { if (j.mn !== 'catalejo') j.mi = 0; this.todos({ tipo: 'equipo', id: j.id, ...this.vistaEq(j) }, j); this.a(j, { tipo: 'equipo', id: j.id, eq: j.eq, mn: j.mn || null, ...mas }); },
+  // con las manos en otra cosa no se puede llevar nada
+  ocupadasEq(j) { return j.carga !== null && j.carga !== undefined || !!j.fa || !!j.ap || j.tiro != null || !!j.abatido || enAgua(j) || esBote(j.marco) || this.enDuelo(j) || this.dados?.sitio(j) >= 0 || !!this.pulsos?.en(j) || !!this.cartas?.en(j) || !!j.asm || !!j.band || !!j.ja || this.hora < (j.caido || 0); },
+  cuidaEq() { for (const j of this.gente.values()) if (j.mn && this.ocupadasEq(j)) { j.mn = null; if (j.pc) this.dejaCana(j); this.diceEq(j); } },
+  m_equipo(j, m) { const no = t => this.a(j, { tipo: 'equipo', no: t }); if (!hay(m.q) && !(m.v === 'mano' && m.q === null)) return no('Eso no lo hay.');
+    if (m.v === 'compra') { const p = this.puertoDe(j), t = p < 0 ? null : tiendaObjDe(p); if (!t || !this.cerca(j, t, LEJOS_OBJ) || this.altoDe(j) > YM + t.y + 1.5) return no('Acércate al mostrador.'); if (!t.vende.includes(m.q)) return no('Eso aquí no se vende.'); if (j.carga !== null) return no('Con las manos ocupadas no puedes.'); if (Object.hasOwn(j.eq, m.q)) return no('Eso ya lo tienes.'); const c = COSAS[m.q].precio; if (j.reales < c) return no('No te llega el dinero.'); j.reales -= c; j.eq = { ...j.eq, [m.q]: 0 }; this.guardaJ(j); return this.diceEq(j, { compra: m.q, reales: j.reales }); }
+    if (m.v === 'mano') { if (j.pc) return; if (m.q === null) { if (!j.mn) return; j.mn = null; return this.diceEq(j); } if (!Object.hasOwn(j.eq, m.q)) return no('Eso no lo tienes.'); if (j.mn === m.q) return; if (this.ocupadasEq(j) || j.ob) return no('Con las manos ocupadas no puedes.'); j.mn = m.q; return this.diceEq(j); }
+    // se lo ha llevado al ojo, o lo ha bajado
+    if (m.v === 'mira') { const si = m.q === 'catalejo' && j.mn === 'catalejo' && m.si ? 1 : 0; if ((j.mi || 0) === si || si && this.ocupadasEq(j)) return; j.mi = si; return this.todos({ tipo: 'equipo', id: j.id, ...this.vistaEq(j) }, j); }
+    if (m.v === 've') { if (!Object.hasOwn(j.eq, m.q)) return no('Eso no lo tienes.'); const si = m.si ? 1 : 0; if (j.eq[m.q] === si) return; j.eq = { ...j.eq, [m.q]: si }; this.guardaJ(j); this.diceEq(j); } } };

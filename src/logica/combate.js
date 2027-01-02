@@ -2,7 +2,7 @@
 // gobierna el capitán, cuándo se dispara y adónde va la bala. Las reglas de cargar están en canones.js; lo que hace la bala, en dano.js.
 // Un barco que pelea lleva n.cm: su batería, su gente y a quién tiene enfrente.
 import { Bateria, HERRAMIENTAS, MAX_POLVORA } from './canones.js'; import { ahora_, elige, camino } from './artillero.js'; import { SITIOS, SUELTA, REPOSO, M, Z, destino, llega, gira, desgira, dirCanon, angulos, boca, corrige, GIRO, BAJA, SUBE } from './canon_sitios.js';
-import { V_BALA, BAJA_AGUA, fines, vias, hondura } from './dano.js'; import { inclina } from './barriles.js'; import { CANONES } from './equipo.js'; import { girar } from './viaje.js';
+import { V_BALA, BAJA_AGUA, fines, vias, hondura } from './dano.js'; import { inclina } from './barriles.js'; import { CANONES } from './aparejos.js'; import { girar } from './viaje.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), red = (v, k = 1000) => Math.round(v * k) / k, LADO = l => l > 0 ? 'babor' : 'estribor';
 // lo que tarda el artillero en cada cosa, en segundos, contando lo que se piensa entre una y otra. Medido del que se dibuja, un poco largo: así la mano va siempre por delante de la cuenta
 export const TARDA = { coge: 2.2, deja: 2.2, suelta: 3.2, rellena: 3.2, caja: 3.2, moja: 2.9, mete: 3.6, limpia: 11.4, ataca: 9.6, saca: 11.4, asoma: 6.2, recoge: 6.2, ceba: 4.4, fuego: 1.9, apunta: 1.3 };
@@ -16,7 +16,7 @@ export const pose = (n, h, pesos) => { const q = inclina(n, h, pesos); return { 
 export const DeCombate = {
   // ---- armar un barco: cañones, artillero y carpintero. saquitos: con cuántos salen ya cargados
   arma(n, { gente = [['Tomás', 'artillero'], ['Ramón', 'carpintero']], saquitos = 2, tino = TINO, tipos = null } = {}) {
-    // tipos: los cañones, por bandas, si no son los de a 6 de la Marina (equipo.js)
+    // tipos: los cañones, por bandas, si no son los de a 6 de la Marina (aparejos.js)
     const B = new Bateria(SITIOS); B.c.forEach((c, i) => { const T = CANONES[tipos?.[i]?.t]; if (T && T !== CANONES.seis) Object.assign(c, { lb: T.lb, vel: T.vel, tarda: T.carga, tino: T.tino }); }); for (const c of B.c) { if (saquitos) Object.assign(c, { q: [...'p'.repeat(saquitos), 't', 'b', 't'], ata: saquitos + 3, sucio: false, tP: this.hora }); }
     n.cm = { B, ord: B.c.map(() => ({ libras: 0, fuego: false, acepta: true })), con: null, rumbo: null, banda: 1, ult: [], ops: {}, manos: new Map(), bots: [], art: [], tino, seg: 0, dicho: [0, 0], tiros: 0, veto: [0, 0] };
     const bot = (nombre, oficio, x, z, as_) => { const j = this.entra({ nombre, envia() {}, aspecto: as_, bot: {} }); if (!j) return null; Object.assign(j, { bot: { oficio, n: n.id, clava: CLAVA, t: 1 + Math.random(), ruta: null, nada: 0 }, marco: n.id, x, z, nivel: 'cubierta', giro: 0, nave: n.id, pasa: 0, prueba: false, toca: true }); n.cuadrilla.add(j.id); n.cm.bots.push(j.id); this.todos({ tipo: 'sitio_de', id: j.id }); return j; };
@@ -30,7 +30,7 @@ export const DeCombate = {
   disparaCanon(n, i, B, dir, quien) {
     const c = n.cm.B.c[i], l = c.lado, h = this.hora, P = pose(n, h, this.pesos), r = B.fuego(i, h, 0); if (!r) return null;
     let a = angulos(l, desgira(P, dir)); a = corrige(a.az, a.el); this.todos({ tipo: 'tiro', nave: n.id, i, ev: r.ev, n: r.n || 0, falta: r.falta || null, quien, az: red(a.az), el: red(a.el) }); n.cm.ord[i].fuego = false; if (r.ev !== 'cebo') { n.cm.ord[i].libras = 0; n.cm.ord[i].acepta = true; n.cm.dicho[i] = 0; }
-    if (r.ev === 'tiro') { const yC = n.F.cubiertaY(l * M.ox, M.z), q = gira(P, boca(l, a.az, a.el, yC)), d = gira(P, dirCanon(l, a.az, a.el)); n.cm.tiros++; for (let b = 0; b < r.balas; b++) this.dispara({ x: n.b.x + q[0], y: q[1] - n.agua * BAJA_AGUA, z: n.b.z + q[2] }, d, { v: V_BALA[r.n - 1] * (c.vel || 1) * Math.sqrt(r.k) * (1 - .08 * b), lb: c.lb || 6, nave: n.id }); }
+    if (r.ev === 'tiro') { const yC = n.F.cubiertaY(l * M.ox, M.z), q = gira(P, boca(l, a.az, a.el, yC)), d = this.beb.tiro(quien, gira(P, dirCanon(l, a.az, a.el))); n.cm.tiros++; for (let b = 0; b < r.balas; b++) this.dispara({ x: n.b.x + q[0], y: q[1] - n.agua * BAJA_AGUA, z: n.b.z + q[2] }, d, { v: V_BALA[r.n - 1] * (c.vel || 1) * Math.sqrt(r.k) * (1 - .08 * b), lb: c.lb || 6, nave: n.id }); }
     return r; },
   // con qué ángulos se le da, desde este cañón. null: no llega a girar tanto
   solucion(n, i, e, { y = .15, z = 0, v } = {}) { const c = n.cm.B.c[i], l = c.lado, P = pose(n, this.hora, this.pesos), yC = n.F.cubiertaY(l * M.ox, M.z), q = gira(P, boca(l, 0, 0, yC)), o = { x: n.b.x + q[0], y: q[1] - n.agua * BAJA_AGUA, z: n.b.z + q[2] }, se = Math.sin(e.b.rumbo), ce = Math.cos(e.b.rumbo), d = Math.hypot(e.b.x - o.x, e.b.z - o.z), t = d / v; const T = { x: e.b.x + se * (z + e.b.v * t), y: y - e.agua * BAJA_AGUA, z: e.b.z + ce * (z + e.b.v * t) }, w = this.punteria(o, T, v), a = angulos(l, desgira(P, w)); return { ...a, d, dir: w, cabe: Math.abs(a.az) <= GIRO && a.el >= BAJA && a.el <= SUBE }; },
