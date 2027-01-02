@@ -9,7 +9,7 @@ if __name__=='__main__':
     with sync_playwright() as p:
         b,g=abre(p,W,H,'entra&flota&calidad='+(os.environ.get('CAL') or ('baja' if mo else 'media'))+('&tactil' if mo else ''),mo);t=[500.];g.set_default_timeout(400000)
         g.evaluate("window.MUDO=1;K.red.mundo.m_paso=()=>{};0");g.wait_for_function('window.K&&K.PUERTOS&&K.pos',timeout=100000);g.wait_for_timeout(3000);print('dentro',flush=True)
-        def al(v):g.evaluate("""([v])=>{let [x,z,a,b,d,lu]=v;K.luz(lu);const y=1.68+K.PUERTOS[5].pueblo.piso(x,z,K.PUERTOS[5].pueblo.alt(x,z)+.4);K.al({tipo:'sitio',marco:'p5',x:x+.5,z,nivel:'cubierta',y});K.al({tipo:'sitio',marco:'p5',x,z,nivel:'cubierta',y});K.C.a=K.C.da=a;K.C.b=K.C.db=b;K.C.d=d;K.girado(a);return 0}""",[v])
+        def al(v):g.evaluate("""([v])=>{let [x,z,a,b,d,lu]=v;K.luz(lu);const y=1.68+K.PUERTOS[5].pueblo.piso(x,z,Math.max(z>-3?.1:-9,K.PUERTOS[5].pueblo.alt(x,z)+.4));K.al({tipo:'sitio',marco:'p5',x:x+.5,z,nivel:'cubierta',y});K.al({tipo:'sitio',marco:'p5',x,z,nivel:'cubierta',y});K.C.a=K.C.da=a;K.C.b=K.C.db=b;K.C.d=d;K.girado(a);return 0}""",[v])
         def pasa(k,ve=False):
             for i in range(k):t[0]+=.1;g.evaluate('([t,m])=>{window.MUDO=m;K.cuadro(.1,t);return 0}',[t[0],not ve or i<k-1])
         al(T['muelle']);pasa(2);t0=time.time()

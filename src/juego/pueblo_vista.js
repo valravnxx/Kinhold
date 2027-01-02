@@ -8,7 +8,7 @@ export const VISTA = { abre: false, uOj: { value: new THREE.Vector3() }, uOjR: {
 const MARG = n => ['cal', 'piedra', 'mamposteria'].includes(n) ? .05 : n === 'barro' ? -.22 : -.03, f = v => { const s = String(v); return /[.e]/.test(s) ? s : s + '.'; };
 // lo que cambia de una pieza a otra (uMo: 1 FUERA, 2 ENTERO, 4 TODO, 8 HOJA, 16 CAMPANA) va en datos y no en el código: así todo el pueblo comparte unos pocos
 // programas. Antes era uno por material y clase de pieza, más de sesenta, y cada uno paraba el juego al acercarse a una casa
-const MODOS = { FUERA: 1, ENTERO: 2, TODO: 4, HOJA: 8, CAMPANA: 16, REPE: 32, CALR: 96 };   // REPE: casa corrida, repetida; CALR: además, su cal se pinta por las tres caras, para que no se note la copia
+const MODOS = { FUERA: 1, ENTERO: 2, TODO: 4, HOJA: 8, CAMPANA: 16, REPE: 32, CALR: 96, PISO: 128 };   // PISO: empedrado, que no se quita nunca   // REPE: casa corrida, repetida; CALR: además, su cal se pinta por las tres caras, para que no se note la copia
 const ZONAS = `
 #ifdef DE_PIEZA
 uniform float uFr,uA4;uniform int uMo;
@@ -60,7 +60,7 @@ float ru2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 h=fract(sin(ve
         .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
 float tr=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
 // la casa en la que se mete la cámara no se dibuja (del suelo para arriba)
-if(uDentro<.5&&vPq.y>uOj.y-1.05)for(int i=0;i<4;i++)if(uEnG[i].z>.001&&vPq.y>uEnG[i].w){vec2 e0=vPq.xz-uEn[i].xy,g=uEnG[i].xy,e1=abs(vec2(e0.x*g.x-e0.y*g.y,e0.x*g.y+e0.y*g.x));if(e1.x<uEn[i].z&&e1.y<uEn[i].w&&uEnG[i].z>tr)discard;}
+if((uMo&128)==0&&uDentro<.5)for(int i=0;i<4;i++)if(uEnG[i].z>.001&&vPq.y>uEnG[i].w){vec2 e0=vPq.xz-uEn[i].xy,g=uEnG[i].xy,e1=abs(vec2(e0.x*g.x-e0.y*g.y,e0.x*g.y+e0.y*g.x));if(e1.x<uEn[i].z&&e1.y<uEn[i].w&&uEnG[i].z>tr)discard;}
 if((uMo&32)!=0&&uOjR>0.){vec2 hz=normalize(cameraPosition.xz-uOj.xz);if(dot(vPq.xz-uOj.xz,hz)>.12){vec3 d0=uOj-cameraPosition;float l0=length(d0);d0/=l0;float t0=dot(vPq-cameraPosition,d0),r0=uOjR*(.30+.70*max(t0,0.)/l0),a0=1.-smoothstep(r0*.86,r0,length(vPq-cameraPosition-d0*t0));if(t0<l0&&a0>tr)discard;}}
 if(uOjR>0.&&uDentro<.5&&vPq.y>uOj.y-.5){vec3 di=uOj-cameraPosition;float L=length(di);di/=L;float t=dot(vPq-cameraPosition,di);if(t<L-.7){float R=uOjR*(.30+.70*max(t,0.)/L)*clamp((L-t-.6)/2.4,0.,1.),a=1.-smoothstep(R*.70,R,length(vPq-cameraPosition-di*t));if(a>tr)discard;}}
 vec3 qC=(uInv*vec4(vPq,1.)).xyz;
@@ -155,7 +155,7 @@ vec3 dosT(sampler2D t,vec2 p,float e,float k){return mix(texture2D(t,p/e).rgb,te
   const MENUDO = []; if (qc.menudo) grupo.userData.medio = D => { const v = D < qc.menudo * 2.2 + 40; for (const m of MENUDO) m.visible = v; };
   // la cámara nunca se mueve sola (valravnx, 1 ene 2027): cuando una casa tapa al personaje se abre un hueco, y cuanto más tapa, más grande; y la casa en la
   // que se mete la cámara deja de dibujarse. Las cajas: [x, z, medio ancho, medio fondo, giro, alero, cumbrera]
-  let abre_ = 0, CAJAS = null, cercanas = [], cx = 1e9, cz = 1e9; const quien = [null, null, null, null], en3 = new THREE.Vector3();
+  let abre_ = 0, CAJAS = null, cercanas = [], cx = 1e9, cz = 1e9; const quien = [null, null, null, null], altos = [0, 0, 0, 0], en3 = new THREE.Vector3();
   const altura = (c, x, z) => { const a = x - c[0], b = z - c[1], co = Math.cos(c[4]), si = Math.sin(c[4]), u = Math.abs(a * co - b * si), w = Math.abs(a * si + b * co); return u < c[2] + .1 && w < c[3] + .1 ? c[6] - (c[6] - c[5]) * Math.min(1, w / c[3]) : -99; };
   function tapada(dt, J) { if (!DV || !EDI.length) return; CAJAS ??= [...(DV.tejados || []).map(c => [...c, .14, 1]), ...EDI.map(E => [E.c.cx, E.c.cz, E.PW / 2, E.PF / 2, E.c.ry, E.c.y + E.L.alto, E.c.y + E.L.alto, .8, 1.75, E]), ...(DV.tapan || []).map(c => [...c, -1])];
     if (Math.hypot(J.x - cx, J.z - cz) > 2) { cx = J.x; cz = J.z; cercanas = CAJAS.filter(c => Math.hypot(c[0] - cx, c[1] - cz) < 32 + Math.hypot(c[2], c[3])); }
@@ -166,7 +166,7 @@ vec3 dosT(sampler2D t,vec2 p,float e,float k){return mix(texture2D(t,p/e).rgb,te
       let si_ = q < .3 && ojo.y < c[6] - (c[6] - c[5]) * Math.min(1, w0 / c[3]) + .9; if (!si_) { let m = 0; for (let t = .06; t < 1; t += .06) if (altura(c, o.x + dx * t, o.z + dz * t) > o.y + dy * t) m++; si_ = m >= (quien.includes(c) ? 2 : 3); } if (si_) ce.push([q, c]); }
     const qu = ce.sort((a, b) => a[0] - b[0]).slice(0, 4).map(q => q[1]);
     for (const E of EDI) E.oculta = qu.some(c => c[9] === E);   // de la que no se dibuja se ven los suelos, no un hueco negro
-    for (let k = 0; k < 4; k++) { const g = VISTA.uEnG.value[k], si = qu.includes(quien[k]); g.z += ((si ? 1.02 : 0) - g.z) * ex(si ? 9 : 14, dt); if (si || g.z > .05) continue; const c = quien[k] = qu.find(c => !quien.includes(c)) || null; g.z = 0; if (c) { const w = g0.localToWorld(en3.set(c[0], 0, c[1])), t = c[4] + giroG(); VISTA.uEn.value[k].set(w.x, w.z, c[2] + c[7], c[3] + c[8]); g.x = Math.cos(t); g.y = Math.sin(t); g.w = (c[9] ? c[9].c.y : P.pueblo.alt(c[0], c[1])) + w.y + .12; } } }
+    for (let k = 0; k < 4; k++) { const g = VISTA.uEnG.value[k], si = qu.includes(quien[k]); g.z += ((si ? 1.02 : 0) - g.z) * ex(si ? 9 : 14, dt); g.w = DV.repite ? altos[k] + .035 : Math.max(altos[k] + .12, VISTA.uOj.value.y - 1.05);   // en San Telmo el empedrado va marcado aparte y se corta a ras; en los demás pueblos, un palmo por encima, para no quitar la calle if (si || g.z > .05) continue; const c = quien[k] = qu.find(c => !quien.includes(c)) || null; g.z = 0; if (c) { const w = g0.localToWorld(en3.set(c[0], 0, c[1])), t = c[4] + giroG(); VISTA.uEn.value[k].set(w.x, w.z, c[2] + c[7], c[3] + c[8]); g.x = Math.cos(t); g.y = Math.sin(t); altos[k] = (c[9] ? c[9].c.y : P.pueblo.alt(c[0], c[1])) + w.y; } } }
   let ocupado = false; const J0 = { x: 0, z: 0, y: 0 }, ojo = new THREE.Vector3(), hech = new THREE.Vector3();
   return { P, get repes() { return repes; }, get listo() { return arranca(); }, EDI, LUCES, get todo() { return todo; }, get humos() { return todo && DV.humos; }, get dentro() { return dentro; }, get den() { return dentro ? dentro.den : 0; }, // la casa, sin su número, y la sala si se llama de otra manera
     nombre(di) { if (!dentro) return ''; const c = dentro.L.nombre.replace(/ [A-Z1-9]$/, ''), l = dentro.L.nombres[dentro.sala.n]; return di(c) + (dentro.L.salas.length > 1 && l !== c ? ', ' + di(l.toLowerCase()) : ''); },

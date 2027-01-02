@@ -34,7 +34,7 @@ def piezas(p,top,nivel,suelo):
             while len(H)>top:
                 e=[abs((H[(z+1)%len(H)][0]-H[z-1][0])*(H[z][1]-H[z-1][1])-(H[(z+1)%len(H)][1]-H[z-1][1])*(H[z][0]-H[z-1][0])) for z in range(len(H))];H=np.delete(H,int(np.argmin(e)),0)
             no=p['N'][u];ma=no[:,1]>.75;ma=ma if ma.sum()>2 else no[:,1]>.2;ma=ma if ma.any() else np.ones(len(u),bool);y1=np.percentile(X[ma][:,1],70);ce=H.mean(0);Uq=p['U'][u][ma];Yq=X[ma];cc=p['C'][u][ma].mean(0);ch=min(.045,np.ptp(H,0).min()*.14)
-            uv=lambda q:Uq[((Yq[:,[0,2]]-q)**2).sum(1).argmin()]
+            uv=encaja(Yq[:,[0,2]],Uq)
             H2=ce+(H-ce)*(1-ch/(np.linalg.norm(H-ce,axis=1,keepdims=True)+1e-6)) if nivel=='l' else H
             poli.append(([(np.array([q[0],y1,q[1]]),uv(q)) for q in H2],[0,1,0],cc))
             if nivel=='l':
@@ -70,9 +70,9 @@ def piezas(p,top,nivel,suelo):
             for sg in(-1,1):
                 nn=E[ax]*sg
                 if suelo and (nn[1]<-.5 or nivel=='x' and nn[1]<.6):continue
-                ma=Ne[:,ax]*sg>.7;ma=ma if ma.sum()>2 else Ne[:,ax]*sg>.3;ma=ma if ma.any() else np.ones(len(u),bool);x,y=(ax+1)%3,(ax+2)%3;Yq=Y[ma];Uq=U[ma];cc=C[ma].mean(0);qv=[]
+                ma=Ne[:,ax]*sg>.7;ma=ma if ma.sum()>2 else Ne[:,ax]*sg>.3;ma=ma if ma.any() else np.ones(len(u),bool);x,y=(ax+1)%3,(ax+2)%3;Yq=Y[ma];Uq=U[ma];cc=C[ma].mean(0);qv=[];f_=encaja(Yq[:,[x,y]],Uq)
                 for sx,sy in((0,0),(1,0),(1,1),(0,1)) if sg>0 else ((0,0),(0,1),(1,1),(1,0)):
-                    t=np.empty(3);t[ax]=hi[ax] if sg>0 else lo[ax];t[x]=hi[x] if sx else lo[x];t[y]=hi[y] if sy else lo[y];qv.append((t@E,Uq[((Yq-t)**2).sum(1).argmin()]))
+                    t=np.empty(3);t[ax]=hi[ax] if sg>0 else lo[ax];t[x]=hi[x] if sx else lo[x];t[y]=hi[y] if sy else lo[y];qv.append((t@E,f_(t[[x,y]])))
                 cajas.append((qv,nn,cc))
     Bs=[];R=dict(p);R['I']=np.concatenate(resto) if resto else np.zeros((0,3),np.int64);R=limpia(R);B=None
     if cajas:
@@ -85,6 +85,12 @@ def piezas(p,top,nivel,suelo):
         B=dict(nombre=p['nombre'],mat=p['mat'],P=np.array(PP),U=np.array(UU),N=np.array(NN,float),C=np.array(CC),I=np.array(II))
         f=np.cross(B['P'][B['I'][:,1]]-B['P'][B['I'][:,0]],B['P'][B['I'][:,2]]-B['P'][B['I'][:,0]]);g=(f*B['N'][B['I'][:,0]]).sum(1)<0;B['I'][g]=B['I'][g][:,::-1];Bs.append(B)
     return R,Bs
+def encaja(Q,U):   # la textura de una cara: la recta que mejor sigue a la que tenía. Coger el punto más cercano la estiraba en rayas
+    o=Q.mean(0);A=np.c_[Q-o,np.ones(len(Q))]
+    if len(Q)>=3 and np.linalg.matrix_rank(Q-o,tol=.004)==2:
+        M,_,_,_=np.linalg.lstsq(A,U,rcond=None);e=np.abs(A@M-U).max();g=np.abs(M[:2]).sum(1)
+        if e<.25 and g.max()<8:return lambda q:np.array([q[0]-o[0],q[1]-o[1],1.])@M
+    u0=U.mean(0);return lambda q:u0+(np.asarray(q)-o)*.45
 def limpia(p):
     u,i=np.unique(p['I'],return_inverse=True);return {**p,**{k:p[k][u] for k in 'PNUC'},'I':i.reshape(-1,3)}
 def normales(p):   # donde la normal del punto ya no se parece a la de su cara, se parte y se pone la de la cara
